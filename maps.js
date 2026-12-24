@@ -17,7 +17,7 @@ const MAPS = (() => {
   /* ==================== 1 산골 고속도로 ==================== */
   const riverZ = x => 54 + Math.sin(x * .05) * 7 + x * .1;
   const san = {
-    key: 'san', name: '산골 고속도로', desc: '단풍 든 산을 S자로 넘는 길', twist: '가운데 자리는 길 양쪽을 다 쏜다', unlock: 0, hp: 1.4, tone: ['#7cc24a', '#eaa648', '#4cb8dc'], len: 1700, hz: z => 4.2 * sstep(30, -62, z),
+    key: 'san', name: '산골 고속도로', desc: '단풍 든 산을 S자로 넘는 길', twist: '가운데 자리는 길 양쪽을 다 쏜다', unlock: 0, hp: 1.1, ease: .7, tone: ['#7cc24a', '#eaa648', '#4cb8dc'], len: 1700, hz: z => 4.2 * sstep(30, -62, z),
     path(L, A) { const H = PI / 2; L(-17, 100, -17, 32); A(-5, 32, 12, 2 * H, 3 * H); L(-5, 20, 5, 20); A(5, 8, 12, H, -H); L(5, -4, -5, -4); A(-5, -16, 12, H, 3 * H); L(-5, -28, 5, -28); A(5, -40, 12, H, 0); L(17, -40, 17, -100); }, // 좌우로 두 번 꺾은 뒤 터널로 나간다
     cells: { q: c => c.d + Math.abs(c.z + 4) * .03 + Math.abs(c.x) * .02, ord: o => Math.hypot(o.x * .7, o.z + 4) }, bridge: p => p.z > 30 && Math.abs(p.z - riverZ(p.x)) < 12,
     height(x, z, q, K) {
@@ -43,7 +43,7 @@ const MAPS = (() => {
   const box = (x, z, cx, cz, bx, bz, r) => { const a = Math.abs(x - cx) - bx + r, b = Math.abs(z - cz) - bz + r; return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - r; };
   const coast = (x, z) => { const w = Math.sin(z * .21 + 1) * .9 + Math.sin(x * .17) * .8 + Math.sin((x + z) * .43) * .35; let s = Math.min(box(x, z, -40, -4, 43, 18, 13), z > 8 || x < -30 ? x + 26 + sstep(40, 60, z) * 5 : 99, z + 66); s = Math.max(s, 17 - Math.hypot(x + 22, (z + 57) * .95)); return s + w; }; // 물가까지 거리(+ 땅, - 바다)
   const sea = {
-    key: 'sea', name: '해변 도로', desc: '바다를 끼고 크게 도는 짧은 길', twist: '길이 짧다. 대신 코인 +20%', unlock: 8, tone: ['#f7e0a4', '#25c3cf', '#ff6f5e'], coin: 1.2, hp: 1.75, hz: () => 0,
+    key: 'sea', name: '해변 도로', desc: '바다를 끼고 크게 도는 짧은 길', twist: '길이 짧다. 대신 코인 +20%', unlock: 8, tone: ['#f7e0a4', '#25c3cf', '#ff6f5e'], coin: 1.2, hp: 2.1, hz: () => 0,
     way: [[-13, 48], [-13, 28, 13], [17, 28, 16], [17, -27, 20], [-11, -50]], cells: { x0: -22, x1: 27, z0: -48, z1: 42, n: 24, max: 13.5, ok: (x, z) => coast(x, z) > 3.6 && z < 40 }, open: [12, 18],
     env: { sky: '#aeeaf2', fog: '#c4f0f2', hs: '#d9f3ff', hg: '#e0c39a', hi: .64, sun: '#fff3d2', si: .62, sp: [-40, 64, 22] }, road: { base: '#6f6f7a', wall: '#fff3dc', top: '#ff7a66', rail: '#ffffff', post: '#39b7c4' }, pad: { base: '#c98e56', top: '#f0cf94', a: '#ff6f5e', b: '#ffffff' }, gate: { name: '등대 터널', bg: '#1b8ea3', col: '#f3e6cb', arch: '#ff7a66' }, signs: [[-30, '1차로는 추월차로', '추월 후 2차로로'], [-6, '바다가 보인다', '1차로 비우기']],
     height(x, z, q, K) { const s = coast(x, z); let m = Math.min(q.h - .5, -2.3 + s * .32); if (s > 5) m += sstep(18, 46, q.d) * sstep(26, 44, x) * (3 + K.fbm(x * .04, z * .04) * 22) + sstep(18, 30, q.d) * K.fbm(x * .1, z * .1) * 1.6 * sstep(5, 12, s); m = Math.max(-9, m); return K.hill(m, q, 9.5 + K.fbm(x * .2, z * .2) * 4, 2, 11, 17); },
@@ -77,7 +77,7 @@ const MAPS = (() => {
   /* ==================== 3 도심 순환로 ==================== */
   const WORDS = ['치킨', '노래방', '24시', '국밥', 'PC방', '세차', '만화방', '분식', '찜질방', '주차장', '호떡', '볼링', '편의점', '떡볶이', '오락실', '참교육'], NEON = ['#ff4fa3', '#39e6ff', '#ffd21f', '#7dff8a', '#ff7a3d', '#b98bff'];
   const city = {
-    key: 'city', name: '도심 순환로', desc: '네온 불빛 사이를 한 바퀴 도는 길', twist: '고가에서 위아래를 한 방에 친다', unlock: 14, tone: ['#2b2557', '#ff4fa3', '#39e6ff'], night: 1, hp: 1.3, hz: z => 1.6 * sstep(30, -50, z),
+    key: 'city', name: '도심 순환로', desc: '네온 불빛 사이를 한 바퀴 도는 길', twist: '고가에서 위아래를 한 방에 친다', unlock: 14, tone: ['#2b2557', '#ff4fa3', '#39e6ff'], night: 1, hp: 1.5, hz: z => 1.6 * sstep(30, -50, z),
     way: [[4, 46], [4, -8, 12], [-20, -8, 12], [-20, 22, 12], [22, 22, 12], [22, -30, 13], [-7, -30, 11], [-7, -52]], lift: (w, x) => 7 * (1 - sstep(x[0] + 9.5, x[0] + 33, w)), cells: { x0: -23, x1: 25, z0: -46, z1: 40, n: 28, max: 13 },
     env: { sky: '#1d1942', fog: '#2a2358', fogN: 40, fogF: 210, hs: '#b9b4ff', hg: '#7a5aa6', hi: .7, sun: '#e6e4ff', si: .62, sp: [-40, 62, 30] }, road: { base: '#3d3b56', wear: 'rgba(12,10,30,.22)', wall: '#5a5480', top: '#39e6ff', rail: '#8f8ac0', post: '#5a5480', glow: '#ff4fa3', heat: .4 }, pad: { base: '#6b63a6', top: '#d6d0f4', a: '#39e6ff', b: '#4b4480' }, gate: { name: '한밤 지하차도', bg: '#241c52', col: '#4b4480', arch: '#7a70b8', light: '#ffe08a', neon: '#39e6ff' }, signs: [[-30, '1차로는 추월차로', '추월 후 2차로로'], [-6, '정속주행 금지', '1차로 비우기']],
     height: (x, z, q, K) => K.hill(q.h - .5, q, 7.5, 0, 12, 13.5),
@@ -104,7 +104,7 @@ const MAPS = (() => {
   /* ==================== 4 눈 덮인 고개 ==================== */
   const lake = (x, z) => 11.5 - Math.hypot((x - 13) * .82, z - 53) + Math.sin(x * .5) * .7 + Math.sin(z * .6 + 1) * .6; // + 얼음 안쪽
   const snow = {
-    key: 'snow', name: '눈 덮인 고개', desc: '굽이굽이 올라가는 눈 내리는 고갯길', twist: '빙판길이라 정속충이 더 느리게 기어간다', unlock: 20, tone: ['#e6f0fb', '#4f7fae', '#f0483e'], slow: .88, hp: 1.35, hz: z => 13 * sstep(62, -96, z),
+    key: 'snow', name: '눈 덮인 고개', desc: '굽이굽이 올라가는 눈 내리는 고갯길', twist: '빙판길이라 정속충이 더 느리게 기어간다', unlock: 20, tone: ['#e6f0fb', '#4f7fae', '#f0483e'], slow: .88, hp: 1, ease: .75, hz: z => 13 * sstep(62, -96, z),
     way: [[-16, 48], [-16, 35, 9.5], [16, 31, 9.3], [16, 12.4, 9.3], [-14.5, 9, 9.3], [-14.5, -9.6, 9.3], [13.5, -13, 9.3], [13.5, -31.6, 9.3], [-10.5, -35, 9.3], [-10.5, -62]], cells: { x0: -24, x1: 24.5, z0: -50, z1: 42, n: 30, max: 14, ok: (x, z) => lake(x, z) < -3 },
     env: { sky: '#dce8f4', fog: '#dfeaf6', fogN: 36, fogF: 200, hs: '#eef5ff', hg: '#a9b8de', hi: .68, sun: '#fff4e2', si: .56, sp: [-46, 50, 24] }, road: { base: '#4c556b', wear: 'rgba(190,210,235,.16)', wall: '#7f8ba6', top: '#ffffff', rail: ['#f0483e', '#ffffff'], post: '#3a4560', skin(c, w, h, X) { for (const [o, s] of [[-5.9, 1], [5.9, -1]]) for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(236,244,255,${.35 + Math.random() * .5})`; c.beginPath(); c.ellipse(X(o + s * Math.random() * Math.random() * 1.3), Math.random() * h, 12 + Math.random() * 16, 26 + Math.random() * 60, 0, 0, TAU); c.fill(); } } }, pad: { base: '#4a566f', top: '#8d9cb8', a: '#f0483e', b: '#ffffff' }, gate: { name: '설산 터널', bg: '#3b5b86', col: '#aebbd0', arch: '#5f7192' }, signs: [[-30, '1차로는 추월차로', '추월 후 2차로로'], [-6, '눈길 조심', '1차로 비우기']],
     height(x, z, q, K) { const far = sstep(19, 54, q.d), r = Math.abs(K.fbm(x * .024 + 2, z * .024 + 8, 5) - .47) * 2; let m = q.h - .5 + far * (6 + r * 44 + Math.max(0, q.d - 26) * .34) * (z > 30 ? .3 : 1) + sstep(15, 22, q.d) * K.fbm(x * .13, z * .13) * 2.6; m = K.hill(m, q, 11 + r * 8, 20, 30, 60); return lerp(m, HZ(z) - 3.4, sstep(-1.5, 2.5, lake(x, z))); },
@@ -131,7 +131,7 @@ const MAPS = (() => {
 
   /* ==================== 5 한가위 귀성길 ==================== */
   const home = {
-    key: 'home', name: '한가위 귀성길', desc: '노을 지는 황금 들판을 오르내리는 가장 긴 길', twist: '귀성길이라 보물 트럭이 두 구간마다 온다', unlock: 26, tone: ['#f2b93c', '#ff8a4a', '#7a3f5f'], gold: 2, hp: 1.15, hz: z => 2.4 * sstep(30, -60, z),
+    key: 'home', name: '한가위 귀성길', desc: '노을 지는 황금 들판을 오르내리는 가장 긴 길', twist: '귀성길이라 보물 트럭이 두 구간마다 온다', unlock: 26, tone: ['#f2b93c', '#ff8a4a', '#7a3f5f'], gold: 2, hp: .6, ease: .5, bhp: .6, hz: z => 2.4 * sstep(30, -60, z),
     way: [[-22, 44], [-22, -40, 11], [0, -40, 11], [0, 27, 11], [22, 27, 11], [22, -56]], cells: { x0: -14, x1: 14, z0: -33, z1: 21, n: 32, max: 13.4, gap: 5.5, q: c => c.z }, open: [12, 22],
     env: { sky: '#ffcf9a', fog: '#ffc793', fogN: 50, fogF: 230, hs: '#fff0dc', hg: '#b586a0', hi: .72, sun: '#ffd196', si: .66, sp: [-62, 38, 18] }, road: { base: '#66606c', wall: '#e2cfae', top: '#ff8a3a', rail: '#ecdcc0', post: '#9a7a66' }, pad: { base: '#8a6a52', top: '#d9bd92', a: '#ff7a3a', b: '#5a3a3a' }, gate: { name: '고향 터널', bg: '#8a4a34', col: '#d8b98f', arch: '#8a5a44' }, signs: [[-30, '고향 앞으로', '추월 후 2차로로'], [-6, '귀성길 정체', '1차로 비우기']],
     height(x, z, q, K) { const far = sstep(26, 70, q.d), r = Math.abs(K.fbm(x * .02 + 1, z * .02 + 4, 5) - .47) * 2; let m = q.h - .5 + far * (3 + r * 30 + Math.max(0, q.d - 34) * .2) * (z > 34 ? .3 : 1); return K.hill(m, q, 11 + r * 6, 14, 14, 34); },

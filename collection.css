@@ -87,3 +87,4 @@
 @media(orientation:landscape) and (max-height:560px){.cShB.rs{gap:7px}.rs .br{padding-block:7px;gap:5px}#colM .rs .go,#colM .rs .alt{min-height:48px}}
 
 #colM nav button[hidden]{display:none}#colM nav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+.dkT{margin:8px 4px 2px;text-align:center;font:16px/1.35 var(--h);color:#ffe28a}

@@ -9,7 +9,7 @@ const LOOT = {
   card: { n: '빛나는 카드', w: 4, d: v => TIERS[U[v.id].t].name + ' ' + finName(v), v: g => { const c = card(g + 1); if (!c.holo && Math.random() < .3 + g * .2) c.holo = 1; return c; }, use: v => { collect(v); toHand(v); } },
   ice: { n: '빙판 폭탄', w: 3, d: v => v + '초 동안 정속충이 반속', v: g => 14 + g * 6, use: v => { G.ice = v; } },
   rush: { n: '연사 부스터', w: 3, d: v => v + '초 동안 연사 1.5배', v: g => 25 + g * 10, use: v => { G.boost = v; } },
-  heal: { n: '응원 폭죽', w: 3, d: v => '도로 민심 +' + v, v: g => 20 + g * 10, use: v => { G.life = Math.min(100, G.life + v); } },
+  heal: { n: '응원 폭죽', w: 3, d: v => '교통 흐름 +' + v, v: g => 20 + g * 10, use: v => { G.life = Math.min(100, G.life + v); } },
   up: { n: '강화 키트', w: 3, d: v => '무작위 무기 ' + v + '대 강화', v: g => 2 + g, use: v => { for (let i = 0; i < v; i++) { const L = G.units.filter(u => u && u.lv < LMAX && !(u.drop > 0) && !(u.evo > 0)); if (L.length) levelUp(pick(L), 1); } } },
   ult: { n: '참교육 충전기', w: 2, d: () => '참교육 즉시 준비', v: () => 1, use: () => { G.rage = 100; } }
 };

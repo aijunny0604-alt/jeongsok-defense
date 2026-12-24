@@ -132,7 +132,7 @@ const Collection = (() => {
   function deck() {
     S.innerHTML = `<div class="cW dk"><div class="dkL"><div class="seg3">${[0, 1, 2].map(i => `<button data-a="useDeck" data-v="${i}"><b>덱 ${i + 1}</b><span></span></button>`).join('')}</div>
       <section class="tray"><div class="en"><i>${IC.bolt}</i><div class="enB"></div><b></b></div><div class="sl8" data-cols="4,4,4" data-gap="8" data-pad="6">${Array.from({ length: 8 }, (_, i) => `<button class="st" data-a="out" data-i="${i}"></button>`).join('')}</div></section>
-      <div class="ad" role="status"></div><div class="sim"></div>
+      <p class="dkT">4종 이상 넣으면 전투 카드팩 5장 중 4장이<br>이 덱에서 나온다</p><div class="ad" role="status"></div><div class="sim"></div>
       <section class="rc"><button class="go" data-a="auto">추천 덱으로 바로 채우기</button><div class="rcL">${Vault.RECO.map(r => `<button data-a="reco" data-v="${r.key}" style="--c:${r.col}"><i></i>${r.name}</button>`).join('')}</div></section></div>
       <section class="pool"><header><b>가진 카드</b><span>꾹 누르면 자세히</span><em></em></header><div class="gr" data-cols="4,6,6" data-gap="8" data-pad="0">${Object.keys(Vault.cards).filter(have).sort((a, b) => T(b) - T(a) || unck(b).holo - unck(a).holo || no(unck(a).id) - no(unck(b).id)).map(k => `<button class="po" data-a="in" data-k2="${k}">${box(k)}<span class="bd"></span></button>`).join('')}</div></section></div>`; syncDeck(); watch();
   }
