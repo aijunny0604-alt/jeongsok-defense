@@ -1,0 +1,35 @@
+/* 손패를 키우고, 카드 설명판(#ci)과 무기 정보판(#info)을 아래 단추 줄 위에 겹쳐 편다. 손패·도로가 밀리지 않는다 */
+#hand{--w:98px;--hh:137px;--k:.4537;height:143px}#hand.many{--w:86px;--hh:120px;--k:.398}
+/* 설명판이 떠 있는 동안 손패가 위로 올라와 카드마다 누를 자리가 남는다. 고른 카드는 옆 카드를 덮지 않는다 */
+#dock .hc{transition:transform .14s,translate .16s,margin .16s}#hand.pick .hc{translate:0 var(--lift)}#hand{--lift:-34px}#dock #hand.pick .hc{margin:0 calc(min(0px,(min(100vw - 16px,470px) - var(--n)*var(--w))/var(--n))/2)}
+#dock .hc.sel{transform:translateY(-15px) scale(1.03);z-index:auto}#dock .hc.sel .face{box-shadow:0 0 0 7px #ffe14d,0 0 40px 10px #ffb31f}
+#bar.under{visibility:hidden}
+#dock #ci,#dock #info{position:absolute;left:12px;right:12px;bottom:calc(var(--safeB) - 6px);z-index:3;border-radius:20px;background:var(--plate);border:2px solid var(--c,var(--rim));box-shadow:inset 0 1px 0 #fff3,0 -6px 22px #000a,0 8px 18px #0008}
+#ci{display:grid;grid-template-columns:118px minmax(0,1fr);gap:7px 11px;padding:9px;touch-action:none}#ci.in{animation:tst .18s var(--ease)}
+.ciL{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px}#dock .ciA{position:relative;min-height:0;padding:0;border-radius:13px;overflow:hidden;background:#0a0b0d;box-shadow:0 0 0 2px var(--c),0 4px 9px #000a;touch-action:none}.ciA img{position:absolute;left:50%;top:-28%;width:132%;height:auto;translate:-50% 0;pointer-events:none}
+.ciA svg{position:absolute;right:4px;bottom:4px;width:30px;height:30px;padding:5px;border-radius:50%;background:#0a0f16d9;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
+#dock .ciN{font-size:26px;line-height:1.1;white-space:nowrap;color:#fff}.ciL i{font:16px/1 var(--h);padding:5px 6px 3px;border-radius:8px;text-align:center;color:#14100a;background:var(--c)}.ciA i{position:absolute;left:4px;top:4px}.ciL .f1{background:linear-gradient(100deg,#ff8ac4,#ffe98a,#8affcf,#8accff)}.ciL .f2{background:linear-gradient(#fff6c4,#ffcb3d 55%,#d8930f)}
+.ciT p{margin:3px 0 6px;min-height:46px;display:grid;align-content:center;font-size:18px;line-height:23px;font-weight:700;word-break:keep-all;text-wrap:balance}
+.ciS{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:5px}.ciS div{padding:5px 2px 4px;border-radius:10px;text-align:center;background:#0007;box-shadow:inset 0 2px 5px #0008}.ciS i{display:block;font:700 14px/1.1 "Noto Sans KR",sans-serif;color:#ffffffc9}#dock .ciS b{font-size:23px;line-height:1.12;color:#fff;white-space:nowrap}#dock .ciS b.s{font-size:20px}#dock .ciS .up b{color:#ffe14d}
+.ciF{grid-column:1/-1;display:flex;gap:6px}.ciF span{flex:1 1 auto;padding:6px 5px;border-radius:10px;font:700 16px/24px "Noto Sans KR",sans-serif;letter-spacing:-.3px;text-align:center;white-space:nowrap;color:#fff;background:color-mix(in srgb,var(--q) 26%,#0b1210)}.ciF .new{box-shadow:inset 0 0 0 1.5px var(--q)}.ciF .m{color:#2c1a00;background:var(--gold)}
+#dock .ciC{position:relative;flex:none;min-height:36px;padding:0 10px;border-radius:10px;font:17px/1 var(--h);color:#fff;background:var(--steel);border:1.5px solid var(--rim);box-shadow:inset 0 1px 0 #fff4}.ciC::before{content:"";position:absolute;inset:-5px -4px -9px}
+/* 손패 카드를 코인으로 바꾸는 단추는 설명판 안의 팔기(.ciC)가 대신한다 */
+#dock #cash{display:none}
+/* 놓인 무기 정보판 */
+#dock #info{grid-template:"i n n x" auto "i d d d" auto "i s s s" auto "u u v v"/100px minmax(0,1fr) minmax(0,1fr) 44px;gap:4px 10px;padding:9px}
+#info>#iI{grid-area:i;align-self:stretch;width:100px;height:100%;border-radius:14px}#info .iT{grid-area:n;display:flex;align-items:center;gap:8px;min-width:0}#dock #info #iN{font-size:24px;line-height:1.15}#info #iL{grid-area:i;place-self:end center;z-index:1;margin:0 0 5px;padding:3px 10px 2px;border-radius:9px;background:#0a0f16d9;font:20px/1.1 var(--h);color:#ffe14d}
+#info>#iD{grid-area:d;font-size:17px!important;font-weight:700;line-height:1.3}#info .ciS{grid-area:s;grid-template-columns:1.25fr 1.25fr 1fr}
+#dock #info button{min-height:52px;margin-top:4px;font:19px var(--h);display:flex;align-items:center;justify-content:center;gap:8px}#dock #info #iU{grid-area:u;font-size:21px}#dock #info #iU b{font-size:23px}#info button span{font-size:20px!important;overflow:visible}#dock #info #iS{grid-area:v}#dock #info #iX{grid-area:x;min-height:44px;margin:0;width:44px;padding:0;font-size:20px}#iUC::before{width:18px;height:18px}
+/* 손패가 커진 만큼 위 단추도 올린다 */
+#left #view,#toast.low{bottom:calc(var(--safeB) + 240px)}#dock #ult.ready{bottom:calc(var(--safeB) + 258px)}
+/* 자리를 고르는 동안 참교육 단추는 뒤로 물러나 밑의 자리를 누를 수 있게 한다 */
+.aim #dock #ult{pointer-events:none;opacity:.3}
+/* 크게 보기: 카드도 글자도 더 크게 */
+.bgi p{font-size:19px;font-weight:700;opacity:1;text-wrap:balance}.bgn span{font-size:14px}.bgn b{font-size:25px}#big .bgn .s{font-size:20px;line-height:1.4}.bgq{font-size:16px;letter-spacing:-.3px}.bgq b{font-size:18px;white-space:nowrap}.bgt i{font-size:17px}
+/* 카드 상세·뽑기 결과 설명 글 */
+.di,.rs p{font-size:16px}#colM .di p{font-size:17px;line-height:1.4}#colM .di .lkT,.pol{font-size:16px}.di dt{font-size:14px}.di dd{font-size:20px}.tg i{font-size:15px}#mzW span{font-size:18px;font-weight:700}
+#dock .ciS em{font-style:normal;color:#ffe14d}
+@media(max-width:374px){#ci{grid-template-columns:100px minmax(0,1fr);gap:7px 9px;padding:9px}#dock .ciN{font-size:24px}.ciT p{font-size:17px;line-height:21px;min-height:42px}#dock .ciS b{font-size:20px}#dock .ciS b.s{font-size:18px}.ciF span{letter-spacing:-.8px;padding-inline:3px}#dock .ciC{padding:0 7px;font-size:16px}#dock #info{grid-template-columns:84px minmax(0,1fr) minmax(0,1fr) 44px}#info>#iI{width:84px}#info>#iD{letter-spacing:-.5px;font-size:16px!important}#dock #info #iU{padding:0 6px}#dock #info #iN{font-size:22px}.bgq{gap:6px;letter-spacing:-.8px;padding-inline:4px}}
+@media(max-height:700px){#hand{--lift:-20px}#dock .hc.sel{transform:translateY(-4px) scale(1.02)}#hand{--w:84px;--hh:117px;--k:.3889;height:121px}#hand.many{--w:74px;--hh:104px;--k:.3426}.ciT p{margin:2px 0 4px}#left #view,#toast.low{bottom:calc(var(--safeB) + 218px)}#dock #ult.ready{bottom:calc(var(--safeB) + 230px)}.bgi p{font-size:18px}.bgn b{font-size:22px}}
+@media(min-width:900px) and (min-height:561px){#dock #ci,#dock #info{left:auto;width:440px}#hand{--lift:0px}#dock #ult.ready{bottom:206px}}
+@media(orientation:landscape) and (max-height:560px){#dock .hc.sel{transform:translate(22px,0) scale(1.1);z-index:2}#dock #hand.pick .hc{margin:calc(min(0px,(100dvh - 100px - var(--n)*var(--hh))/var(--n))/2) 0}#hand{--lift:0px;--w:74px;--hh:104px;--k:.3426}#dock #ci,#dock #info{position:fixed;left:auto;right:12px;bottom:12px;width:366px}#left #view{bottom:auto}#dock #ult.ready{bottom:26px}}

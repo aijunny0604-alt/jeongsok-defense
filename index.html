@@ -118,7 +118,7 @@ h1,h2,b{font-family:var(--h);font-weight:400}
 @media(max-height:700px){}
 @media(orientation:landscape) and (max-height:560px){#dock #ult{right:154px;top:62px}#dock #ult.ready{right:auto;bottom:22px}#dock #bar button{min-height:62px}#packI{height:46px;width:30px}}
 </style>
-<link rel="stylesheet" href="hud.css"><link rel="stylesheet" href="card3d.css"><link rel="stylesheet" href="pack.css"><link rel="stylesheet" href="mini.css"><link rel="stylesheet" href="collection.css"><link rel="stylesheet" href="chest.css"><link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="maps.css"><link rel="stylesheet" href="boss.css"><link rel="stylesheet" href="stage.css">
+<link rel="stylesheet" href="hud.css"><link rel="stylesheet" href="card3d.css"><link rel="stylesheet" href="pack.css"><link rel="stylesheet" href="mini.css"><link rel="stylesheet" href="collection.css"><link rel="stylesheet" href="chest.css"><link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="maps.css"><link rel="stylesheet" href="boss.css"><link rel="stylesheet" href="stage.css"><link rel="stylesheet" href="cardinfo.css">
 </head>
 <body class="demo">
 <div id="turn" role="alert"><i></i>세로로 돌려 주세요</div>
@@ -133,7 +133,7 @@ h1,h2,b{font-family:var(--h);font-weight:400}
   <button id="cash" hidden></button>
   <div id="hand" aria-label="손패"></div>
   <div id="bar"><button id="all"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="9" height="13" rx="1.5" transform="rotate(-14 7 12)"/><rect x="8" y="4.5" width="9" height="13" rx="1.5"/><path d="M19 7l2.5.9-4 11.5-2-.7"/></svg><b>전부 소환</b><span id="allC">0장</span></button><div id="packW"><i class="glow"></i><button id="pack"><i id="packI"></i><b>카드팩</b><span id="packC">90</span></button></div><button id="sk"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="skI" d=""/></svg><b id="skN">폭격</b></button></div>
-  <div id="info" hidden><img id="iI" alt=""><div><b id="iN"></b><span><u id="iL"></u><u id="iP"></u></span><span id="iD"></span></div><button id="iU"><b>강화</b><span id="iUC"></span></button><button id="iS">판매 <span id="sellV"></span></button><button id="iX" aria-label="닫기">X</button></div>
+  <div id="info" hidden><img id="iI" alt=""><div class="iT"><b id="iN"></b></div><u id="iL"></u><span id="iD"></span><div class="ciS"><div><i>DPS</i><b id="iP"></b></div><div><i>공격</i><b id="iA"></b></div><div><i>연사</i><b id="iR"></b></div></div><button id="iU"><b>강화</b><span id="iUC"></span></button><button id="iS">판매<span id="sellV"></span></button><button id="iX" aria-label="닫기">X</button></div>
 </div>
 <canvas id="coinfx" aria-hidden="true" hidden></canvas><div id="ultFx" aria-hidden="true" hidden><i></i><i></i><i></i><b>참교육</b></div>
 <div id="ghost" hidden></div>
@@ -153,6 +153,7 @@ h1,h2,b{font-family:var(--h);font-weight:400}
 <div id="oBtn"><button class="go" id="oAd" hidden>광고 보고 코인 2배</button><button class="go" id="again">다시 참교육</button><button class="alt" id="home">처음 화면</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script>const TAU = Math.PI * 2;</script>
-<script src="audio.js"></script><script src="world.js"></script><script src="maps.js"></script><script src="cards.js"></script><script src="models.js"></script><script src="game.js"></script><script src="boss.js"></script><script src="stage.js"></script><script src="vault.js"></script><script src="loot.js"></script><script src="stage3d.js"></script><script src="ui.js"></script><script src="card3d.js"></script><script src="pack.js"></script><script src="mini.js"></script><script src="chest.js"></script><script src="shop.js"></script><script src="collection.js"></script>
+<script src="synth.js"></script><script src="audio.js"></script><script src="world.js"></script><script src="maps.js"></script><script src="cards.js"></script><script src="models.js"></script><script src="fx.js"></script><script src="arms.js"></script>
+<script src="shots.js"></script><script src="game.js"></script><script src="boss.js"></script><script src="stage.js"></script><script src="vault.js"></script><script src="loot.js"></script><script src="fxmeta.js"></script><script src="stage3d.js"></script><script src="ui.js"></script><script src="cardinfo.js"></script><script src="card3d.js"></script><script src="pack.js"></script><script src="mini.js"></script><script src="chest.js"></script><script src="shop.js"></script><script src="collection.js"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@ const finName = c => (c.holo ? FIN[c.holo].name + ' ' : '') + U[c.id].name;
 
 // 부대: 서로 다른 무기를 2·3·5종 배치하면 그 부대 피해가 오른다
 const SQUAD = [
-  { key: 'sky', name: '유도탄 부대', col: '#ff6a3d', ids: ['msl1', 'msl2', 'msl6', 'heli', 'drone', 'nuke'] },
+  { key: 'sky', name: '폭격 부대', col: '#ff6a3d', ids: ['msl1', 'msl2', 'msl6', 'heli', 'drone', 'nuke'] },
   { key: 'volt', name: '번개 부대', col: '#4fc4ff', ids: ['beam', 'cam', 'zap', 'rail', 'laser', 'sat'] },
   { key: 'iron', name: '강철 부대', col: '#ffc62b', ids: ['horn', 'cone', 'cop', 'fire', 'tow', 'saw', 'dump', 'lord'] }
 ], SQB = n => n >= 5 ? .5 : n >= 3 ? .25 : n >= 2 ? .1 : 0, squadOf = id => SQUAD.findIndex(s => s.ids.includes(id));

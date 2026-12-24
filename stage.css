@@ -12,3 +12,5 @@
 body.calm #win>div,body.calm #wStar svg.on{animation:none}
 .mapC .st{display:inline-flex;gap:2px;margin-left:8px;vertical-align:-4px}.mapC .st svg{width:22px;height:22px;fill:#fff3;stroke:#0008}.mapC .st svg.on{fill:#ffc62b}
 #wRest{display:block;font:14px var(--h);font-style:normal;color:#ffe28a;text-align:left;margin-top:2px}#wRest[hidden]{display:none}
+/* 별이 찍힐 때 튀는 금가루가 결과창 위로 보이게 */
+body:has(#win:not([hidden])) #coinfx{z-index:20}

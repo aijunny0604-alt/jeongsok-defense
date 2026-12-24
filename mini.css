@@ -3,7 +3,7 @@
 #mz.in{animation:mzIn .35s}@keyframes mzIn{from{opacity:0}}
 #mzS,#mzV,#mzL{position:absolute;inset:0}#mzV,#mzL,#mzF{pointer-events:none}
 #mzV{opacity:0;transition:opacity .4s;background:radial-gradient(ellipse at 50% 44%,#0000 32%,#05000acc 78%,#05000a)}#mzV.hot{background:radial-gradient(ellipse at 50% 44%,#0000 34%,#3a0006b8 74%,#1a0004);animation:mzHot .8s infinite alternate ease-in}@keyframes mzHot{to{filter:brightness(1.8)}}
-#mzL{background:#fff;opacity:0}#mzL.on{animation:mzL .38s ease-out}@keyframes mzL{0%{opacity:.85}100%{opacity:0}}
+#mzL{background:radial-gradient(circle at 50% 46%,#fff,#ffe9c0 40%);opacity:0;-webkit-mask:var(--fxFlare) 50% 46%/160vmax 160vmax no-repeat;mask:var(--fxFlare) 50% 46%/160vmax 160vmax no-repeat}#mzL.on{animation:mzL .38s ease-out}@keyframes mzL{0%{opacity:.85}100%{opacity:0}}
 #mz header{position:absolute;inset:0 0 auto;padding:max(10px,env(safe-area-inset-top)) 12px 14px;display:flex;align-items:center;gap:10px;pointer-events:none;background:linear-gradient(#0a0416d9,#0a041600)}
 #mz header h2{flex:1;text-align:left;font-size:25px;line-height:44px;color:#ffe9f6;text-shadow:0 0 7px #ff4fa3,0 0 22px #ff4fa3}
 #mzK{display:flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 10px;border-radius:99px;background:#1a0a24d9;border:1.5px solid var(--rim);font:20px/1 var(--h);color:#ffe9a8}#mzK svg{width:26px;fill:#ff5fa8;stroke:#3a0420;stroke-width:1.4}#mzK b{min-width:.6em}

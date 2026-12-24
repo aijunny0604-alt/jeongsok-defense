@@ -1,7 +1,7 @@
 /* 보물상자 */
 #chest{display:block;padding:0;overflow:hidden;background:radial-gradient(ellipse 90% 60% at 50% 60%,var(--a),var(--b) 62%,#08060f);--li:#ffc861;transition:opacity .18s;touch-action:manipulation}
 #chest>*{position:absolute;max-width:none;width:auto}#chest.g0{--li:#ffb340;--a:#54283a;--b:#1d1024}#chest.g1{--li:#5accff;--a:#1c4a86;--b:#0c1a3c}#chest.g2{--li:#ffa81a;--a:#7a1a48;--b:#270a2c}#chest .chS,#chest .chT,#chest .chF{inset:0;width:100%;height:100%;display:block}#chest .chT{background:none;outline-offset:-8px;border-radius:0}
-#chest .chF{pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 58%,#fff,var(--li) 26%,#0000 70%)}#chest .chF.fl{animation:chF .42s ease-out}@keyframes chF{0%{opacity:.82}100%{opacity:0}}
+#chest .chF{pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 58%,#fff,var(--li) 34%);-webkit-mask:var(--fxFlare) 50% 66%/150vmax 150vmax no-repeat;mask:var(--fxFlare) 50% 66%/150vmax 150vmax no-repeat}#chest .chF.fl{animation:chF .42s ease-out}@keyframes chF{0%{opacity:.95}100%{opacity:0}}
 #chest.bye{opacity:0}
 #chest .chH{left:12px;right:12px;top:max(9%,calc(env(safe-area-inset-top) + 24px));text-align:center;font:clamp(32px,9.5vw,46px)/1.15 var(--h);color:#fff;text-shadow:0 3px 0 #0009,0 0 26px var(--li);pointer-events:none}
 #chest .chH.in{animation:chH .3s cubic-bezier(.2,1.7,.4,1)}@keyframes chH{from{transform:scale(.6);opacity:0}}
