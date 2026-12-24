@@ -54,7 +54,7 @@ const PERKS = [
 /* ---------- 2) 상태 ---------- */
 let G, best = { wave: 0, kills: 0, total: 0, ...(() => { try { return JSON.parse(localStorage.getItem('jeongsok.v2.best')); } catch (e) { return null; } })() }, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hook = f => Object.assign([], { push: (...a) => a.forEach(f) }); // 고리와 광선은 쌓지 않고 바로 Fx로 넘긴다
-const FX = { p: [], ring: hook(r => Fx.ring(r)), beam: hook(b => Fx.beam(b)), text: [], wreck: [], decal: [], ent: [] };
+const FX = { p: [], ring: hook(r => Fx.ring(r)), beam: hook(b => Fx.beam(b)), text: [], wreck: [], crush: [], decal: [], ent: [] };
 const cam = { tr: 0, kx: 0, ky: 0, pz: 0, f: null, slow: 1, slowT: 0, stop: 0, flash: 0, flashC: '#fff', bars: 0, e: 0, hx: 0, hy: 0, lines: 0, nextC: 0 };
 const heatN = 72, heatV = new Float32Array(heatN).fill(1);
 
@@ -256,11 +256,20 @@ function endRun() { // 판을 끝낸다: 기록, 임무, 금고
 /* ---------- 5) 전투 ---------- */
 const power = () => (1 + P('dmg') * .3) * (1 + albumBonus());
 const speed = () => (1 + P('spd') * .22) * (G.fever > 0 ? 1.7 : 1) * (G.boost > 0 ? 1.5 : 1);
+let HIT = null; // 폭발 중심. 맞은 차가 밀려날 쪽을 정한다
+/* 타격감: 맞는 순간 납작하게 눌리고(긴장) 멈칫한 뒤, 스프링처럼 튕겨 늘어났다가 출렁이며 가라앉는다(이완).
+   c.sq 눌림, c.nx·ny 밀림, c.rx 기울기. 모두 그리기에만 쓰이고 길 위의 위치와 판정은 그대로다 */
+const away = (x, y) => { const o = HIT || SRC; if (!o || o.x === undefined) return [0, -1]; const a = x - o.x, b = y - o.y, d = Math.hypot(a, b); return d < 6 ? [0, -1] : [a / d, b / d]; };
+function halt(t, gap = 0) { if (G.t - (G.hs ?? -9) < gap) return; G.hc = (G.hc || 0) * Math.exp(-(G.t - (G.hs ?? -9)) / .9) + 1; G.hs = G.t; cam.stop = Math.max(cam.stop, t * (reduce ? .5 : 1) / (1 + (G.hc - 1) * .4)); } // 멈칫. 잇달아 터질 때는 짧아져 답답하지 않다
+function jolt(c, x, y, j) { const [a, b] = away(x, y), k = (reduce ? .35 : 1) * (c.bk ? .3 : c.len > 45 ? .7 : 1); c.sq = Math.max(c.sq || 0, Math.min(.42, j * .3) * k); c.sv = Math.min(0, c.sv || 0); c.nx = clamp((c.nx || 0) + a * j * 5 * k, -11, 11); c.ny = clamp((c.ny || 0) + b * j * 5 * k, -11, 11); c.rv = clamp((c.rv || 0) + (a * Math.sin(c.pa || 0) - b * Math.cos(c.pa || 0)) * -j * 5 * k, -8, 8); }
+function spring(c, dt) { if (!c.sq && !c.sv && !c.nx && !c.ny && !c.rv && !c.rx) return; for (let i = 0; i < 2; i++) { const h = dt / 2; c.sv = (c.sv || 0) + (-620 * (c.sq || 0) - 17 * (c.sv || 0)) * h; c.sq = (c.sq || 0) + c.sv * h; c.rv = (c.rv || 0) + (-260 * (c.rx || 0) - 11 * (c.rv || 0)) * h; c.rx = (c.rx || 0) + c.rv * h; } const q = Math.pow(.0012, dt); c.nx = (c.nx || 0) * q; c.ny = (c.ny || 0) * q; if (Math.abs(c.sq) + Math.abs(c.rx) + Math.abs(c.nx) + Math.abs(c.ny) < .004 && Math.abs(c.sv) + Math.abs(c.rv) < .05) c.sq = c.sv = c.nx = c.ny = c.rv = c.rx = 0; }
+const squash = (m, q, k = 1) => { m.scale.x *= 1 + q * .5 * k; m.scale.z *= 1 + q * .7 * k; m.scale.y *= Math.max(.3, 1 - q * k); };
 let SRC = null; // 지금 피해를 주는 무기. 무기별 DPS 집계에 쓴다
 function hurt(c, d, noCrit, quiet) {
   if (c.dead) return; const cr = !noCrit && !quiet && Math.random() < .07 + P('crit') * .12;
   if (c.mark > 0) d *= 1.3; if (cr) d *= 2.6; if (c.bk && (d = Boss.hit(c, d, quiet)) <= 0) return; { const e = Math.min(d, Math.max(0, c.hp)); G.dm += e; if (SRC) SRC.dm = (SRC.dm || 0) + e; } c.hp -= d; if (!quiet) c.flash = .09;
-  if (!quiet) { const p = pos(c.s, c.off); const r = Math.min(1, d / c.max); if (cr) { text(p.x + (c.bk ? pick([-64, 64]) : rnd(-8, 8)), p.y, fmt(d), 24 + r * 14, '#ffe14d', 40, 'c'); trauma(.14); Fx.hit(p.x, p.y, 16 + p.h, '#ffc23a', 1.7); } else if (r > .05 || Math.random() < .2) text(p.x + rnd(-16, 16), p.y, fmt(d), 13 + r * 17, r > .45 ? '#ff9b3d' : r > .18 ? '#ffd98a' : '#fff', 30, 'n'); if (Math.random() < .7) Fx.hit(p.x + rnd(-6, 6), p.y + rnd(-6, 6), 14 + p.h, '#ffb64a', .55 + r * .9); }
+  if (!quiet) { const p = pos(c.s, c.off); const r = Math.min(1, d / c.max); if (cr) { text(p.x + (c.bk ? pick([-64, 64]) : rnd(-8, 8)), p.y, fmt(d), 24 + r * 14, '#ffe14d', 40, 'c'); trauma(.2); Fx.hit(p.x, p.y, 16 + p.h, '#ffc23a', 2.1); } else if (r > .05 || Math.random() < .2) text(p.x + rnd(-16, 16), p.y, fmt(d), 13 + r * 17, r > .45 ? '#ff9b3d' : r > .18 ? '#ffd98a' : '#fff', 30, 'n'); if (r > .12 || Math.random() < .7) Fx.hit(p.x + rnd(-6, 6), p.y + rnd(-6, 6), 14 + p.h, '#ffb64a', .6 + r * 1.3);
+    const j = Math.min(1.4, .16 + Math.sqrt(r) * .95 + (cr ? .4 : 0)); jolt(c, p.x, p.y, j); Snd.at(p.x, p.y); Snd.hit(Math.min(1, r * 1.1 + (cr ? .35 : 0))); if (r > .3 || cr) { const [a, b] = away(p.x, p.y); Fx.burst(p.x, p.y, 16 + p.h, a, b, .5 + r * .8, cr ? '#fff0b0' : '#ffc46b'); if (c.hp > 0) halt(cr ? .045 : .03, .3); } }
   if (c.hp <= 0 && !(c.bk && Boss.down(c))) kill(c, cr);
 }
 const fmt = d => d >= 1e6 ? (d / 1e6).toFixed(1) + 'M' : d >= 1e4 ? (d / 1e3).toFixed(0) + 'K' : Math.round(d) + '';
@@ -269,9 +278,12 @@ function kill(c, cr) {
   c.dead = true; const p = pos(c.s, c.off); G.kills++; G.combo++; G.comboT = 2.4; G.maxCombo = Math.max(G.maxCombo, G.combo);
   const g = Math.round((c.boss ? 90 + G.wave * 14 : 7 + G.wave * .8 + (c.len > 45 ? 4 : 0)) * (MAP.coin || 1) * (1 + P('gold') * .3) * (G.flow > 98 ? 1.5 : 1) * (G.fever > 0 ? 1.5 : 1)); G.gold += g;
   G.rage = Math.min(100, G.rage + (c.boss ? 25 : 1.7) * (1 + P('rage') * .5));
-  explode(p.x, p.y, c.boss ? 2.6 : c.len > 45 ? 1.35 : 1); Snd.crash(); Snd.combo(G.combo); Snd.coin();
-  debris(p.x, p.y, c.col, c.boss ? 26 : 9); coins(p.x, p.y, c.boss ? 14 : 3);
-  if (c.boss || cr || Math.random() < .5) FX.wreck.push({ c, x: p.x, y: p.y, a: p.a, vx: rnd(-130, 130), vy: rnd(-170, 40), z: 4 + p.h, vz: rnd(300, 470), rx: 0, rz: 0, wx: rnd(-9, 9), wy: rnd(-6, 6), wz: rnd(-9, 9), ...overboard(p, c.off) });
+  // 한 방의 두 박자: 찌그러지며 멈칫(긴장) → 터진다(이완). 보상과 판정은 바로 처리하고 보이는 것만 나눈다
+  const big = c.boss || c.len > 45 || cr, [ax, ay] = away(p.x, p.y), wk = c.boss || cr || Math.random() < .6; Snd.at(p.x, p.y); Snd.crash(); Snd.thump(c.boss ? 1 : big ? .85 : .5); Snd.combo(G.combo); Snd.coin(); coins(p.x, p.y, c.boss ? 14 : 3);
+  if (big && !G.demo && !reduce) cam.pz = Math.max(-.03, cam.pz - .022); FX.crush.push({ c, x: p.x, y: p.y, h: p.h, a: p.a, t: 0, d: c.boss ? .14 : big ? .07 : .045, f: () => {
+    explode(p.x, p.y, c.boss ? 2.6 : c.len > 45 ? 1.45 : 1.1); debris(p.x, p.y, c.col, c.boss ? 26 : big ? 14 : 10, ax, ay); Fx.burst(p.x, p.y, 16 + p.h, ax, ay, big ? 1.7 : 1.1, '#ffd27a'); if (big) Fx.shock(p.x, p.y, c.boss ? 210 : 125, '#ffe0a8');
+    if (!G.demo) { const k = big ? 95 : 42; if (!reduce) { cam.kx += ax * k; cam.ky += ay * k; cam.pz = Math.min(.085, Math.max(0, cam.pz) + (big ? .05 : .018)); } trauma(c.boss ? .9 : big ? .5 : .32); if (!big && G.t - (G.bz || -9) > .12) { G.bz = G.t; buzz(12); } } else trauma(.3);
+  if (wk) FX.wreck.push({ st: big ? .6 : .42, sv: 0, c, x: p.x, y: p.y, a: p.a, vx: rnd(-130, 130), vy: rnd(-170, 40), z: 4 + p.h, vz: rnd(300, 470), rx: 0, rz: 0, wx: rnd(-9, 9), wy: rnd(-6, 6), wz: rnd(-9, 9), ...(() => { const o = overboard(p, c.off); return o.vx === undefined ? { vx: rnd(-70, 70) + ax * 150, vy: rnd(-70, 40) + ay * 150 } : o; })() }); } });
   driver(p.x, p.y, c.pm); if (!c.boss && (cr || Math.random() < .4)) text(p.x + rnd(-14, 14), p.y, pick(c.len > 45 ? ['콰광!', '와장창!', '콰콰쾅!'] : ['쾅!', '퍽!', '빠직!', '펑!']), c.len > 45 ? 32 : 26, cr ? '#ffe14d' : '#fff', 58, 'w');
   if (!c.boss && !G.demo && G.t > cam.nextC && (c.len > 45 || G.combo % 10 === 9 || cr) && !busy()) { cam.nextC = G.t + 7; slow(.28, .4); focus({ x: p.x, y: p.y }, 1.38, .75); cam.lines = 1; trauma(.35); Snd.boom(1.7); } // 가끔 큰 한 방은 바짝 당겨 느리게 보여 준다
   if (!G.demo) { if (c.boss) Vault.stat('boss', 1); if (c.type === 'gold') { const q = Math.random() + Math.min(.25, G.wave * .008); G.chests.push(q > .95 ? 2 : q > .6 ? 1 : 0); text(p.x, p.y, '보물상자 획득!', 26, '#ffd21f', 90); coins(p.x, p.y, 14); Snd.clear(); buzz([20, 30, 60]); } }
@@ -282,20 +294,25 @@ function kill(c, cr) {
     G.freed += c.block; if (c.boss) text(p.x, p.y + 62, c.block + '대 해방!', 26, '#7dffb0', 0); else text(p.x, p.y, c.block + '대 해방!', 26, '#7dffb0', 60); Snd.vroom(); G.gold += c.block; G.saved += Math.ceil(c.block / 3);
     FX.ent.push({ k: 'rush', s: c.s, t: 0 });
   }
-  if (c.boss) { ticket(2); slow(.22, 1.1); focus({ x: p.x, y: p.y }, 1.6, 1.3); cam.lines = 1.4; trauma(1); text(p.x, p.y, '참교육!!', 46, '#ffe14d', 90, 'w'); flash('#fff', .55); banner('참교육 완료', c.name + ' 제거', '#ffe14d', 2); Object.assign(G.banner, { t: -.5, low: 1 }); Snd.boom(3); Snd.duck(1.4); for (let i = 1; i < 7; i++) later(i * .13, () => explode(p.x + rnd(-45, 45), p.y + rnd(-40, 40), 1.5)); }
-  else { trauma(cr ? .42 : .26); punch(p.x, p.y, .03); if (cr) cam.stop = Math.max(cam.stop, .06); else if (G.t - (G.hs || -9) > .5) { G.hs = G.t; cam.stop = Math.max(cam.stop, .035); } }
+  if (c.boss) { ticket(2); slow(.22, 1.1); focus({ x: p.x, y: p.y }, 1.6, 1.3); cam.lines = 1.4; halt(.2); trauma(1); text(p.x, p.y, '참교육!!', 46, '#ffe14d', 90, 'w'); flash('#fff', .55); banner('참교육 완료', c.name + ' 제거', '#ffe14d', 2); Object.assign(G.banner, { t: -.5, low: 1 }); Snd.boom(3); Snd.duck(1.4); for (let i = 1; i < 7; i++) later(i * .13, () => explode(p.x + rnd(-45, 45), p.y + rnd(-40, 40), 1.5)); }
+  else { punch(p.x, p.y, .03); halt(big ? .07 : .045, big ? .12 : .28); }
   const m = { 10: '연쇄 참교육', 20: '도로 위의 심판자', 35: '정속충 대청소', 60: '고속도로의 신' }[G.combo];
   if (m) { if (G.combo > 10) ticket(1); banner(m, G.combo + '연쇄', '#ffd21f', 1.2); G.fever = 6; Snd.siren(1); vms('광란 모드 : 공격 속도 증가, 코인 1.5배'); }
 }
 const near = (x, y, r) => G.cars.filter(c => { if (!c.bad || c.dead) return false; const p = pos(c.s, c.off); return Math.hypot(p.x - x, p.y - y) < r + c.w * .5; });
-function blast(x, y, r, d, size) { for (const c of near(x, y, r)) { c.v *= .55; hurt(c, d); } explode(x, y, Boss.near(x, y) ? size * .5 : size); }
+function blast(x, y, r, d, size) { HIT = { x, y }; for (const c of near(x, y, r)) { c.v *= .55; hurt(c, d); } HIT = null; explode(x, y, Boss.near(x, y) ? size * .5 : size); }
 function target(u, r) {
   if (u.tg && !u.tg.dead && G.t < u.tgT) { const p = pos(u.tg.s, u.tg.off); if (!r || Math.hypot(p.x - u.x, p.y - u.y) < r) return u.tg; }
   let b = null, bs = -1e9; for (const c of G.cars) if (c.bad && !c.dead && c.s > 0 && !Boss.hide(c)) { const p = pos(c.s, c.off), d = Math.hypot(p.x - u.x, p.y - u.y); if (r && d > r) continue; const q = c.block * 30 - (r ? d : rnd(260)) + (c.boss ? 60 : 0); if (q > bs) { bs = q; b = c; } }
   u.tg = b; u.tgT = G.t + 1.2; return b;
 }
 const KICK = { bullet: .32, laser: .3, flame: .3, beam: .4, flash: .8, wave: 1.1, lob: 1.3, missile: 1.2, hook: 1.2, chain: 1, rail: 2.1, saw: 1.4, ram: 1.1, drone: .9, strike: 1.9 };
-const stat = u => { const D = U[u.id], f = u.f; if (!f) return D; if (u.st && u.st.f === f && u.st.id === u.id) return u.st; return u.st = { ...D, f, rate: D.rate * (1 + .12 * f), r: D.r && D.r * (1 + .1 * f), n: D.n && D.n + f, sp: D.sp && D.sp * (1 + .12 * f) }; };
+/* 명당: 맵마다 정해진 몇 자리는 보너스가 붙는다. 무엇을 어디에 세울지가 첫 번째 고민거리다 */
+const SPOT = [{ n: '피해 +30%', s: '피해', col: '#ff5a3c', dmg: 1.3 }, { n: '연사 +25%', s: '연사', col: '#ffd21f', rate: 1.25 }, { n: '사거리 +35%', s: '사거리', col: '#46c8ff', r: 1.35 }];
+let spK = '', spL = []; function spotOf(i) { // 단계마다 고루 나눠 둔다. 같은 맵이면 언제나 같은 자리
+  const k = MAP.key + CELLS.length; if (k !== spK) { spK = k; spL = Array(CELLS.length).fill(-1); let h = 7; for (const c of k) h = Math.imul(h, 31) + c.charCodeAt(0) >>> 0; const rn = n => (h = Math.imul(h ^ h >>> 15, 2246822519) + 1013 >>> 0, h % n); let a = 0, j = rn(3); STAGE.forEach(([, b], g) => { const n = g ? 2 : 3, w = (b - a) / n; for (let q = 0; q < n && w >= 1; q++) spL[Math.min(b - 1, Math.floor(a + q * w + rn(Math.floor(w))))] = j++ % 3; a = Math.max(a, b); }); } return SPOT[spL[i]] || null;
+}
+const stat = u => { const f = u.f | 0, sp = u.cell === undefined || G.demo ? null : spotOf(u.cell), D = U[u.id]; if (!f && !sp) return D; if (u.st && u.st.f === f && u.st.id === u.id && u.st.at === u.cell) return u.st; return u.st = { ...D, f, at: u.cell, dmg: D.dmg * (sp && sp.dmg || 1), rate: D.rate * (1 + .12 * f) * (sp && sp.rate || 1), r: D.r && D.r * (1 + .1 * f) * (sp && sp.r || 1), n: D.n && D.n + f, sp: D.sp && D.sp * (1 + .12 * f) }; };
 function unitTick(u, dt) {
   // 긴장: 쏘기 직전 몸을 움츠린다(ch 0→1). 이완: 쏘는 순간 스프링(k)이 튕기고 출렁이다 멈춘다
   const D = stat(u), gap = 1 / D.rate, wind = Math.min(.16 + D.t * .13, gap * .55); u.fire = Math.max(0, u.fire - dt * 4); if (u.pop > 0) u.pop -= dt;
@@ -444,9 +461,26 @@ function playCard(c, cell) { // 빈자리: 소환 / 같은 무기: 강화 / 다�
   earn(sellV({ id: u.id })); beam(u.x, u.y, u.x, u.y - 1, 9, '#ff3b2e', .3); return put(cell, c.id, { how: 1, holo: c.holo, lv: Math.ceil(u.lv / 2) });
 }
 function place(c) { // 알아서 놓기: 빈자리 → 같은 무기 강화 → 약한 무기 교체 → 코인
-  const t = U[c.id].t, free = freeCells(); if (free.length) return playCard(c, free[0]); const same = G.units.filter(u => u && u.id === c.id && u.lv < LMAX).sort((a, b) => b.lv - a.lv)[0]; if (same) return playCard(c, same.cell);
+  const t = U[c.id].t, free = freeCells().sort((a, b) => !!spotOf(a) - !!spotOf(b) || a - b); if (free.length) return playCard(c, free[0]); // 명당은 맨 나중에 채운다. 직접 놓을 몫으로 남겨 둔다
+  const same = G.units.filter(u => u && u.id === c.id && u.lv < LMAX).sort((a, b) => b.lv - a.lv)[0]; if (same) return playCard(c, same.cell);
   const pw = u => U[u.id].t * 3 + (u.lv || 1) + (u.holo | 0), lo = G.units.filter(u => u).sort((a, b) => pw(a) - pw(b))[0]; if (pw(lo) < t * 3 + 1) playCard(c, lo.cell); else earn(cashV(c));
 }
+/* 던지기: 카드를 도로에 떨어뜨리면 무기가 되는 대신 그 자리에서 한 번 터진다. 효과는 부대마다 다르다 */
+const TOSS = [{ n: '폭탄', d: '넓게 터진다', r: 84 }, { n: '감전', d: '멈추고 더 아프게 맞는다', r: 118 }, { n: '밀치기', d: '1차로 밖으로 쫓아낸다', r: 112 }];
+const tossOf = c => { const q = Math.max(0, squadOf(c.id)), t = U[c.id].t, k = (1 + (c.holo | 0) * .25) / (1 + Math.max(0, G.wave - 3) * .07); return { q, ...TOSS[q], r: TOSS[q].r + t * 15, p: [[.5, .65, .85, 1.1, 1.5], [.12, .16, .22, .3, .4], [.2, .26, .34, .45, .6]][q][t] * k, sec: 1.8 + t * .5 }; };
+function toss(c, x, y) {
+  const T = tossOf(c), t = U[c.id].t, col = SQUAD[T.q].col, pt = { x, y }; Snd.flip(); if (t > 1) Snd.charge(); buzz(10); FX.ent.push({ k: 'toss', c, x, y, t: 0, r: T.r, col, rot: rnd(TAU) }); if (!load('threw')) store('threw', 1);
+  later(TOSST, () => { // 꽂히는 순간
+    Snd.at(x, y); Snd.slap(); Snd.thump(1); trauma(.45 + t * .1); buzz(30 + t * 14); halt(.08 + t * .015); if (!reduce) cam.pz = Math.min(.085, cam.pz + .05); Fx.shock(x, y, T.r * 1.15, col); spark(x, y, 16 + t * 5, col); if (t > 2) flash(col, .3);
+    HIT = pt; const L = near(x, y, T.r); let n = 0; for (const o of L) { const p = pos(o.s, o.off), big = o.boss || o.bk; n++;
+      if (T.q === 1) { o.mark = Math.max(o.mark, T.sec + 1.5); if (!big) o.held = Math.max(o.held || 0, T.sec); Fx.bolt(x, y, 60 + lz(x, y), p.x, p.y, 10 + p.h, '#7fdcff', .3); }
+      if (T.q === 2 && !big && !o.wide) { o.brk = .3; if (o.pm) { o.offT = 62; o.lc = 3; } else if (o.lane < 2) { o.from = o.lane; o.lane = 2; o.drift = 190; } o.v *= .6; }
+      hurt(o, T.p * o.max * (big ? .1 : 1), 1); }
+    HIT = null; if (T.q === 0) explode(x, y, 1.5 + t * .3); else if (T.q === 1) { Snd.zap(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + rnd(.6); Fx.bolt(x, y, 8 + lz(x, y), x + Math.cos(a) * T.r * .8, y + Math.sin(a) * T.r * .8, 8 + lz(x, y), '#9fe8ff', .26); } } else { Snd.crash(); G.life = Math.min(100, G.life + 2 + t); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; part('dust', x + Math.cos(a) * 20, y + Math.sin(a) * 20, Math.cos(a) * 240, Math.sin(a) * 240, .5, 38, 0, 5, 20); } }
+    text(x, y, n ? T.n + '! ' + n + '대' : T.n + '!', 26 + t * 2, '#fff', 70, 'w');
+  });
+}
+const TOSST = .4;
 function drawDeck() { if (!G.pile || !G.pile.length || G.hand.length >= HAND) return; const c = unck(G.pile.shift()); G.hand.push(c); Snd.flip(); toast('내 덱에서 ' + finName(c) + ' 도착'); }
 const squadTick = () => { G.sq = squadCount(G.units); G.sqb = G.sq.map(SQB); };
 function toHand(c) { if (G.hand.length < HAND) { G.hand.push(c); return true; } place(c); return false; }
@@ -466,7 +500,7 @@ function splash(x, y, k = 1) { // 물에 떨어졌다: 물기둥, 물방울, 번
   for (let i = 0; i < (World.low ? 7 : 16) * k; i++) { const a = rnd(TAU), v = rnd(20, 120) * k; Fx.streak(x, y, z + 6, Math.cos(a) * v, Math.sin(a) * v, rnd(170, 460) * Math.sqrt(k), rnd(.45, .9), 9, i % 3 ? '#e8fbff' : '#8fdcff'); }
 }
 function dust(c) { const p = pos(c.s, c.off); part('dust', p.x - Math.cos(p.a) * 18, p.y - Math.sin(p.a) * 18, 0, 0, .6, 26, 0, 4, 14); }
-function debris(x, y, col, n) { const z = 8 + lz(x, y); for (let i = 0; i < n && FX.p.length < PMAX; i++) { const a = rnd(TAU), v = rnd(50, 230); FX.p.push({ db: i % 4 === 0 ? 'tire' : 'chunk|' + (i % 3 ? col : '#c9d2d5'), x, y, z, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rnd(160, 460), t: 0, d: rnd(1, 1.9), a: rnd(TAU), b: rnd(TAU), va: rnd(-15, 15), s: rnd(.5, 1.3) }); } }
+function debris(x, y, col, n, ax = 0, ay = 0) { const z = 8 + lz(x, y); for (let i = 0; i < n && FX.p.length < PMAX; i++) { const a = rnd(TAU), v = rnd(50, 230); FX.p.push({ db: i % 4 === 0 ? 'tire' : 'chunk|' + (i % 3 ? col : '#c9d2d5'), x, y, z, vx: Math.cos(a) * v + ax * 130, vy: Math.sin(a) * v + ay * 130, vz: rnd(160, 460), t: 0, d: rnd(1, 1.9), a: rnd(TAU), b: rnd(TAU), va: rnd(-15, 15), s: rnd(.5, 1.3) }); } }
 function coins(x, y, n) { if (G.demo) return; for (let i = 0; i < n && FX.p.length < PMAX; i++) FX.p.push({ coin: 1, x, y, z: 14 + lz(x, y), vx: rnd(-60, 60), vy: rnd(-60, 60), vz: rnd(120, 260), t: -i * .025, d: .8 }); }
 function driver(x, y, sure) { if (sure || (Math.random() < .5 && FX.p.filter(p => p.man).length < 4)) FX.p.push({ man: 1, x, y, z: 60 + lz(x, y), vx: rnd(-26, 26), vy: rnd(-14, 14), vz: 40, t: 0, d: 2.4, txt: pick(['죄송합니다', '2차로 갈게요', '몰랐어요', '반성합니다', '비켜드릴걸']) }); }
 function explode(x, y, z) {
@@ -493,7 +527,9 @@ function fxTick(dt, real) {
     if (p.db || p.sp || p.coin) { p.vz -= 820 * dt; if (p.db) { p.a += p.va * dt; p.b += p.va * .7 * dt; } const fl = 3 + fz(p.x, p.y, p.z); if (p.db && REL && fl < -8 + (p.f0 ??= p.z)) p.d = Math.max(p.d, p.t + .25); if (p.z < fl && p.db && wet(p.x, p.y) && p.z < (REL.wy + 1) * 10) { p.t = 9; if (Math.random() < .4) splash(p.x, p.y, .4); } else if (p.z < fl) { p.z = fl; p.vz *= -.42; p.vx *= .65; p.vy *= .65; if (p.db) p.va *= .5; } } else if (p.man) p.vz = Math.max(-26, p.vz - 90 * dt); else p.vz *= f;
   }
   FX.p = age(FX.p); FX.text = age(FX.text); Fx.tick(dt);
-  for (const w of FX.wreck) { w.x += w.vx * dt; w.y += w.vy * dt; w.z += w.vz * dt; w.vz -= 720 * dt; w.rx += w.wx * dt; w.a += w.wy * dt; w.rz += w.wz * dt; if (Math.random() < dt * 45) { const zz = w.z - lz(w.x, w.y); part('smoke', w.x, w.y, 0, 0, .8, 30, 0, zz); part('fire', w.x, w.y, 0, 0, .3, 26, 1, zz); } const fl = REL ? fz(w.x, w.y, w.z) : lz(w.x, w.y); if (w.z < 2 + fl) { w.dead = 1; if (REL && w.z < lz(w.x, w.y) - 20) { if (wet(w.x, w.y)) splash(w.x, w.y, 1.6); } else if (REL && wet(w.x, w.y) && fl < (REL.wy + .5) * 10) splash(w.x, w.y, w.c.boss ? 3 : 1.7); else explode(w.x, w.y, w.c.boss ? 2.2 : .9); trauma(.12); } } FX.wreck = FX.wreck.filter(w => !w.dead);
+  for (const c of G.cars) if (c.bad || c.bk) spring(c, dt);
+  for (const e of FX.crush) if ((e.t += dt ? real : 0) >= e.d) { e.dead = 1; e.f(); } FX.crush = FX.crush.filter(e => !e.dead);
+  for (const w of FX.wreck) { w.st ??= 0; w.sv ??= 0; w.sv += (-300 * w.st - 13 * w.sv) * dt; w.st += w.sv * dt; w.x += w.vx * dt; w.y += w.vy * dt; w.z += w.vz * dt; w.vz -= 720 * dt; w.rx += w.wx * dt; w.a += w.wy * dt; w.rz += w.wz * dt; if (Math.random() < dt * 45) { const zz = w.z - lz(w.x, w.y); part('smoke', w.x, w.y, 0, 0, .8, 30, 0, zz); part('fire', w.x, w.y, 0, 0, .3, 26, 1, zz); } const fl = REL ? fz(w.x, w.y, w.z) : lz(w.x, w.y); if (w.z < 2 + fl) { w.dead = 1; if (REL && w.z < lz(w.x, w.y) - 20) { if (wet(w.x, w.y)) splash(w.x, w.y, 1.6); } else if (REL && wet(w.x, w.y) && fl < (REL.wy + .5) * 10) splash(w.x, w.y, w.c.boss ? 3 : 1.7); else explode(w.x, w.y, w.c.boss ? 2.2 : .9); trauma(.12); } } FX.wreck = FX.wreck.filter(w => !w.dead);
   if (G.banner && (G.banner.t += real) > G.banner.d) G.banner = null; if (G.cut && (G.cut.t += real) > G.cut.d) G.cut = null; if (G.rep && (G.rep.t += real) > G.rep.d) G.rep = null;
   cam.tr = Math.max(0, cam.tr - real * 1.5); const k = Math.pow(.0009, real); cam.kx *= k; cam.ky *= k; cam.pz *= k; if (cam.f) { cam.f.t -= real; const o = cam.f.o; if (o && o.s !== undefined && !o.dead) { const p = pos(Math.max(120, o.s), o.off); cam.f.x = p.x; cam.f.y = p.y; } if (cam.f.t < 0) cam.f = null; }
   cam.flash = Math.max(0, cam.flash - real * 2.2); if (G.ult > 0) G.ult -= real; cam.bars += ((G.ult > 0 ? 1 : 0) - cam.bars) * Math.min(1, real * 9); camT += real; cam.lines = Math.max(0, cam.lines - real * 2.6); cam.e = Math.max(0, cam.e - real * .55);
@@ -522,6 +558,7 @@ function drawCar(c) {
   const p = pos(c.s, c.off), h = c.ph0 = p.h, tl = LG || REL ? p.sl : 0; c.px = p.x; c.py = p.y; const ry = -(p.a + (c.yaw || 0) + (c.type === 'camper' ? Math.sin(G.t * 2 + c.ph) * .05 : 0)), m = M3('car|' + c.kind + '|' + c.col, p.x, p.y, 1 + h, ry); if (c.flash > 0) { m.material = Models.mats.hit; m.position.y += .15; }
   if (!c.pm) { c.rl = (c.rl || 0) + ((c.yaw || 0) * .55 - (c.rl || 0)) * .14; m.rotation.x = c.rl; c.pt = (c.pt || 0) + ((c.brk > 0 ? -.05 : c.boost > 0 ? .05 : 0) - (c.pt || 0)) * .12; m.rotation.z = c.pt + Math.atan(tl); m.position.y += Math.abs(Math.sin(G.t * 11 + c.ph)) * .035; }
   if (c.pm) { m.scale.setScalar(1.45); if (c.rev) m.rotation.y += Math.PI; m.rotation.z = Math.atan(tl) * (c.rev ? -1 : 1); m.rotation.x = Math.sin(G.t * 9 + c.ph) * .1; }
+  c.pa = p.a; if (c.sq || c.nx || c.ny || c.rx) { squash(m, c.sq); m.position.x += c.nx / 10; m.position.z += c.ny / 10; m.rotation.x += c.rx; }
   const ca = Math.cos(p.a), sa = Math.sin(p.a), L = c.len / 2, bk = (k, r, R, Gc, B, a, z = 9) => Fx.flare(p.x - ca * (L + 1) - sa * k * c.w * .34, p.y - sa * (L + 1) + ca * k * c.w * .34, z + h - (L + 1) * tl, r * 1.3, R, Gc, B, a, 0);
   if (MAP.night) { for (const k of [-1, 1]) Parts.pt(1, p.x + ca * (L + 2) - sa * k * c.w * .32, p.y + sa * (L + 2) + ca * k * c.w * .32, 7 + h + (L + 2) * tl, 15, 1, .93, .7, .9); Fx.pool(p.x + ca * (L + 24), p.y + sa * (L + 24), 2 + h + (L + 24) * tl, 36, 1, .85, .5, .5); if (!(c.brk > 0)) { bk(1, 12, 1, .1, .08, .7); bk(-1, 12, 1, .1, .08, .7); } }
   if (c.brk > 0) { bk(1, 26, 1, .07, .03, 1); bk(-1, 26, 1, .07, .03, 1); Fx.pool(p.x - ca * (L + 14), p.y - sa * (L + 14), 1.5 + h - (L + 14) * tl, 28, 1, .06, .02, .6); }
@@ -537,6 +574,7 @@ function scene3d() {
   // 무기
   for (let i = 0; i < G.units.length; i++) {
     const u = G.units[i]; UH = cz(i); if (i === G.sel || i === drag.over) { uG(CELLS[i].x, CELLS[i].y, 40, '#ffd21f', 1, 'select', 7); if (u && U[u.id].r && i === G.sel) uG(u.x, u.y, stat(u).r, '#ffb42a', .72, 'range'); }
+    { const sp = !G.demo && openCell(i) && spotOf(i); if (sp) { const q = !u || hold.c; uG(CELLS[i].x, CELLS[i].y, q ? 34 : 30, sp.col, q ? .8 + .2 * Math.sin(t * 3 + i) : .42, 'aura', 6); if (!u) uL(CELLS[i].x, CELLS[i].y, 4, hold.c ? 120 : 62, 34, sp.col, hold.c ? .6 : .3); } }
     if (hold.c && openCell(i)) { const same = u && u.id === hold.c.id, c = !u ? '#7dffb0' : same ? '#ffd21f' : '#ff5a4a', a = i === hold.over; if (!u || same || a) { uG(CELLS[i].x, CELLS[i].y, a ? 46 : 32 + 2 * Math.sin(t * 6), c, a ? 1 : .85, a ? 'target' : 'select', 7); if (a) uL(CELLS[i].x, CELLS[i].y, 4, 170, 46, c, .8); } } if (!u) continue;
     const T = U[u.id].t, F = u.f, col = TIERS[T].col, lift = drag.on && drag.from === i, x = lift ? drag.x : u.x + (u.ox || 0), y = lift ? drag.y : u.y + (u.oy || 0), fly = Arms.FLY(u, t);
     const left = Math.max(0, u.drop) / u.dropD, fall = u.how ? 0 : left, sum = u.how && left > 0 ? 1 - left : 1, rise = sum < .48 ? 0 : 1 - Math.pow(1 - (sum - .48) / .52, 3), ev = u.evo > 0 ? 1 - u.evo / 1.15 : 0, dz = fall ? (1 - (1 - fall) * (1 - fall)) * 170 : 0, h = 4 + fly + dz + (lift ? 16 + lz(x, y) - UH : 0) - (1 - rise) * 40 + (sum < 1 ? Math.sin(rise * Math.PI) * 30 : 0) + Math.sin(ev * Math.PI) * 22, sh = u.ch * u.ch * (T > 1 ? .5 : .25);
@@ -571,7 +609,12 @@ function scene3d() {
     else if (e.k === 'jet') { const q = (e.t - .5) / .85, p = pos(e.s + (q - .5) * 760, 15), v = pos(e.s, 0); const m = M3('jet', p.x, p.y, 210, -p.a, 1.5); m.rotation.x = Math.sin(e.t * 3) * .15; const f = e.fm || (e.fm = { size: 2.6 }); f.x = p.x - Math.cos(p.a) * 36; f.y = p.y - Math.sin(p.a) * 36; f.z = 210; f.dx = Math.cos(p.a); f.dy = Math.sin(p.a); f.dz = 0; Fx.trail(f); }
     else if (e.k === 'bombhit') M3('bomb', e.x, e.y, (1 - e.t / e.at) * 190 + 8 + lz(e.x, e.y), 0, 1.3);
   }
-  for (const w of FX.wreck) { const m = M3('car|' + w.c.kind + '|' + w.c.col, w.x, w.y, w.z, -w.a); m.rotation.x = w.rx; m.rotation.z = w.rz; }
+  if (hold.c && hold.road) { const T = tossOf(hold.c), c = SQUAD[T.q].col; Fx.glow(hold.road.x, hold.road.y, T.r, c, .95, 'range', 4 + lz(hold.road.x, hold.road.y)); Fx.glow(hold.road.x, hold.road.y, 26 + 3 * Math.sin(t * 9), c, 1, 'target', 5 + lz(hold.road.x, hold.road.y)); }
+  for (const e of FX.ent) if (e.k === 'toss') { // 카드가 떠올라 멈칫하며 힘을 모으고(긴장) 그대로 내리꽂힌다(이완)
+    if (e.t > TOSST + .02) { e.dead = 1; continue; } const k = clamp(e.t / TOSST, 0, 1), up = 1 - Math.pow(1 - Math.min(1, k / .55), 3), dn = k < .72 ? 0 : Math.pow((k - .72) / .28, 3), z = lz(e.x, e.y) + (130 + 40 * up) * (1 - dn) + 6, m = M3('tcard|' + e.c.id + '|' + (e.c.holo ? 1 : 0), e.x, e.y + 26 * (1 - up), z, e.rot * .05 + up * TAU * (1 - dn * .1), 1.15 + .5 * up); m.rotation.x = .75 * (1 - dn); m.scale.y *= 1 + dn * 3; Fx.glow(e.x, e.y, e.r * (1.35 - .35 * up), e.col, .5 + .5 * k, 'range', 4 + lz(e.x, e.y)); Fx.flare(e.x, e.y, z, 60 + 80 * k, 1, .8, .5, .25 + .5 * k); }
+  for (const e of FX.crush) { // 터지기 직전: 납작하게 눌린 채 하얗게 달아올라 떤다
+    const k = Math.min(1, e.t / e.d), q = 1 - (1 - k) * (1 - k), c = e.c, j = c.boss ? 3 : 1.6; if (c.bk) continue; const m = M3('car|' + c.kind + '|' + c.col, e.x + (c.nx || 0) + rnd(-j, j), e.y + (c.ny || 0) + rnd(-j, j), 1 + e.h, -(e.a + (c.yaw || 0))); if (c.pm) m.scale.setScalar(1.45); squash(m, .2 + q * .38); if (k < .45) m.material = Models.mats.hit; Fx.flare(e.x, e.y, 14 + e.h, (c.len + 26) * (1.5 - q * .8), 1, .62, .22, .35 + q * .65); }
+  for (const w of FX.wreck) { const m = M3('car|' + w.c.kind + '|' + w.c.col, w.x, w.y, w.z, -w.a); if (w.c.pm) m.scale.setScalar(1.45); squash(m, -(w.st || 0), .8); m.rotation.x = w.rx; m.rotation.z = w.rz; }
   for (const p of FX.p) {
     const k = Math.max(0, p.t / p.d);
     if (p.db) { const m = M3(p.db, p.x, p.y, p.z, p.a, p.s * (k > .8 ? (1 - k) * 5 : 1)); m.rotation.x = p.b; m.rotation.z = p.a * .7; }
@@ -587,7 +630,7 @@ function draw() {
   for (const p of FX.p) if (p.coin && p.t > 0) { let q = at2(p.x, p.y, p.z); const k = clamp((p.t - .32) / .45, 0, 1); q = { x: q.x + (W + OX - 90 - q.x) * k * k, y: q.y + (24 - OY - q.y) * k * k }; const w = 7.6 * Math.abs(Math.cos(p.t * 13)) + 1; g.drawImage(CP(), q.x - w, q.y - 7.6, w * 2, 15.2); }
     else if (p.man) { const q = at2(p.x, p.y, p.z), k = p.t / p.d; g.globalAlpha = Math.min(1, (1 - k) * 3); g.save(); g.translate(q.x, q.y); g.rotate(Math.sin(p.t * 3) * .16); const gr1 = g.createLinearGradient(-14, 0, 14, 0); gr1.addColorStop(0, '#fff'); gr1.addColorStop(1, '#c9ced0'); g.beginPath(); g.arc(0, -20, 14, Math.PI, 0); g.quadraticCurveTo(7, -24, 4.6, -20); g.quadraticCurveTo(0, -24, -4.6, -20); g.quadraticCurveTo(-9, -24, -14, -20); g.fillStyle = gr1; g.fill(); g.beginPath(); g.arc(0, -20, 5, Math.PI, 0); g.fillStyle = '#e5392f'; g.fill(); g.strokeStyle = '#eee'; g.lineWidth = .9; g.beginPath(); g.moveTo(-14, -20); g.lineTo(0, -3); g.lineTo(14, -20); g.stroke(); g.fillStyle = '#33567f'; g.beginPath(); g.roundRect(-3.5, 0, 7, 9, 2); g.fill(); g.beginPath(); g.arc(0, -3, 3.6, 0, TAU); g.fillStyle = '#f3cda5'; g.fill(); g.restore(); label(q.x, q.y + 19, p.txt, 11.5, '#fff'); g.globalAlpha = 1; }
   for (const t of FX.text) { const k = t.t / t.d; if (t.k) { // 피해 숫자와 의성어: 크게 튀어나왔다 제자리로 줄고, 옆으로 흩어지며 떨어진다
-    const p = at2(t.x, t.y, t.h), s = t.t < .05 ? .5 + t.t * 34 : 1 + 1.2 * Math.exp(-(t.t - .05) * 17), big = t.k !== 'n', sh = big && t.t < .22 ? rnd(-2.4, 2.4) : 0; g.save(); g.globalAlpha = k > .7 ? (1 - k) / .3 : 1; g.translate(clamp(p.x + t.vx * k + sh, 30 - OX, W + OX - 30), p.y - 44 * k + 34 * k * k + sh); g.rotate(t.r * (big ? 1 : .5)); g.scale(s, s); g.font = t.z + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    const p = at2(t.x, t.y, t.h), s = t.t < .05 ? .4 + t.t * (t.k === 'n' ? 36 : 44) : 1 + (t.k === 'n' ? 1.2 : 1.6) * Math.exp(-(t.t - .05) * 15) * Math.cos((t.t - .05) * 21), big = t.k !== 'n', sh = big && t.t < .22 ? rnd(-2.4, 2.4) : 0; g.save(); g.globalAlpha = k > .7 ? (1 - k) / .3 : 1; g.translate(clamp(p.x + t.vx * k + sh, 30 - OX, W + OX - 30), p.y - 44 * k + 34 * k * k + sh); g.rotate(t.r * (big ? 1 : .5)); g.scale(s, s); g.font = t.z + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     if (big) { const w = g.measureText(t.s).width / 2 + t.z * .85, h = t.z * 1.35; g.drawImage(Fx.pic('pow', t.k === 'c' ? '#ff2f1c' : '#ff7a1c'), -w, -h, w * 2, h * 2); } // 뒤판: 구운 폭발 연기
     g.lineWidth = t.z * .28; g.strokeStyle = '#14181a'; g.strokeText(t.s, 0, 0); if (big) { const q = g.createLinearGradient(0, -t.z / 2, 0, t.z / 2); q.addColorStop(0, '#fff'); q.addColorStop(.45, '#fff6c9'); q.addColorStop(1, t.k === 'c' ? '#ffc21a' : '#fff'); g.fillStyle = q; } else g.fillStyle = t.c; g.fillText(t.s, 0, 0); g.restore(); continue; }
     const z = t.z * (k < .12 ? 1.8 - k * 6.6 : 1), p = at2(t.x, t.y, t.h + k * 26); g.globalAlpha = k > .65 ? (1 - k) / .35 : 1; label(p.x, p.y, t.s, z, t.c); } g.globalAlpha = 1;
@@ -601,7 +644,9 @@ function draw() {
     const up = u.lv < LMAX && G.gold >= upCost(u) && !hold.c; if (u.lv < 2 && !up) continue; const p = at2(u.x, u.y + 24, cz(u.cell)), k = up ? .5 + .5 * Math.sin(G.t * 5 + u.cell) : 0; g.font = '9px ' + FONT; const s = u.lv >= LMAX ? 'MAX' : 'Lv.' + u.lv, tw = g.measureText(s).width, w = tw + (up ? 19 : 9), x = p.x - w / 2, y = p.y - 6.5; g.fillStyle = u.f > 2 ? '#ffd21f' : u.f || up ? '#14181a' : 'rgba(20,24,26,.75)'; g.beginPath(); g.roundRect(x, y, w, 12.5, 4);
     if (up) { g.lineJoin = 'round'; g.strokeStyle = '#ffb31f'; g.globalAlpha = .16 + .2 * k; g.lineWidth = 7; g.stroke(); g.lineWidth = 4; g.stroke(); g.globalAlpha = 1; } g.fill(); if (up) { g.strokeStyle = k > .5 ? '#fff0a0' : '#ffd21f'; g.lineWidth = 1.2; g.stroke(); }
     g.fillStyle = u.f > 2 ? '#14181a' : u.f || up ? '#ffd21f' : '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(s, x + 4.5, p.y); if (up) { const X = x + w - 8, Y = p.y - k * .9; g.lineCap = 'round'; g.lineWidth = 2; for (let q = 0; q < 2; q++) { g.strokeStyle = q ? '#ff9d1c' : '#fff0a0'; g.beginPath(); g.moveTo(X - 3, Y - .4 + q * 3.6); g.lineTo(X, Y - 3.2 + q * 3.6); g.lineTo(X + 3, Y - .4 + q * 3.6); g.stroke(); } g.lineCap = 'butt'; } }
-  if (hold.c && hold.over >= 0) { const u = G.units[hold.over], q = CELLS[hold.over], p = at2(q.x, q.y - 40, 40 + cz(hold.over)); label(p.x, p.y, !u ? '소환' : u.id === hold.c.id ? (u.lv < LMAX ? '강화 Lv.' + (u.lv + 1) : '최대 레벨') : '제물로 교체', 17, !u ? '#7dffb0' : u.id === hold.c.id ? '#ffd21f' : '#ff8a7a'); }
+  if (hold.c && hold.over >= 0) { const u = G.units[hold.over], q = CELLS[hold.over], p = at2(q.x, q.y - 40, 40 + cz(hold.over)); const sp = spotOf(hold.over), no = sp && sp.r && !U[hold.c.id].r; if (sp) label(p.x, p.y - 21, no ? '사거리 무한이라 효과 없음' : '명당 ' + sp.n, 14, no ? '#c9d0d4' : sp.col); label(p.x, p.y, !u ? '소환' : u.id === hold.c.id ? (u.lv < LMAX ? '강화 Lv.' + (u.lv + 1) : '최대 레벨') : '제물로 교체', 17, !u ? '#7dffb0' : u.id === hold.c.id ? '#ffd21f' : '#ff8a7a'); }
+  if (!G.demo) for (let i = 0; i < CELLS.length; i++) { const sp = openCell(i) && spotOf(i); if (!sp || (G.units[i] && !hold.c) || i === hold.over) continue; const q = CELLS[i], p = at2(q.x, q.y, cz(i) + (G.units[i] ? 58 : 22)); label(p.x, p.y, sp.s, 11.5, sp.col); }
+  if (hold.c && hold.road) { const T = tossOf(hold.c), p = at2(hold.road.x, hold.road.y, 30), n = near(hold.road.x, hold.road.y, T.r).length; label(p.x, p.y - 26, '던지기 : ' + T.n, 19, SQUAD[T.q].col); label(p.x, p.y - 6, n ? n + '대가 맞는다' : T.d, 13, '#fff'); }
   Boss.hud(g);
   const C = G.cut; if (C) { // 소환·진화 컷인: 사선 띠가 들어왔다 빠진다
     const i = Math.min(1, C.t / .16), o = clamp((C.t - C.d + .22) / .22, 0, 1), e = 1 - Math.pow(1 - i, 3), Y = lowH ? H * .4 : FH * .585 - OY, hh = Math.min(84, FW * .17); g.save(); g.translate(W / 2 + (1 - e) * FW - o * o * FW, Y); g.globalAlpha = 1 - o; g.rotate(-.09); const bw = FW * 1.5; g.drawImage(Fx.pic('band', C.c), -bw / 2 - C.t * 26, -hh * 1.5, bw, hh * 3); g.restore(); // 불꽃이 가장자리를 태우는 띠
