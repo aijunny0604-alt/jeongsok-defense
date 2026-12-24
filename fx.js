@@ -92,7 +92,7 @@ void main(){float k=floor(vk.x+.5),al=vc.a,sd=vk.w;vec2 p=vu*2.-1.;vec4 o;
   const DV = `attribute vec4 a0,a1,a2,a3,a4;varying vec4 vc,vk;varying vec2 p;varying float df;
 void main(){p=position.xz*2.;vc=a2;vk=vec4(a1.zw,a4.xy);df=a4.z;float c=cos(a0.w),s=sin(a0.w);vec2 q=p*a1.xy;q=vec2(q.x*c-q.y*s,q.x*s+q.y*c);
   vec2 e=clamp(q/max(a1.x,a1.y)*.5+.5,0.,1.);float h=mix(mix(a3.x,a3.y,e.x),mix(a3.z,a3.w,e.x),e.y),m=dot(a3,vec4(.25));vec2 b=1.-(e*2.-1.)*(e*2.-1.);h-=m*b.x*b.y;
-  vec4 v=viewMatrix*vec4(a0.x+q.x,a0.y+h,a0.z+q.y,1.);gl_Position=projectionMatrix*v;v.z+=.7;vec4 z=projectionMatrix*v;gl_Position.z=z.z/z.w*gl_Position.w;}`;
+  vec4 v=viewMatrix*vec4(a0.x+q.x,a0.y+h,a0.z+q.y,1.);gl_Position=projectionMatrix*v;v.z+=.7+a4.w;vec4 z=projectionMatrix*v;gl_Position.z=z.z/z.w*gl_Position.w;}`;
   const DF = `precision highp float;uniform sampler2D N;uniform float T;varying vec4 vc,vk;varying vec2 p;varying float df;
 float G(float x,float w){x/=w;return exp(-x*x);}
 void main(){float k=vk.x,t=vk.y,sd=vk.z,al=vc.a,r=length(p),a=atan(p.y,p.x)/6.2832;vec3 m=vc.rgb,c=vec3(0);float A=0.;
@@ -122,8 +122,8 @@ void main(){float k=vk.x,t=vk.y,sd=vk.z,al=vc.a,r=length(p),a=atan(p.y,p.x)/6.28
   const surf = (x, y) => GY(x, y) * 10 + lz(x, y);
   function Dc(k, x, y, z, sx, sz, rot, c0, c1, c2, al, t = 0, sd = 0, dust = 1) { // z가 없으면 그 자리 면 위
     if (dn >= DM || al <= .01) return; const i = dn++ * SB, l = lz(x, y), h0 = GY(x, y) * 10 + (z === undefined ? l + 3 : z), a = da, m = Math.max(sx, sz), lim = m * .035; a[i] = x / 10; a[i + 1] = h0 / 10; a[i + 2] = y / 10; a[i + 3] = rot; a[i + 4] = sx / 10; a[i + 5] = sz / 10; a[i + 6] = k; a[i + 7] = t; a[i + 8] = c0; a[i + 9] = c1; a[i + 10] = c2; a[i + 11] = al;
-    const up = l > 0 && gz.length < 2, s0 = up ? GY(x, y) * 10 : surf(x, y); for (let j = 0; j < 4; j++) { const X = x + (j & 1 ? m : -m), Y = y + (j & 2 ? m : -m), q = m < 30 ? 0 : (up ? GY(X, Y) * 10 : surf(X, Y)) - s0; a[i + 12 + j] = Math.max(-lim, Math.min(lim, q / 10)); }
-    a[i + 16] = sd; a[i + 17] = 0; a[i + 18] = dust; a[i + 19] = 0;
+    const up = l > 0 && !REL, s0 = up ? GY(x, y) * 10 : REL ? h0 - 4 : surf(x, y); for (let j = 0; j < 4; j++) { const X = x + (j & 1 ? m : -m), Y = y + (j & 2 ? m : -m), q = m < 30 ? 0 : (up ? GY(X, Y) * 10 : surf(X, Y)) - s0; a[i + 12 + j] = REL && (k === K.range || Math.abs(q) > lim * 12) ? 0 : Math.max(-lim, Math.min(lim, q / 10)); }
+    a[i + 16] = sd; a[i + 17] = 0; a[i + 18] = dust; a[i + 19] = REL ? k === K.range ? 80 : .8 : 0;
   }
   const TD = Array.from({ length: 56 }, () => ({ d: 0, t: 0 })); let tdi = 0; // 잠깐 있다 사라지는 데칼
   function timed(k, x, y, z, s, c, al, d, dust = 1, dl = 0) { if (k === K.scorch) for (const q of TD) if (q.k === k && q.t < q.d && Math.abs(q.x - x) + Math.abs(q.y - y) < s) { q.t = Math.min(q.t, .3); q.s = Math.max(q.s, s); return; } let o = TD[tdi]; for (let i = 0; i < TD.length && o.t < o.d; i++) { tdi = (tdi + 1) % TD.length; o = TD[tdi]; if (i > 40 && o.k !== K.shock) break; } tdi = (tdi + 1) % TD.length; o.k = k; o.x = x; o.y = y; o.z = z; o.s = s; o.c = rgb(c); o.al = al; o.d = d; o.t = -dl; o.sd = R(); o.dust = dust; o.rot = R() * TA; }
@@ -156,7 +156,7 @@ void main(){vec4 n=texture2D(N,vec2(k.z*.0055+k.w,k.x*.1+k.w*3.)),m=texture2D(N,
   function P(l, k, x, y, z, d, s0, s1, c, al) { if (pn >= PM) return -1; const i = pn++ * PF, q = rgb(c); D.fill(0, i, i + PF); D[i] = x; D[i + 1] = y; D[i + 2] = z; D[i + 7] = 1; D[i + 9] = d; D[i + 10] = s0; D[i + 11] = s1; D[i + 14] = q[0]; D[i + 15] = q[1]; D[i + 16] = q[2]; D[i + 17] = al; D[i + 18] = k; D[i + 22] = R(); D[i + 23] = l; return i; }
   const V = (i, x, y, z, g = 0, dr = 1) => { if (i < 0) return i; D[i + 3] = x; D[i + 4] = y; D[i + 5] = z; D[i + 6] = g; D[i + 7] = dr; return i; }, FR = (i, a, b, add = 0, er = 0, ht = 0) => { if (i >= 0) { D[i + 19] = a; D[i + 20] = b; D[i + 21] = add; D[i + 24] = er; D[i + 25] = ht; } return i; }, RO = (i, a, v, dl = 0) => { if (i >= 0) { D[i + 12] = a; D[i + 13] = v; D[i + 8] = -dl; } return i; };
   function tick(dt) {
-    clk += dt; act *= Math.pow(.05, dt); for (let n = 0; n < pn; n++) { const i = n * PF; if ((D[i + 8] += dt) >= D[i + 9]) { pn--; if (n < pn) D.copyWithin(i, pn * PF, pn * PF + PF); n--; continue; } if (D[i + 8] < 0) continue; const f = D[i + 7] < 1 ? Math.pow(D[i + 7], dt * 60) : 1; D[i] += D[i + 3] * dt; D[i + 1] += D[i + 4] * dt; D[i + 2] += D[i + 5] * dt; D[i + 3] *= f; D[i + 4] *= f; D[i + 5] = D[i + 5] * f - D[i + 6] * dt; D[i + 12] += D[i + 13] * dt; if (D[i + 6] > 0 && D[i + 2] < 3) { const h = lz(D[i], D[i + 1]) + 3; if (D[i + 2] < h) { D[i + 2] = h; D[i + 5] *= -.4; D[i + 3] *= .6; D[i + 4] *= .6; } } }
+    clk += dt; act *= Math.pow(.05, dt); for (let n = 0; n < pn; n++) { const i = n * PF; if ((D[i + 8] += dt) >= D[i + 9]) { pn--; if (n < pn) D.copyWithin(i, pn * PF, pn * PF + PF); n--; continue; } if (D[i + 8] < 0) continue; const f = D[i + 7] < 1 ? Math.pow(D[i + 7], dt * 60) : 1; D[i] += D[i + 3] * dt; D[i + 1] += D[i + 4] * dt; D[i + 2] += D[i + 5] * dt; D[i + 3] *= f; D[i + 4] *= f; D[i + 5] = D[i + 5] * f - D[i + 6] * dt; D[i + 12] += D[i + 13] * dt; if (D[i + 6] > 0 && (REL || D[i + 2] < 3)) { const h = (REL ? fz(D[i], D[i + 1], D[i + 2]) : lz(D[i], D[i + 1])) + 3; if (D[i + 2] < h) { D[i + 2] = h; D[i + 5] *= -.4; D[i + 3] *= .6; D[i + 4] *= .6; } } }
     for (const o of TD) if (o.t < o.d) o.t += dt;
   }
   function drawP() {

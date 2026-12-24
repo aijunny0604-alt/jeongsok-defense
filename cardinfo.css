@@ -1,8 +1,8 @@
 /* 손패를 키우고, 카드 설명판(#ci)과 무기 정보판(#info)을 아래 단추 줄 위에 겹쳐 편다. 손패·도로가 밀리지 않는다 */
 #hand{--w:98px;--hh:137px;--k:.4537;height:143px}#hand.many{--w:86px;--hh:120px;--k:.398}
 /* 설명판이 떠 있는 동안 손패가 위로 올라와 카드마다 누를 자리가 남는다. 고른 카드는 옆 카드를 덮지 않는다 */
-#dock .hc{transition:transform .14s,translate .16s,margin .16s}#hand.pick .hc{translate:0 var(--lift)}#hand{--lift:-34px}#dock #hand.pick .hc{margin:0 calc(min(0px,(min(100vw - 16px,470px) - var(--n)*var(--w))/var(--n))/2)}
-#dock .hc.sel{transform:translateY(-15px) scale(1.03);z-index:auto}#dock .hc.sel .face{box-shadow:0 0 0 7px #ffe14d,0 0 40px 10px #ffb31f}
+#dock .hc{transition:transform .14s,translate .16s,margin .16s}#hand.pick .hc{translate:0 var(--lift)}#hand{--lift:-23px}#dock #hand.pick .hc{margin:0 calc(min(0px,(min(100vw - 16px,470px) - var(--n)*var(--w))/var(--n))/2)}
+#dock .hc.sel{transform:translateY(-1px) scale(1.02);z-index:auto}#dock .hc.sel .face{box-shadow:0 0 0 7px #ffe14d,0 0 40px 10px #ffb31f}
 #bar.under{visibility:hidden}
 #dock #ci,#dock #info{position:absolute;left:12px;right:12px;bottom:calc(var(--safeB) - 6px);z-index:3;border-radius:20px;background:var(--plate);border:2px solid var(--c,var(--rim));box-shadow:inset 0 1px 0 #fff3,0 -6px 22px #000a,0 8px 18px #0008}
 #ci{display:grid;grid-template-columns:118px minmax(0,1fr);gap:7px 11px;padding:9px;touch-action:none}#ci.in{animation:tst .18s var(--ease)}

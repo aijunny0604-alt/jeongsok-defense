@@ -195,12 +195,17 @@ const Models = (() => {
   };
 
   /* ---------- 즉시 그리기 풀: 매 프레임 put()으로 놓고 end()에서 남는 것을 숨긴다 ---------- */
-  let mats;
+  let mats, xr = false;
+  function xrayMat() { // 고가에 가려진 차: 5 넘게 앞에 있는 것(위쪽 상판) 뒤에서만 빗금으로 그린다
+    const m = new THREE.MeshBasicMaterial({ color: '#ff3b26', depthFunc: THREE.GreaterDepth, depthWrite: false, transparent: true, fog: false });
+    m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 xq = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + 5., 1.); gl_Position.z = xq.z / xq.w * gl_Position.w;'); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif (mod(gl_FragCoord.x + gl_FragCoord.y, 9.) < 3.2) discard;'); }; m.customProgramCacheKey = () => 'xray'; return m;
+  }
   function setup() {
     const B = (c, o = 1, add = true) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
-    mats = { car: World.std({ shine: .5, roughness: .28, metalness: .22, envMapIntensity: 1.1 }), gun: World.std({ shine: .4, roughness: .42, metalness: .3 }), hit: new THREE.MeshBasicMaterial({ color: '#fff' }), lum: new THREE.MeshBasicMaterial({ vertexColors: true }), ghost: World.std({ transparent: true, opacity: .45 }), glow: B('#fff') };
+    mats = { car: World.std({ shine: .5, roughness: .28, metalness: .22, envMapIntensity: 1.1 }), gun: World.std({ shine: .4, roughness: .42, metalness: .3 }), hit: new THREE.MeshBasicMaterial({ color: '#fff' }), lum: new THREE.MeshBasicMaterial({ vertexColors: true }), ghost: World.std({ transparent: true, opacity: .45 }), xray: xrayMat(), glow: B('#fff') };
     const S = (k, geo, mat, o = {}) => reg[k] = { geo, mat, ...o };
     S('ring', new THREE.RingGeometry(.86, 1, 48).rotateX(-PI / 2), mats.glow, { own: 1 }); S('mark', new THREE.RingGeometry(.88, 1, 48).rotateX(-PI / 2), B('#fff', 1, false), { own: 1 }); S('disc', new THREE.CircleGeometry(1, 40).rotateX(-PI / 2), mats.glow, { own: 1 }); S('beam', new THREE.CylinderGeometry(1, 1, 1, 10, 1, true).rotateZ(-PI / 2), mats.glow, { own: 1 });
+    { const o = B('#fff'); o.depthTest = false; S('rring', reg.ring.geo, o, { own: 1 }); S('rdisc', reg.disc.geo, o, { own: 1 }); } // 입체 맵의 사거리: 벼랑에 가려도 보인다
     const sq = new THREE.RingGeometry(.93, 1.12, 4, 1).rotateX(-PI / 2).rotateY(PI / 4); S('frame', sq, mats.glow, { own: 1 });
     const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d'), g = c.createRadialGradient(64, 64, 6, 64, 64, 64); g.addColorStop(0, 'rgba(8,7,6,.85)'); g.addColorStop(.5, 'rgba(15,12,10,.55)'); g.addColorStop(1, 'rgba(15,12,10,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); S('scorch', new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }), { own: 1 });
     S('sigil', new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(Cards.sigil()), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }), { own: 1 });
@@ -258,8 +263,8 @@ const Models = (() => {
   }
   const fam = id => RACK.includes(U[id].kind) ? 'rack' + (U[id].go ? '~' + id : '') : 'gun'; // ~ 뒤는 진화 발사대에 꽂는 탄 모양
   function put(key, x, y, z = 0, ry = 0, s = 1) { // 논리 좌표
-    const r = get(key), p = pool[key] || (pool[key] = { n: 0, a: [] }); let m = p.a[p.n]; if (!m) { m = new THREE.Mesh(r.geo, r.own ? r.mat.clone() : r.mat); m.castShadow = !!r.sh; m.receiveShadow = !!r.sh; if (r.sh && !(World.low && /^(kit|plinth)/.test(key))) inked(m); World.scene.add(m); p.a.push(m); } p.n++; m.visible = true; if (!r.own) m.material = r.mat;
-    m.position.set(x / 10, gz(y) + z / 10, y / 10); m.rotation.set(0, ry, 0, 'YXZ'); m.scale.set(s, s, s); return m;
+    const r = get(key), p = pool[key] || (pool[key] = { n: 0, a: [] }); let m = p.a[p.n]; if (!m) { m = new THREE.Mesh(r.geo, r.own ? r.mat.clone() : r.mat); m.castShadow = !!r.sh; m.receiveShadow = !!r.sh; if (r.sh && !(World.low && /^(kit|plinth)/.test(key))) inked(m); World.scene.add(m); p.a.push(m); } p.n++; m.visible = true; if (!r.own) m.material = r.mat; if (m.xr) m.xr.visible = xr; else if (xr && key.startsWith('car|')) { m.xr = new THREE.Mesh(r.geo, mats.xray); m.xr.renderOrder = 5; m.add(m.xr); }
+    m.position.set(x / 10, gz(x, y) + z / 10, y / 10); m.rotation.set(0, ry, 0, 'YXZ'); m.scale.set(s, s, s); return m;
   }
   const FLAT = ['ring', 'disc', 'mark', 'scorch', 'sigil', 'frame', 'beam'];
   function flats() { for (const k of FLAT) { const p = pool[k]; if (p) for (let i = 0; i < p.n; i++) { Fx.flat(k, p.a[i]); p.a[i].visible = false; } } } // 옛 도형 이름으로 놓아도 빛 데칼로 바꿔 그린다
@@ -278,7 +283,7 @@ const Models = (() => {
     const cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d'), im = c.createImageData(S, S); for (let y = 0; y < S; y++) im.data.set(buf.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4); c.putImageData(im, 0, 0); return cv;
   }
   function shoot() { for (const u of UNITS) { pics[u.id] = snap(u.id); shots[u.id] = pics[u.id].toDataURL(); } }
-  return { def: (k, geo, mat, o = {}) => reg[k] = { geo, mat, ...o }, setup, put, end, shoot, snap, group, shots, pics, fam, rig, has: k => !!reg[k], get mats() { return mats; } };
+  return { def: (k, geo, mat, o = {}) => reg[k] = { geo, mat, ...o }, setup, put, end, xray: v => { xr = !!v; }, shoot, snap, group, shots, pics, fam, rig, has: k => !!reg[k], get mats() { return mats; } };
 })();
 
 /* ---------- 입자: 예전 이름으로 부르면 Fx(fx.js)로 이어 준다 ---------- */

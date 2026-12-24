@@ -1,0 +1,2 @@
+// 맵을 25번 바꿔도 도형·그림·셰이더가 늘지 않는지
+export default async ({ ev, start }) => { await start({ play: false }); console.log(await ev(() => { G.mode = 'x'; const o = [], I = World.ren.info; for (let i = 0; i < 25; i++) { const t = performance.now(); World.load(MAPS[i % MAPS.length]); World.render(0); World.ren.getContext().finish(); o.push([MAPS[i % MAPS.length].key, I.memory.geometries, I.memory.textures, I.programs.length, Math.round(performance.now() - t) + 'ms'].join(' ')); } return o.join('\n'); })); };

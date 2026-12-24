@@ -5,10 +5,14 @@
 | 파일 | 하는 일 |
 |---|---|
 | `index.html` | 화면 뼈대와 기본 CSS |
-| `audio.js` | `Snd` 합성음 (init, mute, click, deny, coin, flip, slap, foil, rip, charge, summon(t), cast(t), reel(i), hit, boom(k), siren, clear, evolve, merge, skid, over ...) |
+| `synth.js`, `audio.js` | 켤 때 효과음 표본을 뒤에서(Worker) 합성하고 `Snd` 로 낸다. 소리 자리는 `Snd.at(x, y)` (init, mute, click, deny, coin, flip, slap, foil, rip, charge, summon(t), cast(t), reel(i), hit, boom(k), siren, clear, evolve, merge, skid, over ...) |
 | `world.js` | 도로·지형·카메라 `World`, 툰 재질 |
+| `relief.js` | 입체 지형 `Relief`: 언덕·벼랑·다리·물 높이표. `REL`이 있으면 입체 맵 |
 | `cards.js` | 카드 그림을 캔버스로 그린다 `Cards.front(id, holo)`, `back()`, `pack(hot)`, `sigil()` → `{cv,url}` |
 | `models.js` | `TIERS`(등급 5개), `UNITS`(무기 20종), `Models.group(id, f)` 3D 무기 묶음, `Models.shots[id]` 썸네일 |
+| `fx.js` | 전투 이펙트 `Fx`(불·연기·불똥·땅에 스미는 빛·꼬리). 옛 이름 `Parts`, `part()`도 여기로 온다. **납작한 도형 이펙트는 쓰지 않는다** |
+| `arms.js` | 무기 20종의 관절 동작 `Arms`: 쏘기 `fire`(총구 위치를 돌려준다), 꽂힌 탄 떠나기 `launch`, 재장전 |
+| `shots.js` | 유도탄이 아닌 탄 `Shots`: `UNITS`의 `go` 값 disc(부메랑), star(폭죽), ball(쇠공), tire(타이어) |
 | `game.js` | 전투 전체. 상태 `G`, 난이도 `BAL` |
 | `vault.js` | 영구 저장. 보관함·덱·금고 코인·합성·판매·임무 `Vault`, 마감 `FIN`, 부대 `SQUAD`, 앱 연결 `Native` |
 | `stage3d.js` | 전투 밖 3D 화면이 함께 쓰는 무대 `Stage3D.open(host, opts)`, 이징 `Ease` |
@@ -16,9 +20,12 @@
 | `card3d.js` / `card3d.css` | 입체 카드 `Card3D.make(c)`, 카드 크게 보기 `Big.show(c)` |
 | `pack.js` / `pack.css` | 카드팩 개봉 `Pack.buy()`, `Pack.show(cards, {hot, done, mode})` |
 | `mini.js` / `mini.css` | 뽑기방(인형뽑기, 세차장) `Mini.open()` |
-| `maps.js` / `maps.css` | 맵 5종 `MAPS`, 맵 교체·고르는 화면 `Maps` |
-| `boss.js` / `boss.css` | 최종 보스 5명 `BOSSES`, `Boss.spawn(i, 세기)`. 끝나면 `onBossDead(i)`, 놓치면 `onBossFled(i)` |
-| `stage.js` / `stage.css` | 맵 진행 `Stage`: 맵별 목표 구간·보스·첫 클리어 코인(`PLAN`), 별, 다음 맵 열기 |
+| `maps.js` / `maps.css` | 맵 등록 `addMap`, 공용 소품 `MapKit`, 맵 교체·고르는 화면 `Maps` |
+| `maps/<key>.js` | 맵 8종. 하나가 한 파일이고 읽는 차례가 여는 차례. 만드는 법은 `MAP_GUIDE.md` |
+| `cardinfo.js` / `cardinfo.css` | 고른 카드의 큰 설명판 `CardInfo`, 카드 능력치 `CardStat` |
+| `fxmeta.js` | 전투 밖 화면 이펙트 `FM` |
+| `boss.js` / `boss.css` | 최종 보스 5명 `BOSSES`, `Boss.spawn(i, 세기, 표시)`. 끝나면 `onBossDead(i)`, 놓치면 `onBossFled(i)` |
+| `stage.js` / `stage.css` | 맵 진행 `Stage`: 맵별 목표 구간·보스·첫 클리어 코인(`PLAN`), 별, 다음 맵 열기. 보스 자리에 목록을 주면 차례로 나온다 |
 | `loot.js`, `chest.js` / `chest.css` | 보물상자 내용과 여는 화면 |
 | `shop.js` / `shop.css` | 카드샵 `Shop.open()` |
 | `collection.js` / `collection.css` | 컬렉션·덱·합성·판매·상점 `Collection.open(tab)` |
@@ -31,7 +38,8 @@
 - `G.mode`: play, pause, pack, mini, perk, over, win(맵 클리어. 뒤에서 차가 계속 달린다), chest, big, meta(전투 밖 화면). play가 아니면 전투가 멈춘다. 첫 화면은 `G.demo === true`(뒤에서 시연 전투가 돈다).
 - 화면 전환은 `modal('요소id')`, 닫기는 `modal('')`. `.modal`만 한 번에 하나 보인다.
 
-- 도로 위에 그리는 것은 `pos(s, off).h`(고가 높이)를 더해야 한다. 맵마다 `LEN`, `CELLS`, `STAGE`가 다르다.
+- 높이: 도로 위는 `pos(s, off).h`, 무기 자리는 `cz(i)`, 그 자리 맨 위 면은 `lz(x, y)`, 높이 z에서 떨어져 닿을 바닥은 `fz(x, y, z)`. `Fx`와 `Models.put`의 z는 기준면부터 잰 높이라 이 값을 더해야 하고, `part()`·`beam()`은 저절로 더한다. 무기 자리에 그릴 때는 `uM`·`uG`·`uL`을 쓴다.
+-  맵마다 `LEN`, `CELLS`, `STAGE`가 다르다.
 - 맵 난이도 측정: `MAPK=city OWN=2 node tools/run.mjs tools/clear.mjs` (OWN은 종류마다 가진 카드 등급 수).
 
 ## 지킬 것

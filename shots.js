@@ -36,7 +36,7 @@ const Shots = (() => {
       if (Math.random() < dt * (World.q > 0 ? 18 : 34)) Fx.flame(m.x, m.y, m.z, 0, 0, 24, .28, 15);
     }
   };
-  function step(m, dt) { if (m.ph === undefined) init(m); aim(m, dt); const x = m.x, y = m.y; GO[m.go](m, dt); if (m.go !== 'star' && Math.hypot(m.x - x, m.y - y) > .5) m.a = Math.atan2(m.y - y, m.x - x); }
+  function step(m, dt) { if (m.ph === undefined) init(m); aim(m, dt); const x = m.x, y = m.y; GO[m.go](m, dt); if (REL && !m.dead) { const w = Math.max(0, fz(m.x, m.y, m.z) + 9 - m.z); m.up = (m.up || 0) + (w - (m.up || 0)) * Math.min(1, dt * 22); m.z += m.up; } if (m.go !== 'star' && Math.hypot(m.x - x, m.y - y) > .5) m.a = Math.atan2(m.y - y, m.x - x); }
   const BIG = { disc: 2, star: 1.7, ball: 3.6, tire: 2.5 };
   function draw(m) { // 자리에 꽂혀 있던 크기에서 시작해 날아가며 커진다
     const s = m.sc * L(1, BIG[m.go], Math.min(1, m.t * 3.5)) * (m.fade ?? 1), a = m.a || 0, o = Models.put(m.key, m.x, m.y, m.z, m.go === 'disc' ? m.sp0 + m.t * 26 : -(m.go === 'star' ? Math.atan2(m.dy, m.dx) : a), Math.max(.01, s));

@@ -24,12 +24,15 @@ Claude Code로 작업한다면 이 폴더를 열고 "ARCHITECTURE.md 읽고 이�
 
 | 파일 | 하는 일 |
 |---|---|
-| `game.js` | 교통 흐름, 적, 무기, 전투 |
-| `world.js`, `maps.js` | 3D 화면, 맵 5종 |
+| `game.js` | 교통 흐름, 적, 전투 |
+| `arms.js`, `shots.js`, `fx.js` | 무기 20종의 발사·재장전 동작, 날아가는 탄, 불·연기 이펙트 |
+| `world.js`, `relief.js` | 3D 화면, 언덕·다리·물이 있는 입체 지형 |
+| `maps.js`, `maps/` | 맵 8종 (만드는 법은 [MAP_GUIDE.md](MAP_GUIDE.md)) |
 | `boss.js`, `stage.js` | 최종 보스 5명, 맵 클리어와 별 |
 | `cards.js`, `vault.js`, `collection.js` | 카드, 금고와 저장, 컬렉션·덱·퀘스트 |
 | `pack.js`, `shop.js`, `mini.js`, `chest.js` | 카드깡, 카드샵, 뽑기방, 보물상자 |
-| `ui.js`, `audio.js` | 화면 조작, 소리 |
+| `ui.js`, `cardinfo.js` | 화면 조작, 큰 카드 설명판 |
+| `audio.js`, `synth.js` | 소리 |
 | `tools/` | 자동 점검 도구 |
 | `ios-app/` | 아이폰 앱. 자세한 순서는 그 안의 README |
 

@@ -11,5 +11,5 @@
 #bossCard.out>div{transition:.18s;opacity:0;transform:translateX(60%) rotate(-3deg)}@keyframes bcIn{from{transform:translateX(-110%) rotate(-3deg)}}
 #bossCard small{display:block;font:15px/1 var(--h);color:#ffe9a8}#bossCard b{display:block;font-size:min(12vw,62px);line-height:1.12;-webkit-text-stroke:7px #1c0604;paint-order:stroke fill}#bossCard p{margin:3px 0 0;font:20px/1.25 var(--h);color:#ffe14d}
 body.bossing #toast{top:calc(max(10px,env(safe-area-inset-top)) + 200px)}
-@media(orientation:landscape) and (max-height:560px){#bossBar{left:338px;right:232px;top:72px}body.bossing #toast{top:122px}#bossCard{top:6%}#bossCard b{font-size:40px}#bossCard p{font-size:17px}#bossCard>div{padding:8px 20px 10px}}
-@media(min-width:900px) and (min-height:561px){#bossBar{left:50%;right:auto;width:460px;margin-left:-230px;top:70px}body.bossing #toast{top:128px}}
+@media(orientation:landscape) and (max-height:560px){#bossBar{left:338px;right:232px;top:94px}body.bossing #toast{top:144px}#bossCard{top:6%}#bossCard b{font-size:40px}#bossCard p{font-size:17px}#bossCard>div{padding:8px 20px 10px}}
+@media(min-width:900px) and (min-height:561px){#bossBar{left:50%;right:auto;width:460px;margin-left:-230px;top:96px}body.bossing #toast{top:154px}}
