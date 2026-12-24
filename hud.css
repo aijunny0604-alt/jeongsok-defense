@@ -131,3 +131,4 @@ button:disabled{filter:saturate(.3) brightness(.7)}
 @media(max-width:374px){#mgr .mr{grid-template-columns:minmax(0,1fr) 66px;gap:6px}#mgr .mi{gap:6px}#mgr .mi b{font-size:15px}}
 @media(orientation:landscape) and (max-height:560px){#mgr{width:330px}}
 #mgr{max-height:min(56dvh,560px)}
+#oRest{font:14px var(--h);font-style:normal;color:#ffe28a}#oRest[hidden]{display:none}

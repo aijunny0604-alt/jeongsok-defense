@@ -11,3 +11,4 @@
 @media(max-height:560px) and (orientation:landscape){#win{justify-items:end;background:linear-gradient(90deg,#07100d00 30%,#07100dcc)}#win>div{max-width:430px;gap:5px;padding:8px 14px}#win{padding-block:6px}#win .alt{min-height:44px}#win h2{font-size:25px}#wMap{font-size:16px}#wStar svg{width:36px;height:36px}#wStar svg:nth-child(2){margin-top:0}#wNum div{padding:4px}#wNum b{font-size:20px}#wCoin b{font-size:27px}#wGood{font-size:15px}#wBtn{grid-template-columns:1fr 1fr}#wNext{grid-column:1/-1;min-height:48px}}
 body.calm #win>div,body.calm #wStar svg.on{animation:none}
 .mapC .st{display:inline-flex;gap:2px;margin-left:8px;vertical-align:-4px}.mapC .st svg{width:22px;height:22px;fill:#fff3;stroke:#0008}.mapC .st svg.on{fill:#ffc62b}
+#wRest{display:block;font:14px var(--h);font-style:normal;color:#ffe28a;text-align:left;margin-top:2px}#wRest[hidden]{display:none}
