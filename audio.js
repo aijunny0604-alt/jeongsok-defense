@@ -1,0 +1,117 @@
+// 소리: 폭발·경적·엔진·금속 충돌을 여러 층으로 계산해 샘플로 만들어 두고, 공간 울림과 좌우 위치를 붙여 재생한다. 음원 파일 없음.
+const Snd = (() => {
+  let ac, out, sfx, wet, mus, amb, ambF, muted = false, last = {}, nextT = 0, step16 = 0, timer = 0, heat = 0, playing = false, panX = 0; const bank = {}, R = 32000, TA = Math.PI * 2;
+
+  /* ---------- 신호 처리 도구 ---------- */
+  const buf = d => new Float32Array(Math.ceil(d * R)), rn = () => Math.random() * 2 - 1, rr = (a, b) => a + Math.random() * (b - a);
+  const noise = d => { const a = buf(d); for (let i = 0; i < a.length; i++) a[i] = rn(); return a; };
+  function filt(a, type, f, q = .7) { // f: 숫자 또는 시간(초)의 함수
+    const o = new Float32Array(a.length), fn = typeof f === 'function'; let b0, b1, b2, a1, a2, x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < a.length; i++) { if (i === 0 || (fn && i % 32 === 0)) { const w = TA * Math.min(R * .46, Math.max(20, fn ? f(i / R) : f)) / R, c = Math.cos(w), al = Math.sin(w) / (2 * q), n = 1 + al; if (type === 'lp') { b1 = (1 - c) / n; b0 = b2 = b1 / 2; } else if (type === 'hp') { b1 = -(1 + c) / n; b0 = b2 = -b1 / 2; } else { b0 = al / n; b1 = 0; b2 = -b0; } a1 = -2 * c / n; a2 = (1 - al) / n; } const x = a[i], y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; o[i] = y; } return o;
+  }
+  const mul = (a, f) => { for (let i = 0; i < a.length; i++) a[i] *= f(i / R); return a; }, decay = (k, atk = .001) => t => Math.min(1, t / atk) * Math.exp(-t * k);
+  const mix = (o, a, g = 1, at = 0) => { const s = Math.floor(at * R), n = Math.min(a.length, o.length - s); for (let i = 0; i < n; i++) o[s + i] += a[i] * g; return o; };
+  const sat = (a, k) => { for (let i = 0; i < a.length; i++) a[i] = Math.tanh(a[i] * k); return a; };
+  const osc = (d, f, sh = Math.sin) => { const a = buf(d); let p = 0; for (let i = 0; i < a.length; i++) { p += TA * f(i / R) / R; a[i] = sh(p); } return a; };
+  const saw = p => ((p / TA) % 1) * 2 - 1, sq = p => (p / TA) % 1 < .5 ? 1 : -1;
+  const norm = (a, v = .95) => { let m = 0; for (const x of a) m = Math.max(m, Math.abs(x)); const n = a.length, f = Math.min(n, R * .02); for (let i = 0; i < f; i++) a[n - 1 - i] *= i / f; for (let i = 0; i < n; i++) a[i] *= v / (m || 1); return a; };
+  const modes = (o, list, at = 0, g = 1) => { for (const [f, k, v] of list) { const s = Math.floor(at * R), p = Math.random() * TA; for (let i = s; i < o.length; i++) { const t = (i - s) / R, e = Math.exp(-t * k); if (e < .002) break; o[i] += Math.sin(p + TA * f * t) * e * v * g; } } return o; }; // 금속·유리 울림
+  const debris = (o, n, t0, t1, lo, hi, g) => { for (let i = 0; i < n; i++) { const at = t0 + (t1 - t0) * Math.pow(Math.random(), 1.6), f = rr(lo, hi); modes(o, [[f, rr(30, 90), rr(.3, 1)], [f * 1.51, 70, .4]], at, g * (1 - at / t1 * .7)); } return o; };
+
+  /* ---------- 샘플 만들기 ---------- */
+  function boomS(z) { // z 0 잔폭발, 1 차량 폭발, 2 대폭발
+    const d = [.9, 1.8, 3.4][z], o = buf(d), sub = [70, 58, 44][z];
+    mix(o, mul(filt(noise(.06), 'hp', 1800), decay(90)), 1.1); const body = sat(mul(filt(noise(d), 'lp', t => 90 + [2600, 3400, 4200][z] * Math.exp(-t * [13, 8, 5][z]), .8), decay([8, 4.2, 2.3][z], .002)), [3, 5, 7][z]); mix(o, body, .85);
+    mix(o, sat(mul(osc(d, t => sub * (.45 + 1.7 * Math.exp(-t * 16))), decay([9, 4.5, 2.4][z], .003)), 2.2), .95); if (z) { const rum = filt(filt(noise(d), 'lp', 170), 'lp', 240); let w = 0; mul(rum, t => { w += (rn() - w) * .0009; return Math.min(1, t * 9) * Math.exp(-t * (z > 1 ? 1.15 : 2.1)) * (1 + w * 22); }); mix(o, rum, 3.2); debris(o, z > 1 ? 46 : 20, .12, d * .75, 700, 5200, .06); }
+    return norm(sat(o, 1.3));
+  }
+  function crashS() { // 차체 찌그러짐 + 유리 파편
+    const o = buf(1.3); mix(o, sat(mul(filt(noise(.3), 'bp', t => 1900 * Math.exp(-t * 6) + 280, .7), decay(17)), 4), .9); mix(o, mul(osc(.25, t => 120 * Math.exp(-t * 9) + 42), decay(16)), .8); for (let h = 0; h < 3; h++) { const k = rr(.85, 1.2); modes(o, [[187, 13, .5], [341, 15, .5], [529, 19, .42], [787, 22, .36], [1163, 26, .3], [1709, 34, .24], [2551, 44, .2]].map(([f, d, v]) => [f * k * rr(.97, 1.03), d, v]), h * rr(.03, .07), .5 - h * .12); } debris(o, 60, .03, .95, 3200, 9800, .13); return norm(sat(o, 1.5));
+  }
+  function shotS() { const o = buf(.42); mix(o, mul(filt(noise(.02), 'hp', 2200), decay(260)), 1.3); mix(o, sat(mul(filt(noise(.2), 'lp', t => 5200 * Math.exp(-t * 38) + 320), decay(34)), 5), 1); mix(o, mul(osc(.12, t => 210 * Math.exp(-t * 34) + 58), decay(30)), .9); mix(o, mul(filt(noise(.42), 'bp', 620, .6), decay(11, .01)), .28); modes(o, [[2900, 80, .16], [4300, 95, .12]], .045); return norm(o); }
+  function launchS(big) { // 점화 파열음 뒤에 로켓이 멀어지며 음이 내려간다
+    const d = big ? 1.9 : 1.15, o = buf(d); mix(o, sat(mul(filt(noise(.12), 'lp', 1500), decay(26)), 4), .7); const a = filt(noise(d), 'bp', t => (big ? 760 : 1250) * Math.exp(-t * 1.5) + 210, .55); let c = 0; mul(a, t => { if (Math.random() < .02) c = Math.random(); c *= .996; return Math.min(1, t * 22) * Math.exp(-t * (big ? 1.9 : 3.2)) * (.55 + c); }); mix(o, sat(a, 4), .9); mix(o, mul(filt(noise(d), 'hp', 3800), t => Math.min(1, t * 30) * Math.exp(-t * 6)), .22); mix(o, mul(osc(d, t => (big ? 74 : 112) * Math.exp(-t * .8), saw), decay(big ? 2.2 : 4, .03)), .16); return norm(o);
+  }
+  function zapS() { const o = buf(.55), a = noise(.55); let g = 0; for (let i = 0; i < a.length; i++) { const t = i / R; if (Math.random() < .012 * Math.exp(-t * 3)) g = rr(.4, 1); g *= .985; a[i] *= g; } mix(o, filt(a, 'hp', 1300), 1.4); mix(o, mul(filt(osc(.55, () => 120, saw), 'bp', 2100, .8), t => Math.exp(-t * 7) * (Math.random() < .6 ? 1 : .2)), .9); mix(o, mul(filt(noise(.05), 'hp', 2500), decay(100)), 1); return norm(sat(o, 2)); }
+  function railS() { const o = buf(1.5); mix(o, mul(filt(noise(.05), 'hp', 1500), decay(80)), 1.2); mix(o, sat(mul(osc(.7, t => 3200 * Math.exp(-t * 15) + 72, saw), decay(8)), 3), .55); mix(o, boomS(0), .75); mix(o, mul(filt(noise(1.5), 'bp', t => 4600 * Math.exp(-t * 3) + 300, 1.4), decay(4)), .7); modes(o, [[1840, 5, .12], [2760, 6, .09], [3910, 8, .06]], .02); return norm(o); }
+  function laserS() { const o = buf(.34); mix(o, mul(filt(osc(.34, t => 172 + 500 * Math.exp(-t * 26) + 9 * Math.sin(t * 190), saw), 'bp', t => 2900 * Math.exp(-t * 6) + 500, .9), decay(8, .004)), 1); mix(o, mul(filt(noise(.34), 'hp', 4200), decay(15)), .28); return norm(sat(o, 2)); }
+  function hornS(kind) { // 승용차: 높은 음과 낮은 음 두 나팔, 화물차: 공기 경적
+    const car = kind < 3, d = car ? rr(.34, .5) : 1, b = car ? [415, 392, 440][kind] : 155, o = buf(d); (car ? [1, 1.19] : [1, 1.25, 1.5]).forEach((k, n) => { const a = osc(d, t => b * k * (1 - .035 * Math.exp(-t * 60)) * (1 + .0025 * Math.sin(t * 41 + n)), p => Math.tanh(3.4 * (Math.sin(p) + .55 * Math.sin(2 * p + .4) + .42 * Math.sin(3 * p) + .24 * Math.sin(5 * p)))); mix(o, a, .5); }); let a = mix(filt(o, 'bp', car ? 1150 : 520, .5), filt(o, 'bp', car ? 2700 : 1300, 1.1), .6); if (!car) mix(a, filt(noise(d), 'bp', 900, .6), .12); mul(a, t => Math.min(1, t * (car ? 70 : 18)) * Math.min(1, (d - t) * (car ? 28 : 9))); return norm(a);
+  }
+  function skidS() { const d = .75, o = buf(d); let w = 0; const f = t => { w += (rn() - w) * .003; return 930 + 170 * Math.sin(t * 21) + w * 900 - t * 180; }; mix(o, filt(osc(d, f, saw), 'bp', 1500, .8), .55); mix(o, filt(noise(d), 'bp', t => 1250 - t * 240, 7), 2.6); return norm(mul(o, t => Math.min(1, t * 26) * Math.min(1, (d - t) * 4.5))); }
+  function vroomS() { // 실린더 폭발 간격으로 만든 엔진 가속
+    const d = 1.5, src = buf(d); let p = 0, c = 0; for (let i = 0; i < src.length; i++) { const t = i / R, g = t < .72 ? t / .72 : .55 + (t - .72) / .78 * .5; p += (52 + 150 * g) / R; if (p > 1) { p -= 1; c++; src[i] += 1 + (c % 4 === 0 ? .4 : 0); } } const o = mix(mix(filt(src, 'bp', 115, 1.4), filt(src, 'bp', 290, 1.8), .9), filt(src, 'bp', 760, 1.6), .55); sat(norm(o), 3); mix(o, mul(filt(noise(d), 'bp', t => 480 + t * 1100, .8), t => .16 + t * .1)); return norm(mul(o, t => Math.min(1, t * 7) * Math.min(1, Math.max(0, (d - t) * 1.5)))); }
+  function sirenS() { const d = 1.5; return norm(mul(filt(sat(osc(d, t => 640 + 620 * (.5 - .5 * Math.cos(t * TA * 2.7)), saw), 2.5), 'bp', 1500, .8), t => Math.min(1, t * 30) * Math.min(1, (d - t) * 6))); }
+  function jetS() { const d = 2.7, pk = t => Math.exp(-Math.pow((t - .95) / (t < .95 ? .42 : .75), 2)), o = mix(filt(noise(d), 'bp', t => t < .95 ? 1500 + t * 700 : 2160 * Math.exp(-(t - .95) * 1.7) + 180, .5), filt(noise(d), 'lp', 260), 1.6); mix(o, osc(d, t => t < .95 ? 2500 : 2500 * Math.exp(-(t - .95) * .75), Math.sin), .05); return norm(sat(mul(o, pk), 3)); }
+  function flameS() { const d = .45, a = filt(noise(d), 'bp', t => 420 + 260 * Math.sin(t * 60), .5); let c = 1; return norm(mul(a, t => { if (Math.random() < .01) c = rr(.4, 1.3); return c * Math.min(1, t * 18) * Math.min(1, (d - t) * 6); })); }
+  function sawS() { const d = .9, o = mix(filt(osc(d, t => 118 + 70 * Math.min(1, t * 5), saw), 'bp', 900, .6), filt(noise(d), 'bp', 4100, 4), 1.1); return norm(sat(mul(o, t => Math.min(1, t * 9) * Math.min(1, (d - t) * 4) * (.7 + .3 * Math.sin(t * 420))), 2.4)); }
+  function hitS() { const o = buf(.2); mix(o, mul(filt(noise(.08), 'bp', 1700, .8), decay(60)), 1); return norm(modes(o, [[410, 36, .5], [930, 48, .4], [1570, 60, .3], [2830, 75, .22]].map(m => [m[0] * rr(.9, 1.15), m[1], m[2]]))); }
+  function coinS() { const o = buf(.5); for (const at of [0, .055]) modes(o, [[3150, 13, .5], [4720, 16, .4], [6880, 22, .3], [8300, 30, .16]].map(m => [m[0] * (at ? 1.12 : 1), m[1], m[2]]), at); return norm(o); }
+  function camS() { const o = buf(.3); for (const [t, g] of [[0, 1], [.052, .8]]) mix(o, mul(filt(noise(.03), 'bp', 3200, 1.2), decay(150)), g, t); return norm(mix(o, mul(osc(.28, t => 4200 + t * 9000), decay(14, .02)), .05)); }
+  function flipS() { const d = .17, o = mul(filt(noise(d), 'bp', t => 1500 + t * 17000, .8), t => Math.sin(Math.PI * t / d) ** 2); return norm(mix(o, mul(filt(noise(.03), 'bp', 2600, .9), decay(140)), 1.4, .12)); } // 카드 넘김
+  function slapS() { const o = buf(.4); mix(o, mul(filt(noise(.05), 'bp', 1900, .6), decay(95)), 1); mix(o, mul(osc(.35, t => 150 * Math.exp(-t * 20) + 60), decay(17)), .9); return norm(mix(o, mul(filt(noise(.09), 'hp', 3000), decay(46)), .4)); } // 카드를 탁 내려놓기
+  function foilS(d, n) { const o = buf(d); for (let i = 0; i < n; i++) { const L = rr(.002, .012); mix(o, mul(filt(noise(L * 3), 'bp', rr(2600, 9500), rr(1, 4)), decay(1 / L)), rr(.2, 1) ** 2, Math.random() * (d - .04)); } return norm(o); } // 비닐 바스락
+  function castS() { // 소환: 깊은 휘몰아침 + 합창 + 마지막 충격
+    const d = 1.7, o = buf(d); mix(o, mul(filt(noise(d), 'bp', t => 220 * Math.pow(18, Math.min(1, t / .75)), 1.6), t => t < .75 ? (t / .75) ** 2 : Math.exp(-(t - .75) * 7)), 1.1); for (const n of [0, 7, 12, 15, 19]) for (const u of [-1, 1]) { const f = 146.8 * Math.pow(2, n / 12) * (1 + u * .004), a = osc(d, t => f * (1 + .004 * Math.sin(t * 34 + n)), saw); mix(o, mul(mix(filt(a, 'bp', 700, 4), filt(a, 'bp', 1150, 5), .6), t => Math.min(1, t * 2.4) * Math.min(1, (d - t) * 1.4)), .32); } mix(o, boomS(0), .7, .74); return norm(o);
+  }
+  function evolveS() { // 변신: 장갑이 철컥철컥 맞물리고 터진다
+    const d = 2.6, o = buf(d); for (let i = 0; i < 7; i++) { const at = .05 + i * .082; mix(o, slapS(), .35, at); modes(o, [[620 + i * 70, 20, .4], [1410 + i * 160, 26, .3], [2890, 36, .22]], at, .8); } mix(o, mul(osc(.7, t => 70 * Math.pow(12, t / .7), saw), t => (t / .7) ** 2 * .5), .6); mix(o, boomS(1), 1, .58); [0, 4, 7, 12, 16].forEach((n, i) => modes(o, [[523 * Math.pow(2, n / 12), 2.6, .3], [1046 * Math.pow(2, n / 12), 4, .16]], .6 + i * .035)); return norm(o);
+  }
+  const MAKE = { boom0: () => boomS(0), boom1: () => boomS(1), boom2: () => boomS(2), crash: crashS, shot: shotS, launch: () => launchS(0), launchB: () => launchS(1), zap: zapS, rail: railS, laser: laserS, honk: () => hornS(Math.floor(Math.random() * 3)), horn: () => hornS(3), skid: skidS, vroom: vroomS, siren: sirenS, jet: jetS, flame: flameS, saw: sawS, hit: hitS, coin: coinS, cam: camS, flip: flipS, slap: slapS, rip: () => foilS(.09, 26), foil: () => foilS(.7, 190), cast: castS, evolve: evolveS };
+  const VAR = { boom0: 3, boom1: 4, boom2: 2, crash: 4, shot: 4, launch: 3, honk: 5, hit: 4, skid: 3, zap: 3, flip: 3, rip: 4, vroom: 2, flame: 3 };
+  function sample(k) { const L = bank[k] || (bank[k] = []); const n = VAR[k] || 1; if (L.length < n) { const a = MAKE[k](), b = ac.createBuffer(1, a.length, R); b.copyToChannel(a, 0); L.push(b); return b; } return L[Math.floor(Math.random() * n)]; }
+
+  function init() {
+    if (ac) { ac.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = new AC();
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 7; comp.attack.value = .003; comp.release.value = .2; out = ac.createGain(); out.gain.value = muted ? 0 : .9; sfx = ac.createGain(); sfx.gain.value = .85; mus = ac.createGain(); mus.gain.value = .3; amb = ac.createGain(); amb.gain.value = 0;
+    // 산에 부딪혀 돌아오는 야외 울림
+    const ir = ac.createBuffer(2, ac.sampleRate * 1.9, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < d.length; i++) { const t = i / ac.sampleRate; y += (rn() - y) * (.5 * Math.exp(-t * 2) + .05); d[i] = y * Math.exp(-t * 3.2) * (t < .012 ? 0 : 1); } for (const t of [.07, .13, .21, .34]) d[Math.floor((t + c * .011) * ac.sampleRate)] += .5 * (1 - t); }
+    wet = ac.createGain(); wet.gain.value = .5; const cv = ac.createConvolver(); cv.buffer = ir; wet.connect(cv); cv.connect(comp); sfx.connect(comp); mus.connect(comp); amb.connect(comp); comp.connect(out); out.connect(ac.destination);
+    { const n = ac.sampleRate * 5, b = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let l = 0, m = 0; for (let i = 0; i < n; i++) { const w = rn(); l += (w - l) * .012; m += (w - m) * .16; d[i] = (l * 5 + (m - l) * .55) * (1 + .3 * Math.sin(i / n * TA * 3 + c)); } for (let i = 0; i < 9000; i++) { const k = i / 9000; d[i] = d[i] * k + d[n - 9000 + i] * (1 - k); } } const s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.loopEnd = 5 - 9000 / ac.sampleRate; ambF = ac.createBiquadFilter(); ambF.type = 'lowpass'; ambF.frequency.value = 900; s.connect(ambF); ambF.connect(amb); s.start(); }
+    const todo = Object.keys(MAKE).flatMap(k => Array(VAR[k] || 1).fill(k)), go = () => { const t = performance.now(); while (todo.length && performance.now() - t < 6) { const k = todo.shift(); if (!bank[k] || bank[k].length < (VAR[k] || 1)) try { sample(k); } catch (e) { /* 소리 없이 진행 */ } } if (todo.length) setTimeout(go, 24); }; setTimeout(go, 60);
+  }
+  const now = () => ac.currentTime, ok = (k, gap) => { if (!ac || muted || ac.state !== 'running') return false; const t = now(); if (t - (last[k] || -9) < gap) return false; last[k] = t; return true; };
+  function play(k, v = 1, o = {}) { const s = ac.createBufferSource(), a = ac.createGain(), t = now() + (o.at || 0); s.buffer = sample(k); s.playbackRate.value = (o.r || 1) * (1 + rn() * (o.j ?? .06)); a.gain.value = v; s.connect(a); let e = a; if (ac.createStereoPanner && !o.c) { e = ac.createStereoPanner(); e.pan.value = Math.max(-.7, Math.min(.7, panX)); a.connect(e); } e.connect(o.dest || sfx); if (o.w !== 0) { const w = ac.createGain(); w.gain.value = o.w ?? .35; e.connect(w); w.connect(wet); } s.start(t); return s; }
+  function env(g, t, vol, dur, atk) { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + atk); g.gain.exponentialRampToValueAtTime(.0001, t + dur); }
+  function tone(type, f0, f1, dur, vol, t = now(), dest = sfx, atk = .003) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); env(g, t, vol, dur, atk); o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .02); }
+  const semi = n => Math.pow(2, n / 12), bell = (f, v, t, d = .9) => { tone('sine', f, f, d, v, t, sfx); tone('sine', f * 2.76, f * 2.76, d * .45, v * .35, t, sfx); tone('triangle', f, f, d, v * .4, t, wet); };
+
+  const S = {
+    boom(p = 1) { if (!ok('boom', .045)) return; const z = p > 1.8 ? 2 : p > .75 ? 1 : 0; play('boom' + z, Math.min(1, .42 + p * .24), { r: z === 1 ? 1.12 - p * .1 : 1, w: .3 + p * .12, j: .1 }); },
+    crash() { if (ok('crash', .06)) play('crash', .62, { j: .12 }); }, hit() { if (ok('hit', .04)) play('hit', .26, { j: .15, w: .1 }); }, shot() { if (ok('shot', .055)) play('shot', .34, { w: .2 }); },
+    launch(b = 0) { if (ok('launch', .06)) play(b > .5 ? 'launchB' : 'launch', .34 + b * .22, { j: .14 }); }, zap() { if (ok('zap', .08)) play('zap', .4, { j: .15 }); }, laser() { if (ok('laser', .1)) play('laser', .24, { w: .2 }); }, rail() { if (ok('rail', .1)) play('rail', .6, { w: .6 }); },
+    honk(l = 1) { if (!l || !ok('honk', .2)) return; const r = .92 + Math.random() * .16, v = .17 * l; play('honk', v, { r, j: 0, w: .5 }); if (Math.random() < .55) play('honk', v, { r, j: 0, at: .52, w: .5 }); }, horn() { if (ok('horn', .16)) play('horn', .32, { w: .6 }); },
+    flame() { if (ok('flame', .16)) play('flame', .3); }, cam() { if (ok('cam', .15)) play('cam', .5); }, saw() { if (ok('saw', .2)) play('saw', .3); }, skid() { if (ok('skid', .5)) play('skid', .15); }, vroom() { if (ok('vroom', .22)) play('vroom', .42); }, coin() { if (ok('coin', .07)) play('coin', .1, { w: .1 }); },
+    combo(n) { if (!ok('combo', .03)) return; bell(392 * semi([0, 2, 4, 7, 9][n % 5] + 12 * Math.min(2, Math.floor(n / 5))), .09, now(), .4); },
+    summon(tier) { if (!ok('summon', .05)) return; const t = now(); [[0], [0, 7], [0, 4, 7, 12], [0, 4, 7, 12, 16, 19], [0, 5, 7, 12, 17, 19, 24, 31]][tier].forEach((n, i) => bell(523 * semi(n), .1, t + i * .055, .7 + tier * .25)); if (tier > 2) { play('boom1', .6, { c: 1, w: .6 }); play('foil', .2, { r: 1.5, c: 1 }); } },
+    cast(t) { if (ok('cast', .1)) play('cast', .3 + t * .13, { r: 1.12 - t * .06, w: .55, j: .02 }); }, evolve(f) { if (ok('evolve', .3)) play('evolve', .75, { r: 1.08 - f * .05, w: .6, j: 0, c: 1 }); }, level(n) { if (!ok('level', .05)) return; play('slap', .4); play('hit', .4, { r: .8 }); bell(440 * semi(n * 2), .11, now() + .05, .5); bell(660 * semi(n * 2), .09, now() + .12, .6); },
+    flip() { if (ok('flip', .04)) play('flip', .5, { c: 1, w: .1, j: .12 }); }, slap() { if (ok('slap', .05)) play('slap', .75, { w: .25 }); }, rip() { if (ok('rip', .04)) play('rip', .6, { c: 1, w: .1, j: .2 }); }, foil() { if (ok('foil', .1)) play('foil', .55, { c: 1, w: .12 }); },
+    merge() { if (!ok('merge', .08)) return; const t = now(); play('hit', .5, { r: .6 }); [0, 7, 12, 19].forEach((n, i) => bell(587 * semi(n), .11, t + .1 + i * .05, .8)); },
+    siren() { if (ok('siren', .7)) play('siren', .24, { j: .03, w: .6 }); }, charge() { if (!ok('charge', .5)) return; tone('sawtooth', 45, 700, .75, .1, now(), sfx, .6); play('cast', .3, { r: 1.25 }); }, jet() { if (ok('jet', .5)) play('jet', .85, { w: .6 }); }, hole() { if (!ok('hole', .5)) return; tone('sine', 190, 24, 2.2, .5); play('boom2', .6, { r: .62 }); },
+    reel(i) { if (!ok('reel', .02)) return; play('hit', .45, { r: .9 + i * .12, c: 1 }); bell([392, 494, 659][i], .1, now(), .4); }, click() { if (ok('click', .02)) play('hit', .13, { r: 1.7, c: 1, w: 0 }); }, deny() { if (ok('deny', .12)) { tone('square', 150, 120, .09, .07); tone('square', 150, 110, .12, .07, now() + .11); } },
+    boss() { if (!ok('boss', 1)) return; for (let i = 0; i < 3; i++) play('horn', .55, { at: i * .62, r: .62, w: .9, j: 0, c: 1 }); play('boom2', .5, { r: .8, c: 1 }); }, over() { if (ok('over', 1)) { [0, -2, -5, -9, -12].forEach((n, i) => bell(330 * semi(n), .14, now() + i * .26, 1.2)); play('skid', .3, { c: 1 }); play('crash', .6, { at: .7, c: 1 }); } },
+    clear() { if (ok('clear', .5)) [0, 4, 7, 12, 16].forEach((n, i) => bell(523 * semi(n), .1, now() + i * .07, .9)); }
+  };
+
+  /* 158BPM 질주 록. heat(0~1)가 오르면 악기가 늘어난다. 드럼은 샘플, 기타는 왜곡 */
+  let drum, gtr; const bass = [0, 0, 12, 0, 0, 12, 0, 10, 0, 0, 12, 0, 3, 5, 6, 5], roots = [0, 0, -4, -2], lead = [12, 0, 15, 0, 17, 18, 17, 15, 12, 0, 10, 12, 0, 15, 0, 10];
+  function kitUp() {
+    const B = a => { norm(a); const b = ac.createBuffer(1, a.length, R); b.copyToChannel(a, 0); return b; }; let k = buf(.3); mix(k, mul(osc(.3, t => 46 + 190 * Math.exp(-t * 42)), decay(13)), 1); mix(k, mul(filt(noise(.01), 'hp', 2500), decay(300)), .5); let s = buf(.28); mix(s, mul(filt(noise(.28), 'bp', 2300, .5), decay(20)), 1.2); mix(s, mul(osc(.16, t => 185 + 90 * Math.exp(-t * 50)), decay(24)), .7); drum = { k: B(sat(k, 1.8)), s: B(sat(s, 2)), h: B(mul(filt(noise(.07), 'hp', 7000), decay(65))), o: B(mul(filt(noise(.3), 'hp', 6200), decay(13))) };
+    const ws = ac.createWaveShaper(), cv = new Float32Array(1024); for (let i = 0; i < 1024; i++) cv[i] = Math.tanh((i / 512 - 1) * 7); ws.curve = cv; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2700; f.Q.value = .8; gtr = ac.createGain(); gtr.gain.value = .6; gtr.connect(ws); ws.connect(f); const g = ac.createGain(); g.gain.value = .34; f.connect(g); g.connect(mus);
+  }
+  const hitD = (b, t, v) => { const s = ac.createBufferSource(), a = ac.createGain(); s.buffer = b; a.gain.value = v; s.connect(a); a.connect(mus); s.start(t); };
+  function sched() {
+    if (!ac || !playing || muted || ac.state !== 'running') { nextT = 0; return; } if (!drum) kitUp(); if (nextT < now()) nextT = now() + .05;
+    while (nextT < now() + .2) {
+      const i = step16 % 16, r = 41.2 * semi(roots[Math.floor(step16 / 16) % 4]), t = nextT; if (i % 4 === 0 || (i === 14 && heat > .3)) hitD(drum.k, t, .95); if (i % 8 === 4) hitD(drum.s, t, .7); if (i % 2 === 0 || heat > .5) hitD(i % 8 === 6 ? drum.o : drum.h, t, .22);
+      tone('sawtooth', r * semi(bass[i]), r * semi(bass[i]), .11, .3, t, mus); tone('sine', r * semi(bass[i]), r * semi(bass[i]), .11, .3, t, mus); if (heat > .25 && i % 8 === 0) for (const n of [12, 19, 24]) tone('sawtooth', r * semi(n), r * semi(n), .34, .28, t, gtr); if (heat > .55 && lead[i]) { const f = r * 4 * semi(lead[i] - 12); tone('sawtooth', f, f, .13, .16, t, gtr); } nextT += 60 / 158 / 4; step16++;
+    }
+  }
+  const safe = {}; for (const k in S) safe[k] = (...a) => { try { S[k](...a); } catch (e) { /* 소리 실패가 게임을 막지 않게 한다 */ } };
+  return {
+    init, ...safe, music(on) { playing = on; if (on && !timer) timer = setInterval(sched, 60); }, heat(v) { heat = v; }, at(x) { panX = x / 330; },
+    road(flow, on) { if (!ac) return; const k = Math.max(0, Math.min(1, (flow - 45) / 65)), t = now(); amb.gain.setTargetAtTime(on ? .1 + k * .13 : 0, t, .4); ambF.frequency.setTargetAtTime(170 + k * 1900, t, .5); }, // 막히면 웅웅대는 공회전, 뚫리면 시원한 주행풍
+    duck(s) { if (!ac) return; const t = now(); mus.gain.cancelScheduledValues(t); mus.gain.setValueAtTime(.05, t); mus.gain.linearRampToValueAtTime(.3, t + s); }, mute(v) { muted = v; if (out) out.gain.value = v ? 0 : .9; }, get muted() { return muted; },
+    test() { const r = {}; for (const k in MAKE) { const t = performance.now(), a = MAKE[k](); let p = 0, s = 0, bad = 0; for (const x of a) { if (!isFinite(x)) bad++; p = Math.max(p, Math.abs(x)); s += x * x; } r[k] = [(a.length / R).toFixed(2), p.toFixed(2), Math.sqrt(s / a.length).toFixed(3), bad, Math.round(performance.now() - t)].join(' '); } return r; }
+  };
+})();

@@ -1,0 +1,25 @@
+/* 맵 고르는 화면: 큰 사진 카드를 옆으로 넘긴다 */
+#maps{align-content:stretch;justify-items:stretch;grid-template-rows:auto minmax(0,1fr) auto auto;gap:12px;padding:max(12px,env(safe-area-inset-top)) 0 max(16px,env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 38%,#2a4f43,#0d1a16 72%);overflow:hidden;z-index:6}
+#maps[hidden]{display:none}
+#maps>header{width:auto;max-width:none;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:0 12px;text-align:center}
+#maps h2{font-size:30px}
+#mapX{width:48px;height:48px;border-radius:14px;background:var(--steel);border:1.5px solid;border-color:var(--rim2) var(--rim) #7a5512;box-shadow:inset 0 1px 0 #fff6,0 4px 0 #0a0f0d;display:grid;place-items:center}
+#mapX svg,.lk svg{width:26px;height:26px;fill:none;stroke:var(--rim2);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#maps>#mapRow{width:auto;max-width:none;--w:min(80vw,calc((100dvh - 218px)*.62),420px);display:flex;gap:16px;align-items:center;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none;padding:4px calc(50% - var(--w)/2);text-align:left;outline:0;touch-action:pan-x;cursor:grab}
+#mapRow::-webkit-scrollbar{display:none}#mapRow.grab{scroll-snap-type:none;cursor:grabbing}
+.mapC{position:relative;flex:0 0 var(--w);height:calc(var(--w)/.62);max-height:100%;scroll-snap-align:center;border-radius:24px;overflow:hidden;background:linear-gradient(var(--a),var(--b));border:3px solid #fff7dc;box-shadow:0 0 0 3px #17141f,0 16px 30px #0009;transform:scale(.9);opacity:.72;transition:transform .25s,opacity .25s}
+.mapC.on{transform:none;opacity:1}
+.mapC img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.mapC img.dev{animation:mapDev .5s}@keyframes mapDev{from{filter:brightness(2.2) saturate(.2)}}
+.mapC>div{position:absolute;inset:auto 0 0;padding:54px 16px 15px;background:linear-gradient(#0a141000,#0a1410e6 46%,#0a1410f5);color:#fff}
+.mapC h3{margin:0;font:400 29px/1.1 var(--h);-webkit-text-stroke:5px #17141f;paint-order:stroke fill}
+.mapC p{margin:6px 0 7px;font-size:16px;font-weight:700;line-height:1.35;color:#fff3c4;word-break:keep-all}
+.mapC small{font-size:14px;opacity:.95}.mapC small b{color:var(--yel);font-size:17px}
+.mapC em{position:absolute;top:12px;left:12px;font:18px/1 var(--h);background:var(--red);padding:7px 12px;border-radius:99px;box-shadow:0 0 0 2px #17141f}
+.mapC.locked img{filter:grayscale(.75) brightness(.55)}
+.lk{position:absolute;inset:0 0 34%;display:grid;place-content:center;justify-items:center;gap:10px;font:19px var(--h);color:#fff;text-shadow:0 2px 6px #000}.lk svg{width:58px;height:58px;stroke-width:1.9}
+#maps>#mapDots{width:auto;max-width:none;display:flex;justify-content:center;gap:8px}#mapDots i{width:9px;height:9px;border-radius:9px;background:#fff5;transition:width .2s,background .2s}#mapDots i.on{width:26px;background:var(--yel)}
+#mapGo{justify-self:center;width:min(calc(100% - 32px),420px)}#mapGo.lock{background:var(--steel);color:#dfe7e2;font-size:20px;text-shadow:none}#mapGo.lock::after{display:none}
+#mapGo.no2{animation:mapNo .3s}@keyframes mapNo{25%{translate:-7px}75%{translate:7px}}
+@media(max-height:620px) and (orientation:portrait){#maps h2{font-size:25px}#mapGo{min-height:56px}}
+@media(orientation:landscape) and (max-height:560px){#maps{gap:7px;padding-block:8px}#maps h2{font-size:22px}#mapX{height:44px}#maps>#mapRow{--w:min(62vw,520px);padding-block:0}.mapC{height:100%}.mapC img{object-position:50% 45%}.mapC>div{padding:34px 16px 9px}.mapC h3{font-size:23px}.mapC p{margin:3px 0;font-size:15px}.lk{inset-block-end:42%;gap:2px}.lk svg{width:36px;height:36px}#mapGo{min-height:48px;font-size:21px}}

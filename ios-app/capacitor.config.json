@@ -1,0 +1,22 @@
+{
+  "appId": "com.example.jeongsok",
+  "appName": "정속충 박살내기",
+  "webDir": "www",
+  "loggingBehavior": "debug",
+  "ios": {
+    "backgroundColor": "#24463a",
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "zoomEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 8000,
+      "launchFadeOutDuration": 250,
+      "backgroundColor": "#24463a",
+      "showSpinner": false
+    }
+  }
+}

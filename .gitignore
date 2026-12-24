@@ -1,0 +1,14 @@
+node_modules/
+work/
+old/
+preview/
+shots/
+docs/
+.bkit/
+.claude/
+ios-app/www/
+.DS_Store
+*.p8
+*.p12
+*.mobileprovision
+.env*

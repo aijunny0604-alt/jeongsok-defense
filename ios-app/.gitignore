@@ -1,0 +1,7 @@
+node_modules/
+www/
+.shots/
+*.p8
+*.p12
+*.mobileprovision
+.DS_Store

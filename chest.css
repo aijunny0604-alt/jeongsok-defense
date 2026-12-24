@@ -1,0 +1,22 @@
+/* 보물상자 */
+#chest{display:block;padding:0;overflow:hidden;background:radial-gradient(ellipse 90% 60% at 50% 60%,var(--a),var(--b) 62%,#08060f);--li:#ffc861;transition:opacity .18s;touch-action:manipulation}
+#chest>*{position:absolute;max-width:none;width:auto}#chest.g0{--li:#ffb340;--a:#54283a;--b:#1d1024}#chest.g1{--li:#5accff;--a:#1c4a86;--b:#0c1a3c}#chest.g2{--li:#ffa81a;--a:#7a1a48;--b:#270a2c}#chest .chS,#chest .chT,#chest .chF{inset:0;width:100%;height:100%;display:block}#chest .chT{background:none;outline-offset:-8px;border-radius:0}
+#chest .chF{pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 58%,#fff,var(--li) 26%,#0000 70%)}#chest .chF.fl{animation:chF .42s ease-out}@keyframes chF{0%{opacity:.82}100%{opacity:0}}
+#chest.bye{opacity:0}
+#chest .chH{left:12px;right:12px;top:max(9%,calc(env(safe-area-inset-top) + 24px));text-align:center;font:clamp(32px,9.5vw,46px)/1.15 var(--h);color:#fff;text-shadow:0 3px 0 #0009,0 0 26px var(--li);pointer-events:none}
+#chest .chH.in{animation:chH .3s cubic-bezier(.2,1.7,.4,1)}@keyframes chH{from{transform:scale(.6);opacity:0}}
+#chest .chP{left:0;right:0;bottom:max(9%,calc(env(safe-area-inset-bottom) + 28px));display:flex;justify-content:center;gap:12px;opacity:0;transition:opacity .2s;pointer-events:none}#chest .chP.in{opacity:1}
+#chest .chP i{width:17px;height:17px;border-radius:50%;background:#fff2;border:2px solid #fff8;transition:.12s}#chest .chP i.on{background:var(--li);border-color:#fff;transform:scale(1.35);box-shadow:0 0 16px var(--li)}
+/* 셋 중 하나 */
+#chest .chR{left:8px;right:8px;top:25%;max-width:660px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;pointer-events:none}#chest.pick .chR{pointer-events:auto}
+#chest .chR button{position:relative;display:grid;grid-template-rows:auto 1fr;padding:6px 4px 12px;border-radius:20px;background:linear-gradient(to top,#0a0618d9 66px,#0a061800 112px);border:2px solid color-mix(in srgb,var(--c) 65%,#fff0);box-shadow:inset 0 -18px 34px -18px var(--c);color:#fff;text-align:center;opacity:0;transform:translateY(14px);transition:opacity .2s,transform .22s cubic-bezier(.2,1.6,.4,1)}
+#chest .chR button.in{opacity:1;transform:none}#chest .chR button:active{transform:scale(.95)}
+#chest .ic{display:block;height:clamp(104px,30vw,190px);margin:2px 0 8px}#chest .ic svg{display:none}
+#chest .tx{display:block}#chest .tx b{display:block;font-size:clamp(18px,5vw,27px);line-height:1.15;letter-spacing:-.02em;text-shadow:0 2px 0 #000a}#chest .tx small{display:block;margin-top:5px;font-size:clamp(14px,3.7vw,17px);line-height:1.3;font-weight:700;color:#ffeec2;word-break:keep-all;overflow-wrap:anywhere;text-shadow:0 1px 2px #000}
+#chest .chR button.yes,#chest .chR button.no{opacity:0;transform:scale(.9);transition:.18s}
+@media(hover:hover){#chest .chR button:hover{background:linear-gradient(to top,#1c1434e6 66px,#fff1 112px)}}
+@media(max-height:700px){#chest .chR{top:21%}#chest .chH{top:max(7%,calc(env(safe-area-inset-top) + 12px));font-size:32px}}
+@media(max-height:559px) and (min-aspect-ratio:6/5){#chest .chR{left:31%;right:max(12px,env(safe-area-inset-right));top:24%;margin:0;max-width:none}#chest .ic{height:min(27vh,130px)}#chest .chH{top:max(12px,env(safe-area-inset-top));font-size:32px}#chest.pick .chH{left:31%}#chest .tx b{font-size:20px}#chest .tx small{font-size:14px}#chest .chP{bottom:16px}}
+@media(min-height:561px) and (min-width:700px){#chest .chR{top:17%}#chest .chH{top:5%}}
+/* 3D가 안 되는 기기 */
+#chest.flat .chS,#chest.flat .chP{display:none}#chest.flat .chR button{opacity:1;transform:none;background:var(--plate)}#chest.flat .ic{display:grid;place-items:center}#chest.flat .ic svg{display:block;width:62px;fill:none;stroke:var(--c);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}

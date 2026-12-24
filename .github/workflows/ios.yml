@@ -1,0 +1,159 @@
+# 아이폰 앱 자동 빌드
+#  1) simulator : 서명 없이 만들어 가짜 아이폰에서 켜 보고 화면을 찍는다. 비밀 값이 필요 없다.
+#  2) testflight: Actions 화면에서 직접 "testflight" 를 켰을 때만. 아래 비밀 값이 하나라도 없으면 건너뛴다.
+#     저장소 Settings > Secrets and variables > Actions
+#       Secrets  : APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (.p8 파일 내용 전체)
+#       Variables: APP_BUNDLE_ID (예: com.내이름.jeongsok)
+name: iOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: TestFlight 에도 올리기 (비밀 값 필요)
+        type: boolean
+        default: false
+  push:
+    paths:
+      - "*.js"
+      - "*.css"
+      - "index.html"
+      - "ios-app/**"
+      - "!ios-app/README.md"
+      - ".github/workflows/ios.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+defaults:
+  run:
+    shell: bash
+    working-directory: ios-app
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ios-app/package-lock.json
+      - name: Xcode 버전
+        run: xcodebuild -version
+      - run: npm ci
+      - name: 게임 넣기
+        run: npm run ios
+      - name: 시뮬레이터용 빌드
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E '(error|warning: unable|\*\* BUILD)|^Test|Resolved source' || true
+          grep -q 'BUILD SUCCEEDED' "$RUNNER_TEMP/build.log" || { tail -80 "$RUNNER_TEMP/build.log"; exit 1; }
+      - name: 켜 보고 화면 찍기
+        run: |
+          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          OUT="$RUNNER_TEMP/out"; mkdir -p "$OUT"
+          test -d "$APP"
+          ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
+          UDID=$(xcrun simctl list devices available -j | node -e '
+            const d = JSON.parse(require("fs").readFileSync(0, "utf8")).devices;
+            const v = k => k.split("iOS-")[1].split("-").map(Number);
+            const L = Object.keys(d).filter(k => k.includes(".iOS-")).sort((a, b) => v(b)[0] - v(a)[0] || (v(b)[1] || 0) - (v(a)[1] || 0)).flatMap(k => d[k]).filter(x => x.isAvailable && /^iPhone/.test(x.name));
+            const p = L.find(x => /^iPhone \d+$/.test(x.name)) || L[0]; if (!p) process.exit(1); console.error(p.name); console.log(p.udid);')
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          PID=$(xcrun simctl launch "$UDID" "$ID" | awk '{print $NF}')
+          echo "pid $PID"
+          sleep 15; xcrun simctl io "$UDID" screenshot "$OUT/1-15s.png"
+          sleep 45; xcrun simctl io "$UDID" screenshot "$OUT/2-60s.png"
+          xcrun simctl spawn "$UDID" log show --last 2m --style compact --predicate 'process == "App"' > "$OUT/app.log" 2>/dev/null || true
+          ditto -c -k --keepParent "$APP" "$OUT/App-simulator.zip"
+          ps -p "$PID" > /dev/null || { echo '::error::앱이 켜진 뒤 꺼졌다. 첨부된 app.log 를 볼 것'; exit 1; }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: iphone-simulator
+          path: |
+            ${{ runner.temp }}/out/
+            ${{ runner.temp }}/build.log
+          if-no-files-found: warn
+
+  gate:
+    if: github.event_name == 'workflow_dispatch' && inputs.testflight
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APP_BUNDLE_ID: ${{ vars.APP_BUNDLE_ID }}
+        run: |
+          ready=true
+          for n in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APP_BUNDLE_ID; do
+            if [ -z "${!n}" ]; then echo "::warning::$n 값이 없어 TestFlight 올리기를 건너뛴다"; ready=false; fi
+          done
+          case "$APP_BUNDLE_ID" in com.example.*) echo '::warning::APP_BUNDLE_ID 가 아직 예시 값이다'; ready=false;; esac
+          echo "ready=$ready" >> "$GITHUB_OUTPUT"
+
+  testflight:
+    needs: [simulator, gate]
+    if: needs.gate.outputs.ready == 'true'
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: 게임 넣기
+        env:
+          APP_BUNDLE_ID: ${{ vars.APP_BUNDLE_ID }}
+        run: |
+          npm run set-id -- "$APP_BUNDLE_ID"
+          npm run ios
+      - name: 앱 묶기 (서명은 다음 단계에서)
+        run: |
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/archive.log" 2>&1 || { tail -80 "$RUNNER_TEMP/archive.log"; exit 1; }
+      - name: 서명하고 TestFlight 로 보내기
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          KEY="$RUNNER_TEMP/asc.p8"; trap 'rm -f "$KEY"' EXIT
+          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$KEY")
+          PL="$RUNNER_TEMP/export.plist"
+          plutil -create xml1 "$PL"
+          plutil -insert method -string app-store-connect "$PL"
+          plutil -insert destination -string upload "$PL"
+          plutil -insert signingStyle -string automatic "$PL"
+          plutil -insert teamID -string "$APPLE_TEAM_ID" "$PL"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportPath "$RUNNER_TEMP/export" -exportOptionsPlist "$PL" \
+            -allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"

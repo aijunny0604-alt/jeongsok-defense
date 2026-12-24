@@ -1,0 +1,7 @@
+// 전투 밖 화면 훑기: 첫 실행 → 경험자 첫 화면 → 컬렉션·퀘스트 → 뽑기방
+export default async ({ page, shot, ev, sleep, start, size }) => { const n = size.w + '-';
+  await start({ play: false }); await sleep(900); await shot(n + 'm0new');
+  await ev(() => { Snd.mute(true); for (let i = 0; i < 3; i++) Vault.stat('runs', 1); best.total = 700; Vault.addCoin(5000); for (const u of UNITS) if (Math.random() < .6) for (let i = 0; i < 4; i++) Vault.add({ id: u.id, holo: i % 3 }); Title.touch(); Title.check(); }); await sleep(900); await shot(n + 'm1title');
+  await ev(() => Collection.open('book')); await sleep(1500); await shot(n + 'm2book'); await ev(() => document.querySelector('#colM nav [data-v=shop]').click()); await sleep(900); await shot(n + 'm3quest'); await ev(() => document.querySelector('[data-a=quest]:not(.no)').click()); await sleep(1200); await ev(() => Collection.close()); await sleep(300);
+  console.log(await ev(() => { const v = Vault.quests()[0]; return JSON.stringify([v.step, G.mode, document.querySelector('.modal:not([hidden])').id, document.documentElement.scrollWidth, innerWidth]); }));
+  await ev(() => { begin(); G.tick = 5; Mini.open(); }); await page.waitForFunction(() => !document.getElementById('mz').classList.contains('warm'), null, { timeout: 20000 }); await sleep(900); await shot(n + 'm4mini'); await page.click('#mzN u[data-k=claw]'); await sleep(900); await shot(n + 'm5claw'); await ev(() => Mini.close()); await sleep(300); console.log(await ev(() => G.mode + ' tick' + G.tick)); await shot(n + 'm6play'); };

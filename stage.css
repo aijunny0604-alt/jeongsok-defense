@@ -1,0 +1,13 @@
+/* 맵 클리어 화면: 위쪽은 비워 뚫린 도로가 보이게 하고 아래에 결과를 둔다 */
+#win{align-content:safe end;background:linear-gradient(#07100d00 0,#07100d33 24%,#07100dd9 62%,#07100df2);padding-bottom:max(16px,env(safe-area-inset-bottom))}
+#win>div{background:var(--plate);border:1.5px solid var(--rim);border-radius:24px;padding:18px 16px 16px;box-shadow:inset 0 1px 0 #fff3,0 24px 60px #000b;animation:winIn .4s cubic-bezier(.2,1.5,.4,1)}@keyframes winIn{from{transform:translateY(60px) scale(.94);opacity:0}}
+#wMap{font:19px var(--h);color:#bfe9d3}#win h2{font-size:44px}
+#wStar{display:flex;justify-content:center;gap:6px}#wStar svg{width:66px;height:66px;fill:#0b1613;stroke:#58695f;stroke-width:1.2;stroke-linejoin:round}#wStar svg:nth-child(2){margin-top:-10px}#wStar svg.on{fill:#ffc62b;stroke:#fff0b0;filter:drop-shadow(0 3px 0 #8a5600) drop-shadow(0 0 12px #ffb92188);animation:starIn .34s cubic-bezier(.3,1.7,.5,1)}@keyframes starIn{from{transform:scale(2.6) rotate(-40deg);opacity:0}}
+#wHint{color:#ffe08a;font-size:15px;word-break:keep-all;text-wrap:balance}#wGood{font-weight:700;font-size:17px;line-height:1.4;word-break:keep-all;text-wrap:balance}
+#wAd[hidden]+#wOn{grid-column:1/-1}
+#wNum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#wNum div{background:#0a1512;border-radius:13px;padding:9px 4px}#wNum span{display:block;font-size:14px;color:#c4d3cb}#wNum b{font:25px var(--h);color:#ff9a86}#wNum b.g{color:#7dffb0}#wNum i{font-style:normal;font-size:14px;margin-left:2px}
+#wCoin{display:flex;align-items:baseline;justify-content:center;gap:12px;font-size:16px}#wCoin b{font:38px var(--h);color:var(--yel);display:inline-block}#wCoin b.pop{animation:coinPop .3s}@keyframes coinPop{40%{transform:scale(1.28)}}
+#wBtn{display:grid;gap:10px}#wNext{font-size:24px}
+@media(max-height:560px) and (orientation:landscape){#win{justify-items:end;background:linear-gradient(90deg,#07100d00 30%,#07100dcc)}#win>div{max-width:430px;gap:5px;padding:8px 14px}#win{padding-block:6px}#win .alt{min-height:44px}#win h2{font-size:25px}#wMap{font-size:16px}#wStar svg{width:36px;height:36px}#wStar svg:nth-child(2){margin-top:0}#wNum div{padding:4px}#wNum b{font-size:20px}#wCoin b{font-size:27px}#wGood{font-size:15px}#wBtn{grid-template-columns:1fr 1fr}#wNext{grid-column:1/-1;min-height:48px}}
+body.calm #win>div,body.calm #wStar svg.on{animation:none}
+.mapC .st{display:inline-flex;gap:2px;margin-left:8px;vertical-align:-4px}.mapC .st svg{width:22px;height:22px;fill:#fff3;stroke:#0008}.mapC .st svg.on{fill:#ffc62b}
