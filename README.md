@@ -1,5 +1,7 @@
 # 1차선 정속충 박살내기
 
+**바로 플레이: https://aijunny0604-alt.github.io/jeongsok-defense/** (휴대폰 세로 화면 추천)
+
 1차로를 막는 정속충을 무기로 부수면 막혔던 교통이 다시 흐르는 랜덤 디펜스 게임입니다.
 Three.js로 만들었고, 빌드 과정 없이 브라우저에서 바로 돌아갑니다.
 
@@ -31,7 +33,7 @@ Claude Code로 작업한다면 이 폴더를 열고 "ARCHITECTURE.md 읽고 이�
 | `tools/` | 자동 점검 도구 |
 | `ios-app/` | 아이폰 앱. 자세한 순서는 그 안의 README |
 
-구조와 규칙은 [ARCHITECTURE.md](ARCHITECTURE.md), 수익화 순서는 [수익화_전략.md](수익화_전략.md)에 있습니다.
+구조와 규칙은 [ARCHITECTURE.md](ARCHITECTURE.md)에 있습니다.
 
 ## 점검
 
