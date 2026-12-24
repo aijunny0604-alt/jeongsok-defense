@@ -196,7 +196,7 @@ const Mini = (() => {
 
   /* ================= 뽑기권과 상품: 딱 한 번만 준다 ================= */
   function commit() { if (st !== 'ready' || G.tick < 1) return false; G.tick--; paid = true; prize = null; setSt('run'); alt(''); q$('#mzG small').textContent = ''; return true; }
-  function fix(r) { prize = { c: { id: r.id, holo: rollFin() }, miss: !!r.miss }; if (lab.f && lab.f.holo !== undefined) prize.c.holo = lab.f.holo; prize.fresh = !!collect({ ...prize.c }); paid = false; return prize; }
+  function fix(r) { prize = { c: { id: r.id, holo: rollFin() }, miss: !!r.miss }; if (lab.f && lab.f.holo !== undefined) prize.c.holo = lab.f.holo; prize.fresh = !!collect({ ...prize.c }); paid = false; mid([prize.c]); return prize; }
   function grant() { const p = prize; prize = null; if (paid) { paid = false; G.tick++; toast('뽑기권을 돌려받았다'); return null; } if (!p) return null; if (!toHand({ ...p.c })) toast('손패가 가득 차서 ' + finName(p.c) + ' 바로 배치'); Hand.draw(); ui(); return p; }
 
   /* ================= 방 안 움직임 ================= */

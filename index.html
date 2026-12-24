@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
 <title>1차선 정속충 박살내기</title>
-<meta name="claude:search" content="1차로를 막는 정속 차량과 역주행 킥보드를 무기로 부숴 도로를 뚫는 한국어 랜덤 디펜스 게임. 포일 카드팩을 뜯어 뽑은 카드를 손패에서 내면 소환진에서 무기가 솟아오르고, 강화하면 모습이 진화하며, 도로를 눌러 유도탄을 직접 쏜다. 가을 산과 강, 터널이 있는 입체 고속도로를 비스듬히 내려다보는 전체 화면이며 정체가 실시간으로 시뮬레이션된다. 타워 디펜스, 가챠, 카드깡, 머지 게임.">
+<meta name="claude:search" content="1차로를 막는 정속 차량과 역주행 킥보드를 무기로 부숴 도로를 뚫는 한국어 랜덤 디펜스 게임. 포일 카드팩을 뜯어 뽑은 카드를 손패에서 내면 소환진에서 무기가 솟아오르고, 강화하면 모습이 진화하며, 도로를 눌러 유도탄을 직접 쏜다. 가을 산과 강, 터널이 있는 입체 고속도로를 비스듬히 내려다보는 전체 화면이며 정체가 실시간으로 시뮬레이션된다. 타워 디펜스, 카드 뽑기, 카드팩 개봉, 머지 게임.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light;--ink:#16211b;--sign:#00704a;--yel:#ffd21f;--red:#e5342a;--h:"Black Han Sans","Noto Sans KR",sans-serif}
@@ -121,6 +121,7 @@ h1,h2,b{font-family:var(--h);font-weight:400}
 <link rel="stylesheet" href="hud.css"><link rel="stylesheet" href="card3d.css"><link rel="stylesheet" href="pack.css"><link rel="stylesheet" href="mini.css"><link rel="stylesheet" href="collection.css"><link rel="stylesheet" href="chest.css"><link rel="stylesheet" href="shop.css"><link rel="stylesheet" href="maps.css"><link rel="stylesheet" href="boss.css"><link rel="stylesheet" href="stage.css">
 </head>
 <body class="demo">
+<div id="turn" role="alert"><i></i>세로로 돌려 주세요</div>
 <div id="loading">산 깎고 도로 까는 중</div>
 <div id="field"><canvas id="gl" aria-hidden="true"></canvas><canvas id="stage" aria-label="게임 화면. 도로를 누르면 유도탄이 나간다"></canvas></div>
 <div id="top"><div><span id="wv"><span id="wave">1구간</span><span id="flow" data-lv="0">원활 110</span></span><span id="purse"><i id="pGlow"></i><canvas id="coinC" class="c3" width="112" height="112" aria-hidden="true"></canvas><span id="gold" role="img" aria-label="코인 0"></span><b id="gain" aria-hidden="true"></b></span><button id="pauseB" aria-label="멈춤">II</button></div><div class="track" role="img" aria-label="도로 민심"><i id="life" style="width:100%"></i></div></div>
@@ -143,7 +144,7 @@ h1,h2,b{font-family:var(--h);font-weight:400}
 <div class="modal" id="perk" hidden><div><h2>하나만 고르자</h2><div id="cards"></div></div></div>
 <div class="modal" id="mini" hidden></div>
 <div class="modal" id="pause" hidden><div><h2>멈춤</h2><button class="go" id="resume">계속하기</button><button class="alt" id="pBook"><i class="art"></i>카드 컬렉션</button><div class="two"><button class="alt" id="fast">보통 속도</button><button class="alt" id="mute">소리 켜짐</button><button class="alt" id="calm">움직임 화려하게</button><button class="alt" id="quit">처음 화면</button></div></div></div>
-<div class="modal" id="over" hidden><div><div id="oTop"><h2>내가 바꾼 도로</h2><div id="oWave"></div><b id="oRank"></b><i id="oNew" hidden>최고 기록</i></div>
+<div class="modal" id="over" hidden><div><div id="oTop"><h2>민심 바닥! 여기까지</h2><div id="oWave"></div><b id="oRank"></b><i id="oNew" hidden>최고 기록</i></div>
 <div id="oSafe"><div id="oStage"></div><div id="oBank"><span>금고에 넣은 코인</span><b id="oBankN">0</b><small id="oVault"></small></div></div>
 <div id="oCards" hidden><p id="oCardsT"></p><div id="oCardsL"></div></div>
 <div id="good"></div><p id="oLine">정속충 <span id="oKill"></span> 제거 · 갇힌 차 <span id="oFree"></span> 해방 · <span id="oBest"></span></p>

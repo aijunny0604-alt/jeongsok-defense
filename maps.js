@@ -17,7 +17,7 @@ const MAPS = (() => {
   /* ==================== 1 산골 고속도로 ==================== */
   const riverZ = x => 54 + Math.sin(x * .05) * 7 + x * .1;
   const san = {
-    key: 'san', name: '산골 고속도로', desc: '단풍 든 산을 S자로 넘는 길', twist: '가운데 자리는 길 양쪽을 다 쏜다', unlock: 0, hp: 1.3, tone: ['#7cc24a', '#eaa648', '#4cb8dc'], len: 1700, hz: z => 4.2 * sstep(30, -62, z),
+    key: 'san', name: '산골 고속도로', desc: '단풍 든 산을 S자로 넘는 길', twist: '가운데 자리는 길 양쪽을 다 쏜다', unlock: 0, hp: 1.4, tone: ['#7cc24a', '#eaa648', '#4cb8dc'], len: 1700, hz: z => 4.2 * sstep(30, -62, z),
     path(L, A) { const H = PI / 2; L(-17, 100, -17, 32); A(-5, 32, 12, 2 * H, 3 * H); L(-5, 20, 5, 20); A(5, 8, 12, H, -H); L(5, -4, -5, -4); A(-5, -16, 12, H, 3 * H); L(-5, -28, 5, -28); A(5, -40, 12, H, 0); L(17, -40, 17, -100); }, // 좌우로 두 번 꺾은 뒤 터널로 나간다
     cells: { q: c => c.d + Math.abs(c.z + 4) * .03 + Math.abs(c.x) * .02, ord: o => Math.hypot(o.x * .7, o.z + 4) }, bridge: p => p.z > 30 && Math.abs(p.z - riverZ(p.x)) < 12,
     height(x, z, q, K) {
@@ -142,7 +142,7 @@ const MAPS = (() => {
     },
     props(K) {
       const { R, height, free, near } = K, H = (x, z) => height(x, z), lot = (x, z) => x > -12 && x < 34 && z > 41 && z < 69;
-      const pt = new Build().cyl(0, 1, 0, .3, .18, 2.2, '#6a4a38', 'y', 7); pt.box(.5, 2, 0, .16, 1.4, .16, '#6a4a38', 0, 0, -.7).box(-.5, 2.1, .1, .16, 1.4, .16, '#6a4a38', 0, 0, .7); [[0, 3, 0, 1.25], [1, 2.6, .2, .85], [-.95, 2.7, -.2, .9]].forEach(([x, y, z, r], i) => pt.add(new C3.IcosahedronGeometry(r, 1), i % 2 ? '#a9a03e' : '#c2ab44', x, y, z)); for (let i = 0; i < 15; i++) { const a = i * 2.4, r = .6 + (i % 4) * .36; pt.ball(Math.cos(a) * r * 1.25, 2.4 + (i * 7 % 10) * .16, Math.sin(a) * r + .35, .24, '#ff5a1e', .85); }
+      const pt = new Build().cyl(0, 1, 0, .3, .18, 2.2, '#6a4a38', 'y', 7); pt.box(.5, 2, 0, .16, 1.4, .16, '#6a4a38', 0, 0, -.7).box(-.5, 2.1, .1, .16, 1.4, .16, '#6a4a38', 0, 0, .7); [[0, 3, 0, 1.25], [1, 2.6, .2, .85], [-.95, 2.7, -.2, .9]].forEach(([x, y, z, r], i) => pt.add(new C3.IcosahedronGeometry(r, 1), i % 2 ? '#a9a03e' : '#c2ab44', x, y, z)); for (let i = 0; i < 15; i++) { const a = i * 2.4, r = .6 + (i % 4) * .36; pt.add(new C3.IcosahedronGeometry(.24, 1), '#ff5a1e', Math.cos(a) * r * 1.25, 2.4 + (i * 7 % 10) * .16, Math.sin(a) * r + .35, 0, 0, 0, 1, .85, 1); }
       const far = K.scatter(K.LOW ? 260 : 520, [-90, 96, -130, 62], (x, z) => { const q = near(x, z); return q.d > 27 && !lot(x, z) && free(x, z, .8, 5) && !(q.w > K.PORTAL - 6 && q.d < 18) && K.fbm(x * .06, z * .06) > .42; }, 9000); K.inst(leafB(), far.map(([x, z]) => { const s = .8 + R() * .8; return [x, H(x, z) - .2, z, s, R() * 6, ['#e8702c', '#f2a32e', '#c94f2e', '#b98f34', '#ffbf45'][Math.floor(R() * 5)]]; }));
       const near1 = K.scatter(26, [-34, 36, -62, 60], (x, z) => near(x, z).d < 30 && !lot(x, z) && free(x, z, 1.1, 4.4), 5000); K.inst(pt, near1.map(([x, z]) => [x, H(x, z) - .1, z, .85 + R() * .35, R() * 6]));
       // 벼 포기
@@ -172,8 +172,9 @@ const Maps = (() => {
   const want = () => { const m = get(load('map')); return m && unlocked(m) ? m : MAPS[0]; };
   function use(key) { const m = get(key) || MAPS[0]; if (MAP !== m || !World.ready) World.load(m); return m; }
   const apply = key => use(key || want().key), choose = key => { const m = get(key); if (!m || !unlocked(m)) return false; store('map', key); return true; };
-  function record(w) { const r = rec(), k = MAP.key; r[k] = Math.max(r[k] || 0, w); store('mapbest', r); const s = load('mapseen') || ['san']; if (!s.includes(k)) { s.push(k); store('mapseen', s); } }
-  const news = () => { const s = load('mapseen') || ['san']; return MAPS.filter(m => unlocked(m) && !s.includes(m.key)); }; // 열렸지만 아직 구경 안 한 맵
+  const seenL = () => { const s = load('mapseen'); return Array.isArray(s) ? s : ['san']; };
+  function record(w, k = MAP.key) { if (!get(k)) return; const r = rec(); r[k] = Math.max(r[k] || 0, w); store('mapbest', r); const s = seenL(); if (!s.includes(k)) { s.push(k); store('mapseen', s); } }
+  const news = () => { const s = seenL(); return MAPS.filter(m => unlocked(m) && !s.includes(m.key)); }; // 열렸지만 아직 구경 안 한 맵
 
   /* 약도: 진짜 사진이 나오기 전까지, 그리고 사진을 못 찍는 기기에서 쓴다 */
   function sketch(m, w = 300, h = 400) {
@@ -195,13 +196,13 @@ const Maps = (() => {
   }
   const near = () => { const c = row.scrollLeft + row.clientWidth / 2; let b = 0, d = 1e9; [...row.children].forEach((k, i) => { const q = Math.abs(k.offsetLeft + k.offsetWidth / 2 - c); if (q < d) { d = q; b = i; } }); return b; };
   function slide(i, now) { i = clamp(i, 0, MAPS.length - 1); const k = row.children[i]; row.scrollTo({ left: k.offsetLeft + k.offsetWidth / 2 - row.clientWidth / 2, behavior: now || reduce ? 'auto' : 'smooth' }); }
-  function mark() { const m = MAPS[at], ok = unlocked(m); [...row.children].forEach((k, i) => k.classList.toggle('on', i === at)); [...dots.children].forEach((k, i) => k.classList.toggle('on', i === at)); go.textContent = ok ? '여기로 출동' : Stage.prev(m).name + '부터 깨자'; go.classList.toggle('lock', !ok); go.setAttribute('aria-disabled', !ok); if (ok) { const s = load('mapseen') || ['san']; if (!s.includes(m.key)) { s.push(m.key); store('mapseen', s); } } }
+  function mark() { const m = MAPS[at], ok = unlocked(m); [...row.children].forEach((k, i) => k.classList.toggle('on', i === at)); [...dots.children].forEach((k, i) => k.classList.toggle('on', i === at)); go.textContent = ok ? '여기로 출동' : Stage.prev(m).name + '부터 깨자'; go.classList.toggle('lock', !ok); go.setAttribute('aria-disabled', !ok); if (ok) { const s = seenL(); if (!s.includes(m.key)) { s.push(m.key); store('mapseen', s); } } }
   function develop() { // 멈춰 선 카드의 진짜 3D 사진을 한 장 찍어 바꿔 끼운다. 한 번 찍으면 저장해 둔다
     if (!opened) return; const m = MAPS[at], im = row.children[at].querySelector('img'); if (shots[m.key]) return; requestAnimationFrame(() => setTimeout(() => { if (!opened || MAPS[at] !== m) return; const u = shoot(m); if (u) { im.classList.add('dev'); im.src = u; setTimeout(() => im.classList.remove('dev'), 500); } }, 0));
   }
   function open(back, start) { // back: 뒤로 눌렀을 때, start: 출동 눌렀을 때(없으면 새 판 시작)
     if (opened) return; if (!el) build(); opened = true; backF = back; goF = start; if (G) G.mode = 'meta'; const r = rec(), nw = news().map(m => m.key);
-    row.innerHTML = MAPS.map((m, i) => { const ok = unlocked(m); return `<article class="mapC${ok ? '' : ' locked'}" data-i="${i}" style="--a:${m.tone[0]};--b:${m.tone[1]}"><img draggable="false" alt="${m.name} 모습" src="${shotOf(m) || sketch(m)}">${nw.includes(m.key) ? '<em>새 길</em>' : ''}${ok ? '' : `<i class="lk">${LOCK}<span>${Stage.prev(m).name}를 깨면 열린다</span></i>`}<div><h3>${m.name}${Stage.of(m.key) ? `<span class="st" role="img" aria-label="별 ${Stage.of(m.key)}개">${[1, 2, 3].map(q => `<svg viewBox="0 0 24 24"${q <= Stage.of(m.key) ? ' class="on"' : ''}><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8l-6.1 3.3 1.2-6.9-5-4.8 6.9-.9z"/></svg>`).join('')}</span>` : ''}</h3><p>${m.twist}</p><small>${ok ? (r[m.key] ? '이 길 최고 <b>' + r[m.key] + '구간</b>' : '목표 <b>' + m.goal + '구간</b>') : m.desc}</small></div></article>`; }).join('');
+    row.innerHTML = MAPS.map((m, i) => { const ok = unlocked(m); return `<article class="mapC${ok ? '' : ' locked'}" data-i="${i}" style="--a:${m.tone[0]};--b:${m.tone[1]}"><img draggable="false" alt="${m.name} 모습" src="${shotOf(m) || sketch(m)}">${nw.includes(m.key) ? '<em>새 맵</em>' : ''}${ok ? '' : `<i class="lk">${LOCK}<span>${Stage.prev(m).name}를 깨면 열린다</span></i>`}<div><h3>${m.name}${Stage.of(m.key) ? `<span class="st" role="img" aria-label="별 ${Stage.of(m.key)}개">${[1, 2, 3].map(q => `<svg viewBox="0 0 24 24"${q <= Stage.of(m.key) ? ' class="on"' : ''}><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8l-6.1 3.3 1.2-6.9-5-4.8 6.9-.9z"/></svg>`).join('')}</span>` : ''}</h3><p>${m.twist}</p><small>${ok ? (r[m.key] ? '이 맵 최고 <b>' + r[m.key] + '구간</b>' : '목표 <b>' + m.goal + '구간</b>') : m.desc}</small></div></article>`; }).join('');
     dots.innerHTML = MAPS.map(() => '<i></i>').join(''); [...row.children].forEach((k, i) => k.addEventListener('click', () => { if (i !== at) slide(i); })); modal('maps'); at = MAPS.indexOf(want()); slide(at, true); mark(); go.focus({ preventScroll: true }); clearTimeout(tm); tm = setTimeout(develop, 420); Snd.click();
   }
   function depart() { const m = MAPS[at]; if (!opened) return; if (!choose(m.key)) { Snd.deny(); go.classList.remove('no2'); void go.offsetWidth; go.classList.add('no2'); return; } close(true); }

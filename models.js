@@ -220,7 +220,11 @@ const Models = (() => {
     const r = get(key), p = pool[key] || (pool[key] = { n: 0, a: [] }); let m = p.a[p.n]; if (!m) { m = new THREE.Mesh(r.geo, r.own ? r.mat.clone() : r.mat); m.castShadow = !!r.sh; m.receiveShadow = !!r.sh; if (r.sh && !(World.low && /^(kit|plinth)/.test(key))) inked(m); World.scene.add(m); p.a.push(m); } p.n++; m.visible = true; if (!r.own) m.material = r.mat;
     m.position.set(x / 10, gz(y) + z / 10, y / 10); m.rotation.set(0, ry, 0, 'YXZ'); m.scale.set(s, s, s); return m;
   }
-  function end() { for (const k in pool) { const p = pool[k]; for (let i = p.n; i < p.a.length; i++) p.a[i].visible = false; p.n = 0; } }
+  // 바닥 고리·원판·그을음·소환진·표시: 같은 모양은 한 번에 그린다
+  const FLAT = ['ring', 'disc', 'mark', 'scorch', 'sigil', 'frame'], bat = {};
+  function batch(k) { const N = 256, r = reg[k], mt = r.mat.clone(); mt.color.set('#fff'); mt.opacity = 1; mt.onBeforeCompile = h => { h.vertexShader = 'attribute float ia;varying float vA;\n' + h.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvA = ia;'); h.fragmentShader = 'varying float vA;\n' + h.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a *= vA;'); }; mt.customProgramCacheKey = () => 'flat'; const m = new THREE.InstancedMesh(r.geo.clone(), mt, N); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); m.ia = new THREE.InstancedBufferAttribute(new Float32Array(N), 1); m.geometry.setAttribute('ia', m.ia); m.frustumCulled = false; World.scene.add(m); return bat[k] = m; }
+  function flats() { for (const k of FLAT) { const p = pool[k]; if (!p) continue; const b = bat[k] || batch(k); let n = 0; for (let i = 0; i < p.n && n < 256; i++) { const m = p.a[i], q = m.material; m.updateMatrix(); b.setMatrixAt(n, m.matrix); b.instanceColor.setXYZ(n, q.color.r, q.color.g, q.color.b); b.ia.setX(n++, q.opacity); m.visible = false; } b.count = n; b.visible = n > 0; b.instanceMatrix.needsUpdate = b.instanceColor.needsUpdate = b.ia.needsUpdate = true; } }
+  function end() { flats(); for (const k in pool) { const p = pool[k]; for (let i = p.n; i < p.a.length; i++) p.a[i].visible = false; p.n = 0; } }
 
   // 도감과 슬롯에 쓰는 입체 썸네일
   const shots = {}, pics = {}; let studio;

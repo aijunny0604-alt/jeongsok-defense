@@ -195,7 +195,7 @@ const World = (() => {
   function load(m) {
     clear(); Plan.use(m); PORTAL = LEN / 10 - 1; let s = [...m.key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); R = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; root = new THREE.Group(); scene.add(root);
     const e = { sky: '#bfe6f5', fog: '#bfe3f0', fogN: 60, fogF: 260, hs: '#cfdcff', hg: '#b79fb0', hi: .6, sun: '#fff0cf', si: .62, sp: [-46, 58, 26], ...m.env }; scene.background.set(e.sky); scene.fog.color.set(e.fog); view.fogN = e.fogN; view.fogF = e.fogF; hemi.color.set(e.hs); hemi.groundColor.set(e.hg); hemi.intensity = e.hi; sun.color.set(e.sun); sun.intensity = e.si; sun.position.set(...e.sp);
-    grid(); terrain(); road(); padding(); m.props(K); view.cd = 0; fit(); ready = true;
+    grid(); terrain(); road(); padding(); m.props(K); view.cd = 0; fit(); ready = true; if (ren) ren.shadowMap.needsUpdate = true; if (q0 > 1) wipe = 2;
   }
 
   function init(cv) {
@@ -216,7 +216,7 @@ const World = (() => {
   function resize(w, h, dpr, ins) { ren.setPixelRatio(Math.min(dpr, q0 ? [2, 1.25, 1][q0] : LOW ? 1.75 : 2)); ren.setSize(w, h, false); const same = view.w === w && view.h === h; Object.assign(view, { w, h, ins }); camera.aspect = w / h; camera.far = 600; camera.updateProjectionMatrix(); fit(); if (!same) Object.assign(view, { cd: view.d, fx: view.tx, fz: view.tz }); }
   const fogs = () => { scene.fog.near = view.d + (view.fogN || 60); scene.fog.far = view.d + (view.fogF || 260); };
   function stage(n, now) { pads.forEach((p, i) => p.visible = i <= n); st = n; fit(); if (now) { view.cd = view.d; view.fx = view.tx; view.fz = view.tz; } }
-  let q0 = 0; function quality(n) { q0 = n; ren.setPixelRatio(Math.min(devicePixelRatio || 1, [2, 1.25, 1][n])); ren.setSize(view.w, view.h, false); if (n > 1) sun.castShadow = false; } // 느린 기기에서 자동으로 낮춘다
+  let q0 = 0; function quality(n) { q0 = n; ren.setPixelRatio(Math.min(devicePixelRatio || 1, [2, 1.25, 1][n])); ren.setSize(view.w, view.h, false); ren.shadowMap.autoUpdate = n < 1; ren.shadowMap.needsUpdate = true; if (n > 1) wipe = 2; } // 느린 기기에서 자동으로 낮춘다
   // 카메라: 기본 시점에서 대상으로 파고들기, 흔들림, 기울임
   // 사용자가 직접 정한 시점: 배율 z, 이동 ox·oz. 손댄 동안에는 자동 연출 카메라가 끼어들지 않는다
   const user = { z: 1, ox: 0, oz: 0, back: false }, moved = () => user.z > 1.04 || user.z < .96 || Math.hypot(user.ox, user.oz) > 1.5;
@@ -235,10 +235,12 @@ const World = (() => {
     for (let i = 0; i < 3; i++) { k = (h - camera.position.y) / V.y; h = gz((camera.position.z + V.z * k) * 10) + .4; } return { x: (camera.position.x + V.x * k) * 10, y: (camera.position.z + V.z * k) * 10 }; }
   const hc = [new THREE.Color('#1fbf62'), new THREE.Color('#ffae17'), new THREE.Color('#ff2217')];
   function setHeat(v) { const a = heat.geometry.attributes.color; for (let i = 0; i < a.count; i++) { const k = v[Math.min(v.length - 1, i >> 1)], c = hc[k > .72 ? 0 : k > .45 ? 1 : 2]; a.setXYZW(i, c.r, c.g, c.b, k > .72 ? .12 : 1.1 - k); } a.needsUpdate = true; }
-  function render(t) { for (const f of anims) f(t); ren.render(scene, camera); }
+  let wipe = 0, odd = 0; function render(t) { // q1: 그림자를 두 번에 한 번, q2: 땅 그림자만 남기고 멈춘다
+    for (const f of anims) f(t); if (q0 === 1) ren.shadowMap.needsUpdate = !!(odd ^= 1); if (wipe && !--wipe) { const L = scene.children.filter(c => c !== root && c.isMesh && c.castShadow); for (const c of L) c.castShadow = false; ren.shadowMap.needsUpdate = true; ren.render(scene, camera); for (const c of L) c.castShadow = true; return; } ren.render(scene, camera);
+  }
   /* 맵 소개 사진: 지금 맵을 단정한 구도로 한 장 찍는다 */
   function photo(w, h, ins = [8, 8, 8, 8]) {
-    const o = { ...view }, pr = ren.getPixelRatio(), hid = scene.children.filter(c => c !== root && !c.isLight && c.visible), s0 = st, cp = camera.position.clone(), cq = camera.quaternion.clone(); hid.forEach(c => c.visible = false); ren.setPixelRatio(1); ren.setSize(w, h, false); Object.assign(view, { w, h, ins }); stage(1); camera.aspect = w / h; camera.updateProjectionMatrix(); T.set(view.tx, 1, view.tz); camera.position.set(T.x, T.y + Math.sin(PITCH) * view.d, T.z + Math.cos(PITCH) * view.d); camera.lookAt(T); camera.updateMatrixWorld(); setHeat([1]); render(3);
+    const o = { ...view }, pr = ren.getPixelRatio(), hid = scene.children.filter(c => c !== root && !c.isLight && c.visible), s0 = st, cp = camera.position.clone(), cq = camera.quaternion.clone(); hid.forEach(c => c.visible = false); ren.shadowMap.needsUpdate = true; if (q0 > 1) wipe = 2; ren.setPixelRatio(1); ren.setSize(w, h, false); Object.assign(view, { w, h, ins }); stage(1); camera.aspect = w / h; camera.updateProjectionMatrix(); T.set(view.tx, 1, view.tz); camera.position.set(T.x, T.y + Math.sin(PITCH) * view.d, T.z + Math.cos(PITCH) * view.d); camera.lookAt(T); camera.updateMatrixWorld(); setHeat([1]); render(3);
     const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(ren.domElement, 0, 0); hid.forEach(c => c.visible = true); Object.assign(view, o); camera.aspect = view.w / view.h; camera.updateProjectionMatrix(); camera.position.copy(cp); camera.quaternion.copy(cq); ren.setPixelRatio(pr); ren.setSize(view.w, view.h, false); stage(s0); Object.assign(view, { cd: 0 }); fit(); return c;
   }
   return { load, photo, stage, quality, get q() { return q0; }, init, resize, aim, project, pick, zoom, pan, home, moved, user, setHeat, render, std, get root() { return root; }, get scene() { return scene; }, get camera() { return camera; }, get ren() { return ren; }, get low() { return LOW; }, get ready() { return ready; }, view };

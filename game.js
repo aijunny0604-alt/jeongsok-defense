@@ -31,7 +31,7 @@ const BAD = {
 const BOSS = [
   { kind: 'cruise', n: '크루즈 고정 대마왕', col: '#c22f2f', v: 40, say: ['80이면 충분해', '난 잘못 없어'] },
   { kind: 'tour', n: '1차로 관광버스 군단장', col: '#b0367c', v: 36, say: ['한 곡 더!', '비켜 갈 생각 없다'] },
-  { kind: 'judge', n: '규정속도 재판관', col: '#3f4e9c', v: 42, say: ['내가 곧 법이다', '너희가 과속이야'] },
+  { kind: 'judge', n: '규정속도 재판관', col: '#3f4e9c', v: 42, say: ['내 속도가 곧 기준이다', '너희가 과속이야'] },
   { kind: 'ghost', n: '1차로 지박령', col: '#5d7a7a', v: 30, say: ['여긴 내 자리야', '30년째 1차로'] },
   { kind: 'king', n: '정속대마왕', col: '#7a1f1f', v: 34, say: ['1차로는 내 것이다', '전 국민 정속!'] }
 ];
@@ -46,9 +46,9 @@ const PERKS = [
   { id: 'cheap', n: '예산 절감', d: '카드팩 값 15% 감소', max: 3 },
   { id: 'tap', n: '손가락 유도탄', d: '직접 쏘는 유도탄이 1발 늘고 더 강해진다', max: 3 },
   { id: 'luck', n: '금손', d: '카드팩에서 좋은 카드가 더 잘 나온다', max: 5 },
-  { id: 'rage', n: '국민 분노', d: '분노가 50% 빨리 찬다', max: 3 },
+  { id: 'rage', n: '국민 분노', d: '참교육이 50% 빨리 찬다', max: 3 },
   { id: 'cap', n: '민심 수습', d: '도로 민심을 30 회복한다', max: 9 },
-  { id: 'cool', n: '긴급 출동', d: '긴급 버튼 대기시간 20% 감소', max: 3 }
+  { id: 'cool', n: '긴급 출동', d: '폭격·철구·싱크홀 대기시간 20% 감소', max: 3 }
 ];
 
 /* ---------- 2) 상태 ---------- */
@@ -199,7 +199,7 @@ function nextWave() {
   if (boss) {
     const i = (w / 5 - 1) % BOSS.length; G.queue.splice(2, 0, 'boss' + i); banner(BOSS[i].n, '1차로 점거 중', '#ff4a4a', 2.4); Snd.boss(); vms('경고 : ' + BOSS[i].n + ' 1차로 점거'); trauma(.5);
   } else if (fin) { G.queue.splice(2, 0, 'final' + MAP.fin); vms('마지막 구간 : ' + Stage.boss() + ' 등장'); Snd.boss(); trauma(.4); } else banner(w + '구간', '1차로 정속충 접근', '#ffffff', 1.3);
-  G.spGap = 8 / n; G.spT = .4; G.waveT = boss || fin ? 50 : 32; ui();
+  G.spGap = 8 / n; G.spT = .4; G.waveT = boss || fin ? 50 : 32; if (w === 1 && !G.demo && !load('tapped')) later(5, () => toast('정속충을 직접 눌러 유도탄을 쏘자', 4500)); ui();
 }
 function spawn() {
   const k = G.queue.shift(); if (!k) return;
@@ -218,6 +218,7 @@ function tick(dt) {
     G.cleared = true; G.waveT = Math.min(G.waveT, 3.4); if (!G.demo) { Vault.prog('waves', 1); if (G.chests.length) later(1.1, () => { if (!openChest()) later(1, openChest); }); } const r = Math.round((30 + G.wave * 7) * (1 + P('gold') * .3) * (MAP.coin || 1)); G.gold += r; Snd.clear(); if (G.wave % 3 === 0) ticket(1);
     const sv = Math.max(1, Math.round((110 - G.low) * .3 * G.cars.filter(c => !c.bad).length / 10)); G.saved += sv; if (!G.demo) { G.toast = 0; $('toast').hidden = true; drawDeck(); } G.rep = { a: Math.round(G.low), b: 110, sv, r, t: 0, d: 2.6 }; for (const c of G.cars) if (!c.bad) { c.boost = 4; if (Math.random() < .22) say(c, pick(['오늘은 일찍 들어간다!', '길이 이렇게 넓었어?', '뚫리니까 살겠네', '1차로 비우니까 되네!', '고맙습니다!!', '기름값도 아꼈다'])); } Snd.vroom(); later(.25, () => Snd.vroom()); FX.ent.push({ k: 'wave', t: 0 });
   }
+  if (G.waveT <= 0 && G.boss && !G.demo && !G.won && G.wave >= MAP.goal) G.waveT = .5; // 최종 보스가 살아 있으면 다음 구간으로 넘어가지 않는다
   if (G.waveT <= 0) { if (G.show) { if (!G.cleared) G.waveT = .5; else if (openChest()) G.waveT = .8; else Stage.show(); return; } if (G.wave && G.wave % 5 === 0 && G.perkAt !== G.wave && !G.demo) { G.perkAt = G.wave; offerPerks(); return; } if (G.demo && G.wave > 8) G.wave = 5; nextWave(); }
   if (G.life <= 0) return gameOver();
   if (G.comboT > 0 && (G.comboT -= dt) <= 0) G.combo = 0;
@@ -234,7 +235,7 @@ function tick(dt) {
 }
 const entry = l => { let m = 1e9; for (const c of G.cars) if (inLane(c, l)) m = Math.min(m, c.s - c.len / 2 - IN); return m; };
 function escape(c) { // 터널로 빠져나간 정속충은 다음 구간까지 막는다
-  const d = c.bk ? Boss.fled(c) : c.boss ? 40 : c.rev ? 7 : c.len > 45 ? 6 : 4; if (G.demo) return; G.life = Math.max(0, G.life - d); G.esc++; G.combo = 0; Snd.deny(); trauma(c.boss ? .8 : .22); const p = pos(c.rev ? 120 : LEN - 40, 0); text(p.x, p.y, '도주! 민심 -' + d, 19, '#ff6a5c', 40); vms(c.name + ' 도주. 다음 구간도 막힌다');
+  const d = c.bk ? Boss.fled(c) : c.boss ? 40 : c.rev ? 7 : c.len > 45 ? 6 : 4; if (G.demo || G.show) return; G.life = Math.max(0, G.life - d); G.esc++; G.combo = 0; Snd.deny(); trauma(c.boss ? .8 : .22); const p = pos(c.rev ? 120 : LEN - 40, 0); text(p.x, p.y, '도주! 민심 -' + d, 19, '#ff6a5c', 40); vms(c.name + ' 도주. 다음 구간도 막힌다');
 }
 function ticket(n) { if (G.demo) return; G.tick += n; toast('뽑기권 +' + n); }
 function gameOver() {
@@ -373,7 +374,7 @@ const later = (at, f) => at ? FX.ent.push({ k: 'later', at, f }) : f();
 
 /* 직접 쏘기와 긴급 수단 */
 function tapFire(x, y) {
-  if (G.mode !== 'play' || G.tapT > 0) return; if (G.ammo < 1) { Snd.deny(); G.tapT = .2; return; }
+  if (G.mode !== 'play' || G.tapT > 0) return; if (G.ammo < 1) { Snd.deny(); G.tapT = .35; text(x, y, '장전 중', 20, '#fff', 20); return; } if (!load('tapped')) store('tapped', 1);
   G.ammo--; G.tapT = .11; let b = null, bd = 1e9; for (const c of G.cars) if (c.bad && !c.dead && c.s > 0) { const p = pos(c.s, c.off), d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; b = c; } }
   FX.ring.push({ x, y, r: 26, R: 8, t: 0, d: .25, w: 3, c: '#ff4a4a' });
   for (let i = 0; i <= P('tap'); i++) { const sx = pick([-1, 1]) * rnd(80, 150); missile(sx, World.view.tz * 10 + 600, -Math.PI / 2 + rnd(-.9, .9), b, (20 + G.wave * 5) * (1 + P('tap') * .4) * power(), 34, 1.45, '#ff2f2f', { pct: .045 + P('tap') * .01 }); } Snd.launch(1);
@@ -385,7 +386,7 @@ function skill(k) {
     if (G.rage < 100) return Snd.deny(); G.rage = 0; G.ult = 3.2; cam.lines = 1.6; flash('#ff5a2a', .5); buzz([40, 30, 40, 30, 200]); Snd.siren(1); Snd.charge(); Snd.duck(3); slow(.35, .7); cam.f = { x: World.view.tx * 10, y: World.view.tz * 10, z: 1.16, t: 3 }; banner('전 차로 참교육', '유도탄 전탄 발사', '#ff4a4a', 1.9); vms('긴급 : 전 차로 참교육 발령'); const n = 38 + P('multi') * 6;
     for (let i = 0; i < n; i++) later(.35 + i * .05, () => { missile(World.view.tx * 10 + rnd(-260, 260), World.view.tz * 10 + rnd(-370, 380), rnd(TAU), anyBad(), (30 + G.wave * 8) * power(), 46, 1.7, '#ff2f2f', { pct: .15, v: 480, z: 620, dz: -1, dive: 1 }); if (i % 3 === 0) Snd.launch(1); }); return;
   }
-  k = G.next; if (G.cd > 0 || !b.length) return Snd.deny(); G.cd = CDT(); G.next = pick(Object.keys(SK).filter(z => z !== k));
+  k = G.next; if (G.cd > 0) return Snd.deny(); if (!b.length) { Snd.deny(); return toast('아직 때릴 정속충이 없다'); } G.cd = CDT(); G.next = pick(Object.keys(SK).filter(z => z !== k));
   const c = b.reduce((m, o) => { const q = b.filter(z => Math.abs(z.s - o.s) < 150).length; return q > m[1] ? [o, q] : m; }, [b[0], 0])[0];
   if (k === 'ball') { ram('ball', LEN, LEN, 0); FX.ent[FX.ent.length - 1].pct = .55; banner('철구 굴러갑니다', '', '#ffd21f', .9); }
   if (k === 'hole') { const p = pos(c.s, 0); FX.ent.push({ k: 'hole', s: c.s, x: p.x, y: p.y, t: 0 }); Snd.hole(); }
@@ -416,20 +417,21 @@ function levelUp(u, free) { // 3·6·10레벨에서 겉모습이 바뀐다
   if (u.lv >= LMAX) return false; u.lv++; const nf = formOf(u.lv), c = TIERS[U[u.id].t].col; u.pop = .2; FX.ring.push({ x: u.x, y: u.y, r: 6, R: 46, t: 0, d: .4, w: 5, c: '#ffd21f' }); text(u.x, u.y, 'Lv.' + u.lv, 18, '#ffe14d', 58);
   if (nf > formOf(u.lv - 1)) { u.evo = 1.15; u.nf = nf; Snd.evolve(nf); cut(u.id, nf, FORM[nf], nf > 2 ? '#ffd21f' : c); slow(.35, .9); focus(u, 1.4, 1.4); } else { Snd.level(u.lv); buzz(14); for (let i = 0; i < 10; i++) spark(u.x, u.y, 1, '#ffd21f'); } return true;
 }
-function upgrade(i = G.sel) { const u = G.units[i]; if (G.mode !== 'play' || !u) return; if (u.lv >= LMAX) return toast('이미 최종 진화'); const c = upCost(u); if (G.gold < c) { Snd.deny(); return toast('코인 ' + c + ' 필요'); } G.gold -= c; levelUp(u); ui(); }
+function upgrade(i = G.sel) { const u = G.units[i]; if (G.mode !== 'play' || !u) return; if (u.lv >= LMAX) return toast('이미 최종 진화'); const c = upCost(u); if (G.gold < c) { Snd.deny(); return toast('코인 ' + c + ' 필요'); } G.gold -= c; G.sp = (G.sp || 0) + c; levelUp(u); ui(); }
 // 카드팩: 5장. 마지막 장은 희귀 이상 확정, 8팩 동안 레전드리가 없으면 확정, 4%는 홀로그램(피해 1.5배), 0.6%는 황금(2.2배)
 const PITY = 8, rollFin = () => { const x = Math.random(); return x < .006 ? 2 : x < .046 ? 1 : 0; }, drawTier = min => { let o = odds().map((v, t) => t < min ? 0 : v), x = rnd(o.reduce((a, b) => a + b)), t = 0; while (t < 4 && (x -= o[t]) > 0) t++; return t; };
 const card = (min = 0) => { const t = drawTier(min); return { id: pick(UNITS.filter(u => u.t === t)).id, holo: rollFin() }; };
 function rollPack() { G.packs++; if (!G.demo) Vault.prog('packs', 1); const last = ++G.pity >= PITY, a = [0, 0, 0, 0, last ? 3 : 1].map(m => card(m)).sort((x, y) => U[x.id].t - U[y.id].t); if (U[a[4].id].t > 2) G.pity = 0; for (const c of a) c.fresh = collect(c); return a; }
-function buyPack() { if (G.gold < cost()) return null; G.gold -= cost(); return rollPack(); }
+const earn = v => { G.gold += v; G.sp = (G.sp || 0) - v; }; // 판 값. 이번 구간에 쓴 코인에서 뺀다
+function buyPack() { const c = cost(); if (G.gold < c) return null; G.gold -= c; G.sp = (G.sp || 0) + c; const a = rollPack(); mid(a); return a; }
 function playCard(c, cell) { // 빈자리: 소환 / 같은 무기: 강화 / 다른 무기: 제물 삼아 교체(레벨 절반 계승)
   const u = G.units[cell]; if (!u) return put(cell, c.id, { how: 1, holo: c.holo });
-  if (u.id === c.id) { if ((c.holo | 0) > u.holo) { u.holo = c.holo; Snd.clear(); } u.feed = .5; u.feedH = c.holo; Snd.slap(); if (!levelUp(u, 1)) { G.gold += sellV(c); toast('최대 레벨. 코인으로 바꿨다'); } return u; }
-  G.gold += sellV({ id: u.id }); beam(u.x, u.y, u.x, u.y - 1, 9, '#ff3b2e', .3); return put(cell, c.id, { how: 1, holo: c.holo, lv: Math.ceil(u.lv / 2) });
+  if (u.id === c.id) { if ((c.holo | 0) > u.holo) { u.holo = c.holo; Snd.clear(); } u.feed = .5; u.feedH = c.holo; Snd.slap(); if (!levelUp(u, 1)) { earn(sellV(c)); toast('최대 레벨. 코인으로 바꿨다'); } return u; }
+  earn(sellV({ id: u.id })); beam(u.x, u.y, u.x, u.y - 1, 9, '#ff3b2e', .3); return put(cell, c.id, { how: 1, holo: c.holo, lv: Math.ceil(u.lv / 2) });
 }
 function place(c) { // 알아서 놓기: 빈자리 → 같은 무기 강화 → 약한 무기 교체 → 코인
   const t = U[c.id].t, free = freeCells(); if (free.length) return playCard(c, free[0]); const same = G.units.filter(u => u && u.id === c.id && u.lv < LMAX).sort((a, b) => b.lv - a.lv)[0]; if (same) return playCard(c, same.cell);
-  const pw = u => U[u.id].t * 3 + (u.lv || 1) + (u.holo | 0), lo = G.units.filter(u => u).sort((a, b) => pw(a) - pw(b))[0]; if (pw(lo) < t * 3 + 1) playCard(c, lo.cell); else G.gold += sellV(c);
+  const pw = u => U[u.id].t * 3 + (u.lv || 1) + (u.holo | 0), lo = G.units.filter(u => u).sort((a, b) => pw(a) - pw(b))[0]; if (pw(lo) < t * 3 + 1) playCard(c, lo.cell); else earn(sellV(c));
 }
 function drawDeck() { if (!G.pile || !G.pile.length || G.hand.length >= HAND) return; const c = unck(G.pile.shift()); G.hand.push(c); Snd.flip(); toast('내 덱에서 ' + finName(c) + ' 도착'); }
 const squadTick = () => { G.sq = squadCount(G.units); G.sqb = G.sq.map(SQB); };
@@ -439,7 +441,7 @@ function merge(id) { // 융합: 진화 전의 같은 무기 3개는 자동으로
   for (const u of a) { beam(u.x, u.y, p.x, p.y, 7, TIERS[U[id].t + 1].col, .28); G.units[u.cell] = null; } put(at, pick(UNITS.filter(u => u.t === U[id].t + 1)).id, { how: 1, holo: h, lv }); Snd.merge(); text(p.x, p.y, '융합!', 20, '#7dffb0', 90); trauma(.22); G.sel = -1; ui(); return true;
 }
 const sellV = u => Math.round([8, 26, 80, 250, 800][U[u.id].t] * Math.pow(1.35, (u.lv || 1) - 1));
-function sell(i) { const u = G.units[i]; if (!u) return; G.gold += sellV(u); G.units[i] = null; coins(u.x, u.y, 5); Snd.coin(); G.sel = -1; ui(); }
+function sell(i) { const u = G.units[i]; if (!u) return; earn(sellV(u)); G.units[i] = null; coins(u.x, u.y, 5); Snd.coin(); G.sel = -1; ui(); }
 
 /* ---------- 6) 이펙트와 카메라 연출 ---------- */
 const PMAX = 1000;

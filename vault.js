@@ -1,7 +1,7 @@
 'use strict';
 /* 영구 저장: 카드 보관함, 덱, 금고 코인, 합성·판매, 일일 보상. 화면은 그리지 않는다(collection.js 담당).
    카드 한 장 = { id, holo } / holo: 0 기본, 1 홀로그램, 2 황금 / 보관 열쇠 = id + ['', '*', '#'][holo] */
-const KEY = 'jeongsok.v2.', store = (k, v) => { try { v === null ? localStorage.removeItem(KEY + k) : localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) { /* 저장이 막힌 환경 */ } }, load = k => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch (e) { return null; } };
+const KEY = 'jeongsok.v2.', MEM = {}, store = (k, v) => { const s = JSON.stringify(v); try { v === null ? localStorage.removeItem(KEY + k) : localStorage.setItem(KEY + k, s); delete MEM[k]; } catch (e) { MEM[k] = s; } }, load = k => { try { return JSON.parse(k in MEM ? MEM[k] : localStorage.getItem(KEY + k)); } catch (e) { return null; } }; // MEM: 저장이 막힌 환경에서는 화면을 닫을 때까지만 기억한다
 const FIN = [{ name: '기본', mark: '', x: 1, sell: 1 }, { name: '홀로그램', mark: '*', x: 1.5, sell: 3 }, { name: '황금', mark: '#', x: 2.2, sell: 9 }];
 const ck = c => c.id + FIN[c.holo | 0].mark, unck = k => ({ id: k.replace(/[*#]$/, ''), holo: k.endsWith('#') ? 2 : k.endsWith('*') ? 1 : 0 });
 const finName = c => (c.holo ? FIN[c.holo].name + ' ' : '') + U[c.id].name;
@@ -28,7 +28,7 @@ const Vault = (() => {
     { key: 'forge', name: '카드 합성', unit: '번', at: () => v.s.forge || 0, need: [3, 15, 50, 150], coin: [150, 400, 1200, 3500] }
   ];
   const DECK = 8, SELL = [5, 15, 60, 250, 1000];
-  let cards = load('album') || {}, dex = load('dex'), v = { coin: 0, decks: [[], [], []], at: 0, day: '', free: 0, m: {}, got: {}, s: {}, q: {}, total: 0, ...load('vault') };
+  let cards = load('album') || {}, dex = load('dex'), v = { coin: 0, decks: [[], [], []], at: 0, day: '', free: 0, m: {}, got: {}, s: {}, q: {}, total: 0 }; { const o = load('vault') || {}; for (const k in o) if (o[k] !== null && (!(k in v) || (typeof o[k] === typeof v[k] && Array.isArray(o[k]) === Array.isArray(v[k])))) v[k] = o[k]; v.decks = [0, 1, 2].map(i => Array.isArray(v.decks[i]) ? v.decks[i].filter(q => typeof q === 'string' && U[unck(q).id]) : []); v.at = v.decks[v.at] ? v.at : 0; }
   for (const k in cards) if (!U[unck(k).id] || !(cards[k] > 0)) delete cards[k];
   if (!dex) { dex = {}; for (const k in cards) dex[k] = 1; }
   if (!v.init) { v.init = 1; if (best.wave) v.s.runs = 3; for (const id of ['cop', 'beam', 'horn']) { cards[id] = (cards[id] || 0) + 1; dex[id] = 1; } v.decks[0] = ['horn', 'beam', 'cop']; v.coin += 300; }
