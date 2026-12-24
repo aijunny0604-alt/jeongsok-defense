@@ -485,7 +485,8 @@ function drawDeck() { if (!G.pile || !G.pile.length || G.hand.length >= HAND) re
 const squadTick = () => { G.sq = squadCount(G.units); G.sqb = G.sq.map(SQB); };
 function toHand(c) { if (G.hand.length < HAND) { G.hand.push(c); return true; } place(c); return false; }
 function merge(id) { // 융합: 진화 전의 같은 무기 3개는 자동으로 합쳐져 한 등급 위가 된다. 홀로그램은 물려받는다
-  if (U[id].t > 3) return false; const a = G.units.filter(u => u && u.id === id && u.lv < 3 && u.drop <= 0).slice(0, 3); if (a.length < 3) return false; const h = Math.max(...a.map(u => u.holo | 0)), lv = Math.max(...a.map(u => u.lv)), at = a[0].cell, p = cellXY(at);
+  if (U[id].t > 3) return false; const a = G.units.filter(u => u && u.id === id && u.lv < 3 && u.drop <= 0).slice(0, 3); if (a.length < 3) return false; const h = Math.max(...a.map(u => u.holo | 0)), lv = Math.max(...a.map(u => u.lv)), at = (a.find(u => spotOf(u.cell)) || a[0]).cell, p = cellXY(at); // 셋 중 명당에 선 무기가 있으면 그 자리에서 합쳐진다
+ 
   for (const u of a) { beam(u.x, u.y, p.x, p.y, 7, TIERS[U[id].t + 1].col, .28); G.units[u.cell] = null; } put(at, pick(UNITS.filter(u => u.t === U[id].t + 1)).id, { how: 1, holo: h, lv }); Snd.merge(); text(p.x, p.y, '융합!', 20, '#7dffb0', 90); trauma(.22); G.sel = -1; ui(); return true;
 }
 const sellV = u => Math.round([8, 26, 80, 250, 800][U[u.id].t] * Math.pow(1.35, (u.lv || 1) - 1));
