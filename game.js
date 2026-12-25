@@ -13,7 +13,7 @@ const FONT = '"Black Han Sans","Noto Sans KR",sans-serif';
 const LANE = 30, IN = -240; // IN: 진입 지점. LEN·OUT·CELLS·STAGE는 지금 맵(world.js의 Plan)을 따라 바뀐다
 const mod = (v, m) => ((v % m) + m) % m;
 
-const BAL = { hp: 120, g: 1.32, l: .2, boss: 12, lm: 1.5, pk: .7, tail: 1.05, dr: .9, db: .15, db0: 1, dc: 4, rec: 1, heal: 6 }; // 난이도: 기본 체력, 구간당 배율, 선형 증가, 보스 배율, 무기 레벨당 피해 배율
+const BAL = { hp: 120, g: 1.32, l: .2, boss: 12, lm: 1.5, pk: .7, tail: 1.05, dr: .9, db: .15, db0: 1, dc: 4, rec: 1.7, heal: 8 }; // 난이도: 기본 체력, 구간당 배율, 선형 증가, 보스 배율, 무기 레벨당 피해 배율
 const BAD = {
   sedan: { kind: 'sedan', n: '크루즈 80 고정맨', d: '앞이 텅 비어도 80을 지킨다', col: '#d8433b', hp: 1, v: 60, w: 1, k: 10, say: ['규정속도인데요?', '크루즈 걸어놨는데', '1차로가 편해요'] },
   compact: { kind: 'compact', n: '초보 방패', d: '초보니까 1차로에서 천천히', col: '#ffb3c7', hp: .7, v: 66, w: 1, k: 7, say: ['초보인데 어쩌라고', '차선 변경 무서워요'] },
@@ -86,7 +86,7 @@ function addBad(type, o = {}) {
   const hp = BAL.hp * Math.pow(BAL.g, wv - 1) * (1 + wv * BAL.l) * Math.pow(BAL.tail, Math.max(0, wv - 18)) * (o.boss ? BAL.boss : b.hp) * (MAP.hp || 1);
   const c = {
     bad: true, type, boss: !!o.boss, name: b.n, kind: b.kind, col: b.col, len, w, s: o.s ?? IN, lane: o.lane || 0, off: o.off ?? (o.lane || 0) * LANE, from: o.lane || 0,
-    v: b.v + 30, v0: b.v * (MAP.slow || 1) * rnd(.94, 1.06), base: b.v, T: .35, acc: 70, hp, max: hp, flash: 0, mark: 0, burn: 0, burnD: 0, say: null, block: 0, brkT: rnd(2, 5), brk: 0, lc: 99, ph: rnd(9), sayT: rnd(1, 6), says: b.say
+    v: b.v + 30, v0: b.v * (MAP.slow || 1) * rnd(.94, 1.06), base: b.v, T: .35, acc: 70, hp: hp * (G.rush ? G.rush.hp : 1), max: hp * (G.rush ? G.rush.hp : 1), flash: 0, mark: 0, burn: 0, burnD: 0, say: null, block: 0, brkT: rnd(2, 5), brk: 0, lc: 99, ph: rnd(9), sayT: rnd(1, 6), says: b.say
   };
   if (b.pm) { c.pm = 1; c.acc = 160; if (!o.s && wv > 3 && Math.random() < .4) { c.rev = 1; c.s = LEN + 20; c.v = c.v0 = -(b.v + 14); c.name = '역주행 ' + b.n; c.says = ['반대로 가면 빨라!', '다들 왜 거꾸로 와?', '길이 없으면 만든다']; } c.off = rnd(60); c.offT = c.off; }
   G.cars.push(c); return c;
@@ -192,6 +192,7 @@ function nextWave() {
   G.wave++; G.cleared = false; G.low = 110; const w = G.wave, fin = Stage.due(w), boss = !fin && w % 5 === 0;
   if (!G.demo) { save(); if (stageOf(w) > G.stage) grow(stageOf(w)); }
   const pool = []; for (const k in BAD) if (BAD[k].w <= w) for (let i = 0; i < BAD[k].k; i++) pool.push(k);
+  G.rush = null; if (Rush.due(w)) { Rush.start(w); if (w % (MAP.gold || 3) === 0) G.queue.splice(Math.floor(G.queue.length / 2), 0, 'gold'); return ui(); }
   const n = Math.min(20, 7 + Math.floor(w * .5)); G.queue = [];
   for (let i = 0; i < n - (boss || fin ? 5 : 0); i++) G.queue.push(pick(pool));
   for (const k in BAD) if (BAD[k].w === w) { G.queue.splice(1, 0, k); vms('신종 : ' + BAD[k].n + ' — ' + BAD[k].d); G.seen[k] = 1; break; }
@@ -212,11 +213,11 @@ function spawn() {
 }
 function tick(dt) {
   G.t += dt; dpsTick(dt); drive(dt); if ((G.anT = (G.anT || 0) - dt) < 0) { G.anT = .15; analyse(); }
-  if (G.queue.length && (G.spT -= dt) <= 0) { if (entry(0) > 62) { G.spT = G.spGap * rnd(.7, 1.3); spawn(); } else G.spT = .1; }
+  if (G.queue.length && (G.spT -= dt) <= 0) { if (entry(0) > 62) { G.spT = G.spGap * rnd(.7, 1.3) + Rush.gap(); spawn(); } else G.spT = .1; }
   if ((G.inT -= dt) < 0) { G.inT = .2; const l = Math.floor(rnd(3)); if (G.cars.length < clamp(LEN * .041, 62, 86) && entry(l) > 46 && !(l === 0 && G.queue.length && G.spT < .35)) addCiv(IN, l); }
   G.waveT -= dt; let alive = 0; for (const c of G.cars) { if (c.s > OUT || (c.rev && c.s < IN)) { c.dead = true; if (c.bad) escape(c); continue; } if (c.bad) alive++; } G.jam = alive; if (G.wave && !G.demo && !G.show) energy(dt);
   if (G.wave && !G.cleared && !G.queue.length && !alive) {
-    G.cleared = true; G.life = Math.min(100, G.life + BAL.heal); G.waveT = Math.min(G.waveT, 3.4); if (!G.demo) { Vault.prog('waves', 1); if (G.chests.length) later(1.1, () => { if (!openChest()) later(1, openChest); }); } const r = Math.round((30 + G.wave * 7) * (1 + P('gold') * .3) * (MAP.coin || 1)); G.gold += r; Snd.clear(); if (G.wave % 3 === 0) ticket(1);
+    G.cleared = true; G.life = Math.min(100, G.life + BAL.heal); G.waveT = Math.min(G.waveT, 3.4); if (!G.demo) { Vault.prog('waves', 1); if (G.chests.some(g => g > 1)) { G.chests.sort((a, b) => b - a); later(1.1, () => { if (!openChest()) later(1, openChest); }); } if (G.rush) later(.5, () => { if (G.rush) Rush.end(); }); } const r = Math.round((30 + G.wave * 7) * (1 + P('gold') * .3) * (MAP.coin || 1)); G.gold += r; Snd.clear(); if (G.wave % 3 === 0) ticket(1);
     const sv = Math.max(1, Math.round((110 - G.low) * .3 * G.cars.filter(c => !c.bad).length / 10)); G.saved += sv; if (!G.demo) { G.toast = 0; $('toast').hidden = true; drawDeck(); } G.rep = { a: Math.round(G.low), b: 110, sv, r, t: 0, d: 1.7 }; for (const c of G.cars) if (!c.bad) { c.boost = 4; if (Math.random() < .22) say(c, pick(['오늘은 일찍 들어간다!', '길이 이렇게 넓었어?', '뚫리니까 살겠네', '1차로 비우니까 되네!', '고맙습니다!!', '기름값도 아꼈다'])); } Snd.vroom(); later(.25, () => Snd.vroom()); FX.ent.push({ k: 'wave', t: 0 });
   }
   if (G.waveT <= 0 && (G.boss || G.queue.some(k => k.startsWith('final'))) && !G.demo && !G.won && G.wave >= MAP.goal) G.waveT = .5; // 최종 보스가 살아 있거나 아직 올 보스가 있으면 다음 구간으로 넘어가지 않는다
@@ -224,8 +225,8 @@ function tick(dt) {
   if (G.life <= 0) return gameOver();
   if (G.comboT > 0 && (G.comboT -= dt) <= 0) G.combo = 0;
   if (G.fever > 0) G.fever -= dt; if (G.boost > 0) G.boost -= dt; if (G.ice > 0 && G.jam) G.ice -= dt; if (G.tapT > 0) G.tapT -= dt;
-  const mx = 6 + P('tap') * 2; if (G.ammo < mx && (G.ammoT += dt) > .85) { G.ammoT = 0; G.ammo++; }
-  if (G.cd > 0) G.cd -= dt; if ((G.mgT = (G.mgT || 0) - dt) < 0) { G.mgT = .35; squadTick(); for (const u of G.units) if (u && u.lv < 3 && merge(u.id)) break; }
+  const mx = 6 + P('tap') * 2; if (G.ammo < mx && (G.ammoT += dt * (G.rush ? 2.2 : 1)) > .85) { G.ammoT = 0; G.ammo++; }
+  if (G.cd > 0) G.cd -= dt; if ((G.mgT = (G.mgT || 0) - dt) < 0) { G.mgT = .35; squadTick(); if (G.demo) for (const u of G.units) if (u && u.lv < 3 && merge(u.id)) break; } Flow.tick(dt);
   if ((G.histT -= dt) < 0) { G.histT = .5; G.hist.push(G.flow); if (G.hist.length > 120) G.hist.shift(); }
   for (const u of G.units) if (u) unitTick(u, dt);
   for (const c of G.cars) if (c.bad) {
@@ -236,7 +237,7 @@ function tick(dt) {
 }
 function energy(dt) { // 교통 흐름 = 에너지. 정속충이 길을 막는 동안 줄고(뒤에 갇힌 차가 많을수록 빨리), 길이 비면 다시 찬다
   let d = 0; for (const c of G.cars) if (c.bad && !c.dead && c.s > 0) d += c.bk ? BAL.db0 / G.boss.parts.length : (c.pm ? .5 : 1) * BAL.dr + Math.min(6, c.block || 0) * BAL.db;
-  d = Math.min(BAL.dc, d * Math.min(1, G.wave / 5) * (MAP.ease || 1)) * (G.life < 35 ? .55 : 1); if (d && G.life < 35) G.rage = Math.min(100, G.rage + dt * 2.5); // 위기: 천천히 줄고 참교육이 빨리 찬다. 역전할 틈
+  d = Math.min(BAL.dc * (G.rush ? 1.5 : 1), d * Math.min(1, G.wave / 5) * (MAP.ease || 1) * (G.rush ? 2 : 1)) * (G.life < 35 ? .55 : 1); if (d && G.life < 35) G.rage = Math.min(100, G.rage + dt * 2.5); // 위기: 천천히 줄고 참교육이 빨리 찬다. 역전할 틈
   G.life = d ? Math.max(0, G.life - d * dt) : Math.min(100, G.life + BAL.rec * dt); G.bleed = d; G.low1 = Math.min(G.low1 ?? 100, G.life);
   if (G.life < 30 && !G.warn) { G.warn = 1; toast('길이 마비된다! 서두르자', 1800); Snd.deny(); buzz([40, 40, 40]); } else if (G.life > 50) G.warn = 0;
 }
@@ -250,11 +251,11 @@ function gameOver() {
   Snd.music(false); G.bank = endRun(); showOver();
 }
 function endRun() { // 판을 끝낸다: 기록, 임무, 금고
-  best.wave = Math.max(best.wave, G.wave); best.kills = Math.max(best.kills, G.kills); best.total += G.kills; store('best', best); Maps.record(G.wave); Vault.prog('kills', G.kills); Vault.stat('runs', 1); const n = Vault.bank(G); store('run', null); return n;
+  best.wave = Math.max(best.wave, G.wave); best.kills = Math.max(best.kills, G.kills); best.total += G.kills; store('best', best); Maps.record(G.wave); Vault.prog('kills', G.kills); Vault.stat('runs', 1); const n = Vault.bank(G); store('run', null); Goal.settle(G); return n;
 }
 
 /* ---------- 5) 전투 ---------- */
-const power = () => (1 + P('dmg') * .3) * (1 + albumBonus());
+const power = () => (1 + P('dmg') * .3) * (1 + albumBonus()) * (1 + Goal.bonus());
 const speed = () => (1 + P('spd') * .22) * (G.fever > 0 ? 1.7 : 1) * (G.boost > 0 ? 1.5 : 1);
 let HIT = null; // 폭발 중심. 맞은 차가 밀려날 쪽을 정한다
 /* 타격감: 맞는 순간 납작하게 눌리고(긴장) 멈칫한 뒤, 스프링처럼 튕겨 늘어났다가 출렁이며 가라앉는다(이완).
@@ -403,7 +404,7 @@ function tapFire(x, y, px, py) {
   if (G.mode !== 'play' || G.tapT > 0) return; if (G.ammo < 1) { Snd.deny(); G.tapT = .35; text(x, y, '장전 중', 20, '#fff', 20); return; } if (!load('tapped')) store('tapped', 1);
   G.ammo--; G.tapT = .11; let b = null, bd = 1e9; for (const c of G.cars) if (c.bad && !c.dead && c.s > 0) { const p = pos(c.s, c.off); let d = Math.hypot(p.x - x, p.y - y); if (px !== undefined && under(c.s)) { const q = World.project(p.x, p.y, p.h + 10), X = q.x, Y = q.y; d = Math.min(d, Math.hypot(px - X, py - Y) / (World.project(p.x + 20, p.y, p.h + 10).x - X) * 20); } if (d < bd) { bd = d; b = c; } }
   FX.ring.push({ x, y, r: 26, R: 8, t: 0, d: .25, w: 3, c: '#ff4a4a' });
-  for (let i = 0; i <= P('tap'); i++) { const sx = pick([-1, 1]) * rnd(80, 150); missile(sx, World.view.tz * 10 + 600, -Math.PI / 2 + rnd(-.9, .9), b, (20 + G.wave * 5) * (1 + P('tap') * .4) * power(), 34, 1.45, '#ff2f2f', { pct: .045 + P('tap') * .01 }); } Snd.launch(1);
+  for (let i = 0; i <= P('tap'); i++) { const sx = pick([-1, 1]) * rnd(80, 150); missile(sx, World.view.tz * 10 + 600, -Math.PI / 2 + rnd(-.9, .9), b, (20 + G.wave * 5) * (1 + P('tap') * .4) * power() * (G.rush ? 2 : 1), 34, 1.45, '#ff2f2f', { pct: (.045 + P('tap') * .01) * (G.rush ? 2 : 1) }); } Snd.launch(1);
 }
 const SK = { ball: '철구', hole: '싱크홀', bomb: '폭격' }, CDT = () => 15 * (1 - P('cool') * .2);
 function skill(k) {
@@ -420,9 +421,9 @@ function skill(k) {
 }
 
 /* 카드, 소환, 강화, 융합 */
-const cost = () => Math.round((90 + G.packs * 12) * (1 - P('cheap') * .15));   // 카드팩 값
+const cost = () => Math.round((90 + G.packs * 10 + G.packs * G.packs * .9) * (1 - P('cheap') * .15));   // 카드팩 값
 const odds = () => { const l = P('luck') * 2, o = [0, 19 + l * 2.6, 5 + l * 1.5, .9 + l * .42, .08 + l * .09]; o[0] = 100 - o[1] - o[2] - o[3] - o[4]; return o; };
-const LMAX = 10, HAND = 10, formOf = lv => lv >= 10 ? 3 : lv >= 6 ? 2 : lv >= 3 ? 1 : 0, lvMul = lv => Math.pow(BAL.lm, lv - 1), upCost = u => Math.round([24, 42, 80, 170, 380][U[u.id].t] * Math.pow(1.5, u.lv - 1)), FORM = ['', '1차 진화', '2차 진화', '최종 진화'];
+const LMAX = 10, HAND = 10, formOf = lv => lv >= 10 ? 3 : lv >= 6 ? 2 : lv >= 3 ? 1 : 0, lvMul = lv => Math.pow(BAL.lm, lv - 1), upCost = u => Math.round([20, 34, 64, 130, 280][U[u.id].t] * Math.pow(1.42, u.lv - 1)), FORM = ['', '1차 진화', '2차 진화', '최종 진화'];
 function put(cell, id, o = {}) { // o: how 연출, holo, lv
   const p = cellXY(cell), t = U[id].t, lv = o.lv || 1, D = G.demo || !o.how ? .3 : 1.55 + t * .22, u = G.units[cell] = { id, cell, ...p, aim: -Math.PI / 2, av: 0, ch: 0, k: 0, kv: 0, sq: 0, load: 1, drop: D, dropD: D, how: G.demo ? 0 : o.how, cd: .5 + rnd(.4), fire: 0, pop: 0, holo: +o.holo || 0, lv, f: formOf(lv), evo: 0 };
   const c = TIERS[t].col; if (!o.how || G.demo) { FX.ring.push({ x: p.x, y: p.y, r: 8, R: 42 + t * 22, t: 0, d: .4, w: 5 + t * 2, c }); return u; }
@@ -484,10 +485,10 @@ const TOSST = .4;
 function drawDeck() { if (!G.pile || !G.pile.length || G.hand.length >= HAND) return; const c = unck(G.pile.shift()); G.hand.push(c); Snd.flip(); toast('내 덱에서 ' + finName(c) + ' 도착'); }
 const squadTick = () => { G.sq = squadCount(G.units); G.sqb = G.sq.map(SQB); };
 function toHand(c) { if (G.hand.length < HAND) { G.hand.push(c); return true; } place(c); return false; }
-function merge(id) { // 융합: 진화 전의 같은 무기 3개는 자동으로 합쳐져 한 등급 위가 된다. 홀로그램은 물려받는다
+function merge(id, to) { // 융합: 진화 전의 같은 무기 3개를 합쳐 한 등급 위로. 무엇이 될지는 띠(flow.js)에서 고른다. 홀로그램은 물려받는다
   if (U[id].t > 3) return false; const a = G.units.filter(u => u && u.id === id && u.lv < 3 && u.drop <= 0).slice(0, 3); if (a.length < 3) return false; const h = Math.max(...a.map(u => u.holo | 0)), lv = Math.max(...a.map(u => u.lv)), at = (a.find(u => spotOf(u.cell)) || a[0]).cell, p = cellXY(at); // 셋 중 명당에 선 무기가 있으면 그 자리에서 합쳐진다
  
-  for (const u of a) { beam(u.x, u.y, p.x, p.y, 7, TIERS[U[id].t + 1].col, .28); G.units[u.cell] = null; } put(at, pick(UNITS.filter(u => u.t === U[id].t + 1)).id, { how: 1, holo: h, lv }); Snd.merge(); text(p.x, p.y, '융합!', 20, '#7dffb0', 90); trauma(.22); G.sel = -1; ui(); return true;
+  for (const u of a) { beam(u.x, u.y, p.x, p.y, 7, TIERS[U[id].t + 1].col, .28); G.units[u.cell] = null; } put(at, to || pick(UNITS.filter(u => u.t === U[id].t + 1)).id, { how: 1, holo: h, lv }); Snd.merge(); text(p.x, p.y, '융합!', 20, '#7dffb0', 90); trauma(.22); G.sel = -1; ui(); return true;
 }
 const sellV = u => Math.round([8, 26, 80, 250, 800][U[u.id].t] * Math.pow(1.35, (u.lv || 1) - 1));
 function sell(i) { const u = G.units[i]; if (!u) return; earn(sellV(u)); G.units[i] = null; coins(u.x, u.y, 5); Snd.coin(); G.sel = -1; ui(); }
