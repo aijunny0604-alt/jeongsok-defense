@@ -284,7 +284,7 @@ function kill(c, cr) {
   const big = c.boss || c.len > 45 || cr, [ax, ay] = away(p.x, p.y), wk = c.boss || cr || Math.random() < .6; Snd.at(p.x, p.y); Snd.crash(); Snd.thump(c.boss ? 1 : big ? .85 : .5); Snd.combo(G.combo); Snd.coin(); coins(p.x, p.y, c.boss ? 14 : 3);
   if (big && !G.demo && !reduce) cam.pz = Math.max(-.03, cam.pz - .022); FX.crush.push({ c, x: p.x, y: p.y, h: p.h, a: p.a, t: 0, d: c.boss ? .14 : big ? .07 : .045, f: () => {
     explode(p.x, p.y, c.boss ? 2.6 : c.len > 45 ? 1.45 : 1.1); debris(p.x, p.y, c.col, c.boss ? 26 : big ? 14 : 10, ax, ay); Fx.burst(p.x, p.y, 16 + p.h, ax, ay, big ? 1.7 : 1.1, '#ffd27a'); if (big) Fx.shock(p.x, p.y, c.boss ? 210 : 125, '#ffe0a8');
-    if (!G.demo) { const k = big ? 38 : 16; if (!reduce) { cam.kx += ax * k; cam.ky += ay * k; cam.pz = Math.min(.085, Math.max(0, cam.pz) + (big ? .024 : .007)); } thud(p.x, p.y, c.boss ? 1.15 : big ? .5 : .16); trauma(c.boss ? .9 : big ? .5 : .32); if (!big && G.t - (G.bz || -9) > .12) { G.bz = G.t; buzz(12); } } else trauma(.3);
+    if (!G.demo) { const k = big ? 38 : 16; if (!reduce) { cam.kx += ax * k; cam.ky += ay * k; cam.pz = Math.min(.085, Math.max(0, cam.pz) + (big ? .024 : .007)); } thud(p.x, p.y, c.boss ? 1.15 : big ? .6 : .28); trauma(c.boss ? .9 : big ? .5 : .32); if (!big && G.t - (G.bz || -9) > .12) { G.bz = G.t; buzz(12); } } else trauma(.3);
   if (wk) FX.wreck.push({ st: big ? .6 : .42, sv: 0, c, x: p.x, y: p.y, a: p.a, vx: rnd(-130, 130), vy: rnd(-170, 40), z: 4 + p.h, vz: rnd(300, 470), rx: 0, rz: 0, wx: rnd(-9, 9), wy: rnd(-6, 6), wz: rnd(-9, 9), ...(() => { const o = overboard(p, c.off); return o.vx === undefined ? { vx: rnd(-70, 70) + ax * 150, vy: rnd(-70, 40) + ay * 150 } : o; })() }); } });
   driver(p.x, p.y, c.pm); if (!c.boss && (cr || Math.random() < .4)) text(p.x + rnd(-14, 14), p.y, pick(c.len > 45 ? ['콰광!', '와장창!', '콰콰쾅!'] : ['쾅!', '퍽!', '빠직!', '펑!']), c.len > 45 ? 32 : 26, cr ? '#ffe14d' : '#fff', 58, 'w');
   if (!c.boss && !G.demo && G.t > cam.nextC && (c.len > 45 || G.combo % 10 === 9 || cr) && !busy()) { cam.nextC = G.t + 7; slow(.28, .4); focus({ x: p.x, y: p.y }, 1.38, .75); cam.lines = 1; trauma(.35); Snd.boom(1.7); } // 가끔 큰 한 방은 바짝 당겨 느리게 보여 준다
@@ -368,7 +368,7 @@ function missiles(dt) {
     m.v = Math.min(m.size > 2 ? 560 : 760, m.v + 900 * dt); const st = m.v * dt; m.x += m.dx * st; m.y += m.dy * st; m.z = Math.max(4, m.z + m.dz * st); if (REL) { const f = fz(m.x, m.y, m.z) + 5; if (m.z < f) m.z += Math.min(f - m.z, 700 * dt); } // 앞에 언덕이 있으면 타고 넘는다
     Fx.trail(m);
     if (h < 14 + st || m.t > 4) {
-      m.dead = 1; if (m.on) m.on(m); else if (m.my) { thud(m.x, m.y, .42); halt(.03, .2); } if (m.tg && m.tg.bk && m.pct) Boss.tap(m.tg); if (m.tg && m.pct) hurt(m.tg, pk() * m.tg.max * (m.tg.boss ? m.pct * .13 : m.pct), 1);
+      m.dead = 1; if (m.on) m.on(m); else if (m.my) { thud(m.x, m.y, .5); trauma(.25); halt(.03, .2); } if (m.tg && m.tg.bk && m.pct) Boss.tap(m.tg); if (m.tg && m.pct) hurt(m.tg, pk() * m.tg.max * (m.tg.boss ? m.pct * .13 : m.pct), 1);
       blast(m.x, m.y, m.sp, m.d, m.size > 2 ? 3 : .5 + m.size * .32); if (m.size > 2) { trauma(.75); flash('#ffd9a0', .4); Fx.shock(m.x, m.y, 230, '#ffb24a'); mushroom(m.x, m.y); } else trauma(.05);
     }
   }
@@ -520,12 +520,12 @@ const beam = (x, y, X, Y, w, c, d, z = 26, Z = 10) => { FX.beam.push({ x, y, z: 
 function text(x, y, s, z, c, h = 30, k) { h += lz(x, y); for (const o of FX.text) if (o.t < .3 && Math.abs(o.x - x) < 45 && Math.abs(o.y - y) < 30 && Math.abs(o.h - h) < 26) { if (k === 'n') return; if (k && k === o.k) { if (k === 'c') { o.s = s; o.t = .03; } return; } h += 32; } if (FX.text.length < 26) FX.text.push({ x, y, h, s, z, c, k, vx: k ? rnd(-34, 34) : 0, r: k ? rnd(-.2, .2) : 0, t: 0, d: k === 'n' ? .62 : z > 16 ? .95 : .7 }); }
 const busy = () => !!hold.c || drag.on || G.sel >= 0 || World.moved() || Mgr.open; // 손대는 중에는 연출 카메라를 멈춘다
 function banner(a, b, c, d) { if (G.banner && G.banner.d > d && G.banner.t < .8) return; G.banner = { a, b, c, d, t: 0 }; }
-const trauma = v => { if (v >= .45) buzz(Math.round(v * 45)); cam.tr = Math.min(.62, cam.tr + v * .38 * (reduce ? .12 : 1) * (G.demo ? .4 : 1)); };
+const trauma = v => { if (v >= .45) buzz(Math.round(v * 45)); const q = v < .3 ? .15 : .42; if (cam.tr < q) cam.tr = Math.min(q, cam.tr + v * .42 * (1 - cam.tr / q * .6) * (reduce ? .12 : 1) * (G.demo ? .4 : 1)); };
 const flash = (c, a) => { if (!reduce && !G.demo) { cam.flash = Math.max(cam.flash, a); cam.flashC = c; } };
 const slow = (v, t) => { if (!G.demo) { cam.slow = v; cam.slowT = t; } };
 const focus = (o, z, t) => { if (!reduce && !G.demo) { const p = o.s !== undefined ? pos(Math.max(120, o.s), o.off) : o; cam.f = { o, z, t, x: p.x, y: p.y }; } };
 /* 카메라 한 방: 덜덜 떨지 않고, 맞은 쪽으로 확 다가갔다가 용수철처럼 한 번 튕겨 돌아온다. v가 음수면 살짝 물러나 숨을 고른다(긴장). 잇달아 오면 약해져 어지럽지 않다 */
-function thud(x, y, v) { if (reduce || G.demo) return; const q = G.t - (cam.sT ?? -9), k = v < 0 ? 1 : clamp(q / .3, .2, 1); if (v > .3 || q > .3) cam.sT = G.t; if (v > 0 && (cam.st < .15 || v > .3)) { cam.sx = clamp((x / 10 - World.view.tx) * .11, -2.4, 2.4); cam.sz = clamp((y / 10 - World.view.tz) * .11, -3, 3); cam.sr = clamp((x / 10 - World.view.tx) / 30, -1, 1) * .016; } cam.sv = clamp(cam.sv + v * k * 27, -10, 30); }
+function thud(x, y, v) { if (reduce || G.demo) return; const q = G.t - (cam.sT ?? -9), k = v < 0 ? 1 : clamp(q / .3, .3, 1); if (v > .3 || q > .3) cam.sT = G.t; if (v > 0 && (cam.st < .15 || v > .3)) { cam.sx = clamp((x / 10 - World.view.tx) * .11, -2.4, 2.4); cam.sz = clamp((y / 10 - World.view.tz) * .11, -3, 3); cam.sr = clamp((x / 10 - World.view.tx) / 30, -1, 1) * .016; } cam.sv = clamp(cam.sv + v * k * 38, -13, 42); }
 const punch = (x, y, k) => { if (!reduce) { cam.kx += clamp(x, -200, 200) * k * .4; cam.ky += clamp(y, -300, 300) * k * .4; cam.pz = Math.min(.03, cam.pz + k * .3); } };
 function fxTick(dt, real) {
   const age = a => a.filter(e => (e.t += dt) < e.d);

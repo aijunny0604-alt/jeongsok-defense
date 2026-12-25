@@ -31,7 +31,7 @@ const Act = (() => {
     if (!c || c.dead) return; const big = c.boss || c.bk, two = ok > 1, p = pos(c.s, c.off), m = big ? 1 : Math.max(.5, pk()), gain = two ? 4 : 2; G.life = Math.min(100, G.life + gain);
     if (!big && !c.wide && !c.pm && c.lane < 2) { c.brk = .3; c.from = c.lane; c.lane = 2; c.drift = 190; c.v *= .6; }
     if (two) { Grow.n('perf'); G.perf = (G.perf | 0) + 1; G.combo += 2; G.comboT = 2.8; G.rage = Math.min(100, G.rage + 4 * Grow.rage()); for (const u of G.units) if (can(u)) u.sp = Math.min(1, (u.sp || 0) + .1); Snd.combo(Math.min(16, 4 + G.perf * 2)); halt(.06); slow(.4, .16); buzz([20, 20, 40]); spark(p.x, p.y, 14, '#ffe14d'); } else { G.perf = 0; G.comboT = Math.max(G.comboT, 2.4); buzz(16); }
-    thud(p.x, p.y, two ? 1 : .65); if (!two) halt(.035); Snd.slap(); FX.ring.push({ x: p.x, y: p.y, r: 12, R: two ? 90 : 60, t: 0, d: .3, w: 6, c: two ? '#ffe14d' : '#fff' }); text(p.x, p.y, (two ? G.perf > 1 ? '퍼펙트 x' + G.perf : '퍼펙트!' : '급소 명중!'), two ? 27 + Math.min(12, G.perf * 2) : 21, two ? '#ffe14d' : '#fff', 70, 'w'); text(p.x, p.y + 26, '흐름 +' + gain, 16, '#7dffb0', 50); hurt(c, c.max * (big ? two ? .05 : .025 : two ? .45 : .25) * m, 1);
+    thud(p.x, p.y, two ? 1 : .65); trauma(two ? .7 : .4); if (!two) halt(.035); Snd.slap(); FX.ring.push({ x: p.x, y: p.y, r: 12, R: two ? 90 : 60, t: 0, d: .3, w: 6, c: two ? '#ffe14d' : '#fff' }); text(p.x, p.y, (two ? G.perf > 1 ? '퍼펙트 x' + G.perf : '퍼펙트!' : '급소 명중!'), two ? 27 + Math.min(12, G.perf * 2) : 21, two ? '#ffe14d' : '#fff', 70, 'w'); text(p.x, p.y + 26, '흐름 +' + gain, 16, '#7dffb0', 50); hurt(c, c.max * (big ? two ? .05 : .025 : two ? .45 : .25) * m, 1);
   }
   /* 유도 미사일 자동 조준: 보스 > 뒤를 가장 많이 막은 차 */
   function aim() {
