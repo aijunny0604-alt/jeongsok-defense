@@ -227,7 +227,7 @@ const Shop = (() => {
     if (!fontOk) { const my = s; fontsUp().then(() => { fontOk = true; for (const k in draw) if (draw[k].text) draw[k](); if (s === my && s) for (const [k, t] of RES) if (k[0] === 't') t.needsUpdate = true; }); }
   }
   function open(b) { if (on_) return; if (!root) make(); on_ = true; gen++; back = typeof b === 'function' ? b : null; g0 = G; m0 = G.mode; G.mode = 'meta'; flat = false; stop = 0; hintT = 0; if (box && !box.w && box.n >= box.p.length) { box = null; store('shopbox', null); } el.S.hidden = true; modal('shopM'); el.H.classList.remove('on'); count(true); paint(); const my = gen; requestAnimationFrame(() => requestAnimationFrame(() => { if (on_ && my === gen) again(); })); Snd.click(); }
-  function close() { if (!on_) return; on_ = false; gen++; const f = back; back = null; cancelAnimationFrame(cT); drop3(); free(); el.H.textContent = ''; el.S.hidden = true; root.hidden = true; root.classList.remove('flat'); if (G === g0) G.mode = m0; g0 = null; Snd.click(); if (f) f(); else modal(G.demo ? 'title' : ''); }
+  function close() { if (!on_) return; on_ = false; gen++; const f = back; back = null; cancelAnimationFrame(cT); drop3(); st = 'look'; held = null; free(); el.H.textContent = ''; el.S.hidden = true; root.hidden = true; root.classList.remove('flat'); if (G === g0) G.mode = m0; g0 = null; Snd.click(); if (f) f(); else modal(G.demo ? 'title' : ''); }
 
   /* ---------- 입체 화면이 안 되는 기기: 납작한 진열대 ---------- */
   function flatUi() {
