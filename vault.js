@@ -43,6 +43,7 @@ const Vault = (() => {
   const take = (k, n) => { cards[k] -= n; if (cards[k] <= 0) delete cards[k]; };
   const price = c => SELL[U[c.id].t] * FIN[c.holo | 0].sell;
   const coin = n => { v.coin = Math.max(0, v.coin + n); save(); return v.coin; };
+  const eat = (k, n) => { n = Math.min(n, spare(k)); if (n > 0) { take(k, n); save(); } return n; }; // 육성 재료로 먹인다
   function sell(c, n = 1) { const k = ck(c); n = Math.min(n, spare(k)); if (n < 1) return 0; take(k, n); return coin2(price(c) * n); }
   const coin2 = g => { coin(g); return g; };
   // 합성 1: 완전히 같은 카드 3장 → 다음 마감(기본 → 홀로그램 → 황금)
@@ -85,7 +86,7 @@ const Vault = (() => {
   function claimQuest(k) { const q = quests().find(x => x.key === k); if (!q || !q.done) return 0; v.q[k] = q.step + 1; coin(q.coin); return q.coin; }
   const alarm = () => !!(v.free || missions().some(m => m.done && !m.got) || quests().some(q => q.done)); // 받을 보상이 있나
   function claim(k) { const m = missions().find(q => q.key === k); if (!m || !m.done || m.got) return 0; v.got[k] = 1; coin(m.coin); return m.coin; }
-  return { get cards() { return cards; }, get dex() { return dex; }, get coin() { return v.coin; }, get at() { return v.at; }, get free() { roll(); return v.free; }, get total() { return v.total; }, DECK, PACKS, RECO, count, spare, locked, add, price, addCoin: coin, sell, canPolish, polish, autoPick, fuse, cap, costOf, deck, why, setDeck, useDeck, recommend, bank, buy, prog, missions, claim, stat, quests, claimQuest, alarm, BOX, buyBox, singles, buySingle, unlocked, onChange: f => { listeners.add(f); return () => listeners.delete(f); } };
+  return { st: k => v.s[k] || 0, get cards() { return cards; }, get dex() { return dex; }, get coin() { return v.coin; }, get at() { return v.at; }, get free() { roll(); return v.free; }, get total() { return v.total; }, DECK, PACKS, RECO, count, spare, locked, add, price, addCoin: coin, sell, canPolish, polish, eat, autoPick, fuse, cap, costOf, deck, why, setDeck, useDeck, recommend, bank, buy, prog, missions, claim, stat, quests, claimQuest, alarm, BOX, buyBox, singles, buySingle, unlocked, onChange: f => { listeners.add(f); return () => listeners.delete(f); } };
 })();
 const collect = c => G.demo ? false : Vault.add(c);
 const albumBonus = () => G.demo ? 0 : Object.keys(Vault.dex).length * .01;

@@ -60,22 +60,22 @@ const Flow = {
 };
 
 /* ---------- 계급과 다음 목표. 져도 쌓이고, 다음에 무엇을 할지 늘 하나는 보인다 ---------- */
-const CLASS = [[0, '초보운전'], [90, '경적 장인'], [260, '2차로 모범운전자'], [600, '상향등 달인'], [1200, '암행 단속반'], [2200, '고속도로 순찰대장'], [4000, '1차로 수호자'], [7000, '정속충의 재앙'], [12000, '1차로 해방군'], [20000, '고속도로의 신']];
+const CLASS = [[1, '초보운전'], [4, '경적 장인'], [8, '2차로 모범운전자'], [13, '상향등 달인'], [19, '암행 단속반'], [26, '고속도로 순찰대장'], [34, '1차로 수호자'], [43, '정속충의 재앙'], [53, '1차로 해방군'], [65, '고속도로의 신']]; // [내 레벨, 계급]
 const Goal = (() => {
-  const sum = () => ({ min: 0, ...(load('sum') || {}) }), xp = (more = 0) => (best.total || 0) + more, lvOf = n => { let k = 0; while (k + 1 < CLASS.length && n >= CLASS[k + 1][0]) k++; return k; }, lv = () => lvOf(xp());
+  const sum = () => ({ min: 0, ...(load('sum') || {}) }), xp = () => Grow.me().lv, lvOf = n => { let k = 0; while (k + 1 < CLASS.length && n >= CLASS[k + 1][0]) k++; return k; }, lv = () => lvOf(xp());
   const time = m => m < 60 ? Math.round(m) + '분' : Math.floor(m / 60) + '시간 ' + Math.round(m % 60) + '분', fuel = m => (m * .03).toFixed(1) + 'L'; // 막힌 길에서 1분 서 있으면 기름 0.03L쯤으로 셈한다
   let up = null; if (load('class') === null || load('class') === undefined) store('class', lv());
   function settle(g) { // 판이 끝날 때 한 번
     if (g && g.saved) store('sum', { min: sum().min + g.saved }); const was = load('class') | 0, now = lv(); up = null; if (now > was) { const c = 150 * (now * (now + 1) - was * (was + 1)) / 2; store('class', now); Vault.addCoin(c); up = { now, c }; }
   }
-  const bonus = () => G.demo ? 0 : (load('class') | 0) * .03, start = () => (load('class') | 0) * 12;
+  const bonus = () => G.demo ? 0 : lv() * .03, start = () => lv() * 12;
   function list(more = 0) { // 가까운 목표부터
-    const L = [], n = xp(more), k = lvOf(n), m = Maps.want ? Maps.want() : MAP; if (CLASS[k + 1]) L.push({ n: `진급 : ${CLASS[k + 1][1]}`, a: n - CLASS[k][0], b: CLASS[k + 1][0] - CLASS[k][0], u: '대' });
+    const L = [], n = xp(more), k = lvOf(n), m = Maps.want ? Maps.want() : MAP; if (CLASS[k + 1]) L.push({ n: `진급 : ${CLASS[k + 1][1]}`, a: n - CLASS[k][0], b: CLASS[k + 1][0] - CLASS[k][0], u: '레벨' });
     const s = MAPS.find(q => !Stage.of(q.key)); if (s) L.push({ n: `개통 : ${s.name}`, a: Math.min(s.goal, Maps.best(s.key) || 0), b: s.goal, u: '구간', top: 1 }); else { const z = MAPS.find(q => Stage.of(q.key) < 3); if (z) L.push({ n: `별 3개 : ${z.name}`, a: Stage.of(z.key), b: 3, u: '개', top: 1 }); }
     for (const q of Vault.quests()) if (!q.all && !q.done) L.push({ n: q.name, a: q.now, b: q.need, u: q.unit }); return L.sort((a, b) => (b.top | 0) - (a.top | 0) || b.a / b.b - a.a / a.b);
   }
   const row = g => `<div class="g"><span>${g.n}</span><em>${Math.floor(g.a).toLocaleString()}/${g.b.toLocaleString()}${g.u}</em><u style="--w:${Math.max(3, Math.min(100, g.a / g.b * 100))}%"></u></div>`;
-  function html(n, more = 0) { const k = lvOf(xp(more)); return `<p class="rk${up ? ' up' : ''}"><span>${up ? '진급! ' : ''}${CLASS[k][1]}</span><small>${up ? '코인 +' + up.c + ' · ' : ''}피해 +${k * 3}%</small></p>` + list(more).slice(0, n).map(row).join(''); }
+  function html(n, more = 0) { const k = lvOf(xp(more)); const h = Grow.honor(); return `<p class="rk${up ? ' up' : ''}"><span>${Grow.badge(k)}<b>Lv.${xp()}</b> ${up ? '진급! ' : ''}${CLASS[k][1]}</span><small>${up ? '코인 +' + up.c : h ? '「' + h[1] + '」' : '피해 +' + k * 3 + '%'}</small></p>` + list(more).slice(0, n).map(row).join(''); }
   function paint() { // 첫 화면
     let e = $('tGoal'); if (!e) { e = document.createElement('div'); e.id = 'tGoal'; e.className = 'goal'; $('tBody').prepend(e); } up = null; const s = sum().min; e.hidden = !best.total && !s; if (!e.hidden) e.innerHTML = html(1) + (s ? `<p class="sum">지금까지 되찾은 시간 ${time(s)}, 아낀 기름 ${fuel(s)}</p>` : '');
   }
