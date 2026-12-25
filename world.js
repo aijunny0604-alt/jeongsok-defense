@@ -274,7 +274,7 @@ const World = (() => {
   const hc = [new THREE.Color('#1fbf62'), new THREE.Color('#ffae17'), new THREE.Color('#ff2217')];
   function setHeat(v) { const a = heat.geometry.attributes.color; for (let i = 0; i < a.count; i++) { const k = v[Math.min(v.length - 1, i >> 1)], c = hc[k > .72 ? 0 : k > .45 ? 1 : 2]; a.setXYZW(i, c.r, c.g, c.b, k > .72 ? .12 : 1.1 - k); } a.needsUpdate = true; }
   let wipe = 0, odd = 0; function render(t) { // q1: 그림자를 두 번에 한 번, q2: 땅 그림자만 남기고 멈춘다
-    for (const f of anims) f(t); if (q0 === 1) ren.shadowMap.needsUpdate = !!(odd ^= 1); if (wipe && !--wipe) { const L = scene.children.filter(c => c !== root && c.isMesh && c.castShadow); for (const c of L) c.castShadow = false; ren.shadowMap.needsUpdate = true; ren.render(scene, camera); for (const c of L) c.castShadow = true; return; } ren.render(scene, camera);
+    for (const f of anims) f(t); if (q0 === 1) ren.shadowMap.needsUpdate = !!(odd ^= 1); if (wipe && !--wipe) { const L = scene.children.filter(c => c !== root && c.isMesh && c.castShadow); for (const c of L) c.castShadow = false; ren.shadowMap.needsUpdate = true; ren.render(scene, camera); for (const c of L) c.castShadow = true; return; } ren.render(scene, camera); if (!q0 && typeof Post !== 'undefined') Post.run(ren, t);
   }
   /* 맵 소개 사진: 지금 맵을 단정한 구도로 한 장 찍는다 */
   function photo(w, h, ins = [8, 8, 8, 8]) {
