@@ -1,5 +1,5 @@
 'use strict';
-/* 카드 설명판: 손패에서 카드를 한 번 누르면 아래 단추 줄 자리에 큰 그림·설명·수치를 편다. 도로 자리는 가리지 않는다 */
+/* 카드 설명 띠: 손패에서 카드를 누르면 아래 단추 줄 자리에만 얇게 뜬다. 손패도 도로도 가리지 않는다. 자세한 그림과 설명은 돋보기로 크게 본다 */
 const CardStat = (() => {
   const MULTI = { missile: 1, chain: 1, drone: 1 }; // 탄두 추가 능력이 붙는 공격 방식
   const num = v => v >= 1e5 ? fmt(v) : v < 100 && v % 1 > .05 && v % 1 < .95 ? v.toFixed(1) : Math.round(v).toLocaleString();
@@ -10,7 +10,6 @@ const CardStat = (() => {
 })();
 const CardInfo = (() => {
   const box = document.createElement('div'); box.id = 'ci'; box.hidden = true; box.setAttribute('role', 'status'); $('dock').append(box); let key = '', at = 0;
-  const cell = (k, v, up) => `<div><i>${k}${up ? ` <em>+${up}</em>` : ''}</i><b${v.length > 5 ? ' class="s"' : ''}>${v}</b></div>`;
   function draw() { // 0.1초마다 불리지만 내용이 바뀔 때만 다시 만든다
     const c = hold.c, show = !!c && !hold.drag && G.mode === 'play'; if (box.hidden === show) { box.hidden = !show; if (!show) key = ''; } if (!show) return;
     const L = G.units.filter(Boolean), k = hold.i + ck(c) + '|' + L.map(u => u.id + u.lv).join() + '|' + P('multi') + P('dmg') + P('spd'); if (k === key) return; const fresh = key.split('|')[0] !== k.split('|')[0]; key = k;
@@ -19,7 +18,8 @@ const CardInfo = (() => {
     const same = L.filter(o => o.id === c.id).sort((a, b) => b.lv - a.lv), m = same.find(o => o.lv < LMAX), tip = m ? `합치면 Lv.${m.lv + 1}` : same.length ? '이미 최대 레벨' : '';
     const sq = SQB(n) ? `${S.name}${tip ? '' : ' ' + n + '종'} +${pc(n)}` : tip ? S.name : `${S.name} 2종이면 +${pc(2)}`;
     box.style.setProperty('--c', T.col); box.style.setProperty('--q', S.col);
-    box.innerHTML = `<div class="ciL"><button class="ciA" aria-label="${finName(c)} 크게 보기"><img alt="" draggable="false" src="${Cards.front(c.id, h).url}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M14.500 14.500L21 21M10 7.500v5M7.500 10h5"/></svg>${h ? `<i class="f${h}">${FIN[h].name}</i>` : ''}</button><i class="g">${T.name}</i></div><div class="ciT"><b class="ciN">${u.name}</b><p>${u.d}</p><div class="ciS">${cell('공격', CardStat.base(c), more(s.atk, b0, CardStat.num))}${cell('연사', CardStat.rate(u.rate), more(s.rate, u.rate, CardStat.rate))}${cell('사거리', s.r ? s.r + '' : '무한')}</div></div><div class="ciF">${tip ? `<span class="m">${tip}</span>` : ''}<span class="q${SQB(n) > SQB(now) ? ' new' : ''}">${sq}</span><button class="ciC" aria-label="카드를 코인 ${cashV(c)}으로 바꾸기">팔기 +${cashV(c)}</button></div>${(T => `<div class="ciX"><b>도로에 던지면 ${T.n}</b><span>${T.d}</span></div>`)(tossOf(c))}`;
+    const st = (k, v, up) => `<span>${k} <b>${v}</b>${up ? `<em>+${up}</em>` : ''}</span>`;
+    box.innerHTML = `<button class="ciA" aria-label="${finName(c)} 크게 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M14.500 14.500L21 21M10 7.500v5M7.500 10h5"/></svg></button><div class="ciT"><p><b class="ciN">${u.name}</b><i class="${tip ? 'm' : 'q'}">${tip || sq}</i></p><p class="ciR">${st('공격', CardStat.base(c), more(s.atk, b0, CardStat.num))}${st('연사', CardStat.rate(u.rate), '')}${st('사거리', s.r ? s.r + '' : '무한', '')}</p></div><button class="ciC" aria-label="카드를 코인 ${cashV(c)}으로 바꾸기"><small>팔기</small>+${cashV(c)}</button>`;
     if (fresh) { pop$(box, 'in'); at = performance.now(); }
   }
   // 판을 끌면 카드를 끄는 것과 같고, 그림을 누르면 전체 화면으로 크게 본다

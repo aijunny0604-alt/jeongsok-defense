@@ -1,7 +1,7 @@
 /* 손패를 키우고, 카드 설명판(#ci)과 무기 정보판(#info)을 아래 단추 줄 위에 겹쳐 편다. 손패·도로가 밀리지 않는다 */
 #hand{--w:98px;--hh:137px;--k:.4537;height:143px}#hand.many{--w:86px;--hh:120px;--k:.398}
 /* 설명판이 떠 있는 동안 손패가 위로 올라와 카드마다 누를 자리가 남는다. 고른 카드는 옆 카드를 덮지 않는다 */
-#dock .hc{transition:transform .14s,translate .16s,margin .16s}#hand.pick .hc{translate:0 var(--lift)}#hand{--lift:-23px}#dock #hand.pick .hc{margin:0 calc(min(0px,(min(100vw - 16px,470px) - var(--n)*var(--w))/var(--n))/2)}
+#dock .hc{transition:transform .14s,translate .16s,margin .16s}#hand.pick .hc{translate:0 var(--lift)}#hand{--lift:-23px}
 #dock .hc.sel{transform:translateY(-1px) scale(1.02);z-index:auto}#dock .hc.sel .face{box-shadow:0 0 0 7px #ffe14d,0 0 40px 10px #ffb31f}
 #bar.under{visibility:hidden}
 #dock #ci,#dock #info{position:absolute;left:12px;right:12px;bottom:calc(var(--safeB) - 6px);z-index:3;border-radius:20px;background:var(--plate);border:2px solid var(--c,var(--rim));box-shadow:inset 0 1px 0 #fff3,0 -6px 22px #000a,0 8px 18px #0008}
@@ -36,3 +36,19 @@
 /* 던지기 안내 줄 */
 .ciX{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:-1px;padding:5px 8px;border-radius:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--q) 34%,#0b1210),#0b1210)}.ciX b{font:17px/1.2 var(--h);color:#fff;white-space:nowrap}.ciX span{font-size:14px;font-weight:700;color:#ffffffd0;white-space:nowrap}
 #hand.pick{--lift:-58px}@media(min-width:900px) and (min-height:561px),(orientation:landscape) and (max-height:560px){#hand.pick{--lift:0px}}
+
+/* 얇은 띠: 단추 줄(#bar) 자리에만 들어간다 */
+#hand.pick,#hand{--lift:0px!important}
+#dock #ci{display:grid;grid-template-columns:48px minmax(0,1fr) 66px;align-items:center;gap:9px;height:80px;padding:8px 9px;border-radius:18px}
+#dock #ci .ciA{width:48px;height:60px;border-radius:12px;background:#0a0f16;box-shadow:0 0 0 1.5px var(--c)}#dock #ci .ciA svg{position:static;display:block;width:30px;height:30px;margin:auto;padding:3px;background:none}
+#dock #ci .ciT{min-width:0}#dock #ci .ciT p{display:flex;align-items:center;gap:7px;min-height:0;margin:0;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden}#dock #ci .ciN{font-size:21px;line-height:1.15}#dock #ci .ciT i{flex:none;padding:2px 7px;border-radius:7px;font:700 12.5px/1.35 "Noto Sans KR",sans-serif;font-style:normal;color:#fff;background:color-mix(in srgb,var(--q) 42%,#0b1210)}#dock #ci .ciT i.m{color:#2c1a00;background:#ffd21f}
+#dock #ci .ciR{gap:7px!important;font-size:13px!important;margin-top:6px!important;font-weight:700;color:#ffffffb8}#dock #ci .ciR span{display:inline-flex;align-items:baseline;gap:3px}#dock #ci .ciR b{font:17px/1 var(--h);font-weight:400;color:#fff}#dock #ci .ciR em{font-style:normal;color:#ffe14d;margin-left:2px}
+#dock #ci .ciC{display:grid;place-items:center;align-content:center;width:66px;height:60px;min-height:0;padding:0;font-size:18px;color:#ffe14d}#dock #ci .ciC small{display:block;font:15px/1.1 var(--h);color:#fff}
+@media(max-width:374px){#dock #ci{grid-template-columns:42px minmax(0,1fr) 58px;gap:7px}#dock #ci .ciA{width:42px}#dock #ci .ciC{width:58px}#dock #ci .ciN{font-size:18px}#dock #ci .ciR{gap:6px!important;font-size:12px!important}#dock #ci .ciR b{font-size:15px}}
+/* 놓인 무기: 이름·수치 한 줄, 강화·판매 한 줄 */
+#dock #info{grid-template:"i n s x" 34px "i u v v"/62px auto minmax(0,1fr) 40px;gap:6px 9px;padding:8px;border-radius:18px}#info>#iI{width:62px;height:100%;border-radius:12px}#info>#iD{display:none}#info #iL{font-size:15px;margin-bottom:3px;padding:2px 7px 1px}
+#dock #info #iN{font-size:18px;white-space:nowrap}#info .ciS{display:flex;justify-content:flex-end;gap:9px;overflow:hidden}#info .ciS div{display:flex;align-items:baseline;gap:4px;padding:0;background:none;box-shadow:none}#info .ciS i{font-size:12px}#dock #info .ciS b{font-size:16px}#info .ciS div:nth-child(3){display:none}
+#dock #info button{min-height:46px;margin:0}#dock #info #iU{min-width:44vw;max-width:210px}#dock #info #iX{min-height:34px;width:40px;font-size:17px}
+@media(min-width:900px){#dock #info #iU{min-width:180px}}
+#dock #info .ciS i{white-space:nowrap}#dock #info #iS{padding:0 8px;white-space:nowrap}
+@media(max-width:899px){#dock #info #iU{min-width:0}#dock #info{grid-template-columns:62px minmax(0,1.25fr) minmax(0,.75fr) 40px}#dock #info #iU{white-space:nowrap;padding:0 8px}#info #iN{overflow:hidden;text-overflow:ellipsis}#info .ciS div:nth-child(2){display:none}#dock #info #iS{font-size:17px}#dock #info #iS span{font-size:17px!important}}
