@@ -12,6 +12,8 @@ const SQUAD = [
   { key: 'volt', name: '번개 부대', col: '#4fc4ff', ids: ['beam', 'cam', 'zap', 'rail', 'laser', 'sat'] },
   { key: 'iron', name: '강철 부대', col: '#ffc62b', ids: ['horn', 'cone', 'cop', 'fire', 'tow', 'saw', 'dump', 'lord'] }
 ], SQB = n => n >= 5 ? .65 : n >= 3 ? .35 : n >= 2 ? .15 : 0, squadOf = id => SQUAD.findIndex(s => s.ids.includes(id));
+// 부대 특성: 3종과 5종에서 켜진다. 부대마다 싸우는 방식이 달라진다. 효과는 game.js 의 squadHit·hurt
+const SQT = [[['융단 폭격', '폭발 범위 +25%'], ['연쇄 폭발', '맞힌 자리에서 가끔 한 번 더 터진다']], [['감전', '맞은 차가 가끔 0.6초 멈춘다'], ['과전류', '맞은 차가 피해를 30% 더 받는다']], [['묵직한 압박', '맞은 차가 느려지고 교통 흐름 감소 -12%'], ['밀어내기', '맞은 차를 가끔 1차로 밖으로 쫓아낸다']]];
 const squadCount = L => { const S = SQUAD.map(() => new Set()); for (const c of L) if (c) { const i = squadOf(c.id); if (i >= 0) S[i].add(c.id); } return S.map(s => s.size); };
 
 const Vault = (() => {

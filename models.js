@@ -31,6 +31,13 @@ const UNITS = [
   { id: 'lord', t: 4, name: '타이어 대군주', kind: 'missile', go: 'tire', dmg: 420, rate: .7, r: 0, n: 14, sp: 40, d: '불타는 타이어 열네 개가 튀어 다닌다' }
 ];
 const U = Object.fromEntries(UNITS.map(u => [u.id, u]));
+/* 무기 성향: 저마다 잘 잡는 상대가 있다. fit(무기, 차)이 참이면 피해가 x배. hurt(game.js)가 쓴다 */
+const ROLE = {
+  crowd: { n: '무리 청소', d: '작은 차', x: 1.3, c: '#7dffb0', fit: c => !c.pm && !c.boss && !c.bk && c.len <= 45 }, heavy: { n: '대형차 사냥', d: '트럭·버스', x: 1.5, c: '#ffb36a', fit: c => !c.boss && !c.bk && c.len > 45 },
+  boss: { n: '보스 사냥', d: '보스', x: 1.45, c: '#ff7a6a', fit: c => !!(c.boss || c.bk) }, fast: { n: '추격', d: '킥보드·오토바이·역주행', x: 1.7, c: '#5cc8ff', fit: c => !!(c.pm || c.rev) },
+  open: { n: '선제공격', d: '갓 들어온 차', x: 1.45, c: '#ffe14d', fit: c => c.s < LEN * .33 }, last: { n: '마무리', d: '체력 40% 아래', x: 1.6, c: '#c08bff', fit: c => c.hp < c.max * .4 } };
+const ROLES = { horn: 'crowd', beam: 'fast', cone: 'heavy', msl1: 'open', cop: 'fast', msl2: 'crowd', cam: 'open', fire: 'heavy', tow: 'heavy', msl6: 'crowd', zap: 'crowd', rail: 'boss', saw: 'last', heli: 'boss', laser: 'last', dump: 'heavy', drone: 'fast', sat: 'boss', nuke: 'crowd', lord: 'crowd' };
+const roleOf = id => ROLE[ROLES[id]], roleTag = id => (q => `<em class="rg" style="--g:${q.c}">${q.n}</em>`)(roleOf(id)), roleTxt = id => (q => `${q.d}에게 피해 +${Math.round((q.x - 1) * 100)}%`)(roleOf(id));
 // 사거리 종류: 카드·정보 띠·무기 목록에 같은 색과 이름으로 나온다
 const REACH = [{ n: '근접', c: '#ff7a4d' }, { n: '중거리', c: '#ffd21f' }, { n: '원거리', c: '#5cc8ff' }, { n: '맵 전체', c: '#7dffb0' }], reachOf = id => REACH[!U[id].r ? 3 : U[id].r < 190 ? 0 : U[id].r < 240 ? 1 : 2], reachTag = id => (q => `<em class="rg" style="--g:${q.c}">${q.n}</em>`)(reachOf(id));
 
@@ -211,7 +218,7 @@ const Models = (() => {
     const sq = new THREE.RingGeometry(.93, 1.12, 4, 1).rotateX(-PI / 2).rotateY(PI / 4); S('frame', sq, mats.glow, { own: 1 });
     const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d'), g = c.createRadialGradient(64, 64, 6, 64, 64, 64); g.addColorStop(0, 'rgba(8,7,6,.85)'); g.addColorStop(.5, 'rgba(15,12,10,.55)'); g.addColorStop(1, 'rgba(15,12,10,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); S('scorch', new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }), { own: 1 });
     S('sigil', new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(Cards.sigil()), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }), { own: 1 });
-    let b = new Build(); rocketG(b, 0, 0, 0, 1.7, .19, '#e5231b'); S('msl', b.geo(), mats.gun, { sh: 1 }); b = new Build(); b.add(new THREE.SphereGeometry(.42, 14, 10), '#2b3033', 0, 0, 0, 0, 0, 0, .8, 1.5, .8); b.box(0, .7, 0, .9, .4, .08, '#c9301f').box(0, .7, 0, .08, .4, .9, '#c9301f'); S('bomb', b.geo(), mats.gun, { sh: 1 });
+    let b = new Build(); rocketG(b, 0, 0, 0, 1.7, .19, '#e5231b'); S('msl', b.geo(), mats.gun, { sh: 1 }); SKINS.forEach((q, i) => { if (!i) return; const m = new Build(); rocketG(m, 0, 0, 0, 1.7, .19, q[5]); S('msl' + i, m.geo(), mats.gun, { sh: 1 }); }); b = new Build(); b.add(new THREE.SphereGeometry(.42, 14, 10), '#2b3033', 0, 0, 0, 0, 0, 0, .8, 1.5, .8); b.box(0, .7, 0, .9, .4, .08, '#c9301f').box(0, .7, 0, .08, .4, .9, '#c9301f'); S('bomb', b.geo(), mats.gun, { sh: 1 });
     b = new Build(); b.add(new THREE.ConeGeometry(.5, 1.3, 14), '#ff6212').cyl(0, 0, 0, .33, .27, .25, '#fff').box(0, -.65, 0, 1.2, .12, 1.2, '#d94f0c'); S('conep', b.geo(), mats.gun, { sh: 1 });
     b = new Build(); b.ball(0, 0, 0, 2.7, '#34393d'); for (let i = 0; i < 3; i++) b.add(new THREE.TorusGeometry(2.7, .16, 8, 30), '#c98f1e', 0, 0, 0, i * 1.05, i * 1.05, 0); S('ball', b.geo(), World.std({ roughness: .22, metalness: .8 }), { sh: 1 });
     b = new Build(); b.cyl(0, 0, 0, .55, .55, 7, '#77838c', 'x', 14); b.add(new THREE.ConeGeometry(.55, 2.2, 14), '#59636b', 4.6, 0, 0, 0, 0, -PI / 2); b.ext([[-2.4, 0], [-1.2, 0], [1.6, 0]], .1, '#77838c'); b.add(new THREE.BoxGeometry(2, .12, 6.6), '#69757e', -.8, 0, 0); b.add(new THREE.BoxGeometry(1.1, .1, 3.2), '#69757e', -3.1, 0, 0); b.box(-3, .9, 0, 1.2, 1.7, .12, '#c9301f'); b.ball(1.7, .45, 0, .5, '#26475c', .7); S('jet', b.geo(), mats.gun, { sh: 1 });

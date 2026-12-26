@@ -11,7 +11,7 @@ const Pick = (() => {
   function push(o) { if (cur && !cur.T && o.T) { q.unshift(cur); cur = null; busy = 0; } q.push(o); q.sort((a, b) => !a.T - !b.T); if (!cur) next(); } // 시간이 있는 것 먼저. 융합은 기다려 준다
   function next() {
     cur = q.shift() || null; el.classList.remove('out'); if (!cur) { el.hidden = true; return; } if (cur.ok && !cur.ok()) return next(); cur.t = cur.T; el.hidden = false; el.style.setProperty('--c', cur.col); el.style.setProperty('--p', 1); el.setAttribute('aria-label', cur.t0);
-    el.innerHTML = `<header>${cur.pre || ''}<b>${cur.t0}</b>${cur.t1 || ''}${cur.no ? '<button class="no">나중에</button>' : ''}</header><div class="o">${cur.o.map(o => o.html ? `<button class="cd" style="--k:${o.c || '#fff'}">${o.html}</button>` : `<button style="--k:${o.c || '#fff'}"><b>${o.n}</b><span>${o.d}</span></button>`).join('')}</div><i${cur.T ? '' : ' hidden'}></i>`;
+    el.innerHTML = `<header>${cur.pre || ''}<b>${cur.t0}</b>${cur.t1 || ''}${cur.no ? '<button class="no">나중에</button>' : ''}</header><div class="o">${cur.o.map(o => o.html ? `<button class="${o.pk ? 'pk' : 'cd'}" style="--k:${o.c || '#fff'}">${o.html}</button>` : `<button style="--k:${o.c || '#fff'}"><b>${o.n}</b><span>${o.d}</span></button>`).join('')}</div><i${cur.T ? '' : ' hidden'}></i>`;
     [...el.querySelectorAll('.o button')].forEach((b, i) => { b.onclick = () => choose(i); }); { const b = el.querySelector('.no'); if (b) b.onclick = () => { cur.no(); Snd.click(); next(); }; } Snd.flip();
   }
   function choose(i, auto) {
@@ -31,24 +31,37 @@ const RUSH = [
   { n: '명절 귀성길', d: '올 수 있는 놈은 다 온다', p: ['sedan', 'truck', 'race', 'bus', 'compact', 'brake'] }
 ];
 const Rush = {
+  peek: w => Rush.due(w) ? RUSH[(w / 4 - 1) % RUSH.length] : null,
   due: w => !G.demo && w % 4 === 0 && w % 5 !== 0 && !Stage.due(w),
   start(w) {
-    const R = RUSH[(w / 4 - 1) % RUSH.length], n = Math.min(27, 13 + Math.floor(w * .8)); G.rush = { R, hp: .92 + Math.min(.5, w * .03), cut: [Math.round(n * 2 / 3), Math.round(n / 3)] }; G.queue = Array.from({ length: n }, () => pick(R.p.filter(k => BAD[k].w <= w + 3))); G.spGap = 6.4 / n; G.spT = 2.6; G.waveT = 40;
+    const R = RUSH[(w / 4 - 1) % RUSH.length], n = Math.min(27, 13 + Math.floor(w * .8)); G.rush = { R, hp: .76 + Math.min(.42, w * .025), cut: [Math.round(n * 2 / 3), Math.round(n / 3)] }; G.queue = Array.from({ length: n }, () => pick(R.p.filter(k => BAD[k].w <= w + 3))); G.spGap = 6.4 / n; G.spT = 2.6; G.waveT = 40;
     banner(R.n, R.d, '#ff5a3c', 2.5); vms('긴급 : ' + R.n + ' — ' + R.d); Snd.siren(1); later(1.5, () => Snd.charge()); later(2.5, () => { trauma(.35); Snd.boom(1); }); toast('러시! 직접 눌러 쏘는 유도탄이 두 배로 세다', 3600);
   },
   gap() { if (!G.rush || !G.rush.cut.includes(G.queue.length)) return 0; G.rush.cut = G.rush.cut.filter(n => n !== G.queue.length); later(2, () => { if (G.rush && !G.cleared) { banner(G.rush.cut.length ? '또 온다!' : '마지막 물결!', '', '#ff8a4a', 1.1); Snd.honk(1.2); trauma(.2); } }); return 3.1; },
   end() { // 돌파: 한꺼번에 풀어 준다
     const R = G.rush.R; G.rush = null; G.life = Math.min(100, G.life + 25); G.waveT = Math.max(G.waveT, 5.5); const c = Math.round((40 + G.wave * 10) * (MAP.coin || 1)); G.gold += c; banner(R.n + ' 돌파!', '코인 +' + c + ', 숨 돌릴 시간', '#7dffb0', 2.4); Snd.merge(); flash('#d8ffe8', .22); buzz([20, 40, 60]); G.fever = Math.max(G.fever, 3);
     const a = PERKS.filter(p => P(p.id) < p.max).sort(() => Math.random() - .5).slice(0, 3);
-    later(1.4, () => Pick.push({ k: 'perk', T: 9, t0: '돌파 보상', t1: '능력 하나', col: '#7dffb0', o: a.map(p => ({ n: p.n, d: p.d, c: '#d8ffe8' })), cb: i => { const k = a[i].id; G.perk[k] = P(k) + 1; if (k === 'cap') G.life = Math.min(100, G.life + 30); Snd.summon(3); toast(a[i].n + ' : ' + a[i].d, 2200); if (G.cleared) mid(); ui(); } }));
+    later(1.4, () => Perk.offer('돌파 보상', a));
   }
 };
 
 /* ---------- 융합은 띠로 고른다(시간 제한 없음). 보물상자는 저절로 받고, 맵을 깬 뒤에만 크게 연다 ---------- */
+/* 특기 카드 셋: 다섯 구간마다, 러시를 뚫었을 때. 고른 특기는 그 판 끝까지 간다 */
+const Perk = (() => {
+  const C = { a: ['공격', '#ff7a4d'], m: ['살림', '#ffd21f'], s: ['지원', '#5cc8ff'] }, K = { multi: 'a', aoe: 'a', dmg: 'a', spd: 'a', crit: 'a', chain: 'a', tap: 'a', gold: 'm', cheap: 'm', luck: 'm', rage: 's', cap: 's', cool: 's' };
+  const I = { multi: 'M7 20V9l2-4 2 4v11zM14 20v-9l2-4 2 4v9z', aoe: 'M12 2l2.500 6 6-2-3 5.500 5 3.500-6 .500.500 6.500-5-4-5 4 .500-6.500-6-.500 5-3.500L3.500 6l6 2z', dmg: 'M5 19l9-9M14 4l6 6-3 3-6-6zM4 20l3-1-2-2z', spd: 'M3 6l7 6-7 6zM12 6l7 6-7 6z', crit: 'M12 4a8 8 0 1 0 .1 0M12 9a3 3 0 1 0 .1 0M12 1v5M12 18v5M1 12h5M18 12h5', chain: 'M12 2c4 5 6 7 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 4 4 1-3 0-6 0-9z', gold: 'M12 3a9 9 0 1 0 .1 0M12 7v10M9 9.500h5M9 14.500h6', cheap: 'M4 4h8l9 9-8 8-9-9zM8 8v.1', tap: 'M10 21v-6l-3-3 2-2 2 2V5a1.500 1.500 0 0 1 3 0v6l5 1.500V21z', luck: 'M12 12c-5-1-7-4-5-7s5 0 5 4c0-4 3-7 5-4s0 6-5 7zM12 12c1 5 4 7 7 5s0-5-4-5M12 12c-1 5-4 7-7 5s0-5 4-5M12 12v10', rage: 'M13 2L5 14h6l-1 8 8-12h-6z', cap: 'M8 21L11 3M16 21L13 3M12 6v3M12 12v3M12 18v3', cool: 'M12 4a9 9 0 1 0 .1 0M12 8v5l3 2M9 1h6' };
+  function offer(t, L) {
+    if (G.demo || Pick.has('perk')) return; const a = L || PERKS.filter(p => P(p.id) < p.max).sort(() => Math.random() - .5).slice(0, 3); if (!a.length) return; Snd.clear();
+    Pick.push({ k: 'perk', T: 0, t0: t, t1: '이번 판 끝까지', col: '#ffe14d', o: a.map(p => { const c = C[K[p.id]] || C.a, n = P(p.id); return { n: p.n, c: c[1], pk: 1, html: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[p.id] || I.dmg}"/></svg><small>${c[0]}</small><b>${p.n}</b><span>${p.d}</span><u>${p.max < 9 ? Array.from({ length: p.max }, (_, i) => `<s class="${i < n ? 'on' : i === n ? 'nx' : ''}"></s>`).join('') : n ? '지금 ' + n + '단계' : ''}</u>` }; }),
+      cb: i => { const k = a[i].id; G.perk[k] = P(k) + 1; if (k === 'cap') G.life = Math.min(100, G.life + 30); Snd.summon(3); Snd.slap(); buzz([15, 30, 30]); toast(a[i].n + ' : ' + a[i].d, 2200); if (G.cleared) mid(); ui(); } });
+  }
+  return { offer };
+})();
 const FCOL = ['#e8efe9', '#7fd0ff', '#d9a2ff', '#ffd35a', '#ff8a5c'];
 const Flow = {
   tick(dt) {
     Pick.tick(dt); if (G.demo) return;
+    if (G.cleared && !G.show && !G.won && G.wave && G.wave % 5 === 0 && G.perkAt !== G.wave) { G.perkAt = G.wave; later(1, () => Perk.offer('특기 고르기')); } // 5구간마다. 싸움 화면 그대로, 고를 때까지 정비 시간이 멈춘다
     if (G.cleared && !G.show && G.chests.length && (G.chT = (G.chT || 0) + dt) > 1) { // 싸우는 중에는 고르게 하지 않는다. 지금 가장 쓸모 있는 것을 알아서 준다
       G.chT = 0; const g = G.chests.shift(), L = lootOffers(g), o = (G.life < 55 && L.find(q => q.key === 'heal')) || L.find(q => q.key === 'card') || L.find(q => q.key === 'up') || L[0]; Vault.stat('chests', 1); LOOT[o.key].use(o.v); Snd.coin(); toast(CHEST[g].name + ' : ' + o.name + ', ' + o.text, 2600); mid(); ui(); }
     if ((G.fzT = (G.fzT || 0) - dt) < 0) { G.fzT = .4; if (!Pick.has('fuse')) { const id = Flow.fusable(); if (id) Flow.fuse(id); } }
@@ -62,7 +75,7 @@ const Flow = {
   fusable() { const n = {}, no = G.fzNo || {}; for (const u of G.units) if (u && !(no[u.id] >= G.wave) && u.lv < 3 && u.drop <= 0 && !(u.evo > 0) && U[u.id].t < 4 && (n[u.id] = (n[u.id] || 0) + 1) >= 3) return u.id; return null; },
   fuse(id) {
     const L = UNITS.filter(u => u.t === U[id].t + 1).sort(() => Math.random() - .5).slice(0, 2), S = u => SQUAD[squadOf(u.id)]; Snd.latch();
-    Pick.push({ k: 'fuse', T: 0, t0: '융합', t1: '3장 → 1장', col: FCOL[U[id].t + 1], ok: () => G.units.filter(u => u && u.id === id && u.lv < 3).length >= 3, no: () => { (G.fzNo ||= {})[id] = G.wave; }, pre: `<span class="mt">${face({ id, holo: 0 }).repeat(3)}</span>`, o: L.map(u => { const p = Flow.peek(id, u.id), s = S(u); return { n: u.name, c: FCOL[u.t], html: `<span class="cf">${face({ id: u.id, holo: 0 })}</span><span class="ct"><b>${u.name}</b><span class="cr">${reachTag(u.id)}${TIERS[u.t].name}</span><span class="cp ${p.pc >= 0 ? 'up' : 'dn'}">전체 화력 <i>${p.pc >= 0 ? '▲' : '▼'}${Math.abs(p.pc)}%</i></span><span class="cs" style="color:${s.col}">${s.name} ${p.n0 === p.n1 ? p.n1 : p.n0 + '→' + p.n1}종${SQB(p.n1) ? ' +' + Math.round(SQB(p.n1) * 100) + '%' : ''}</span></span>` }; }), cb: i => { merge(id, L[i].id); if (G.cleared) mid(); } });
+    Pick.push({ k: 'fuse', T: 0, t0: '융합', t1: '3장 → 1장', col: FCOL[U[id].t + 1], ok: () => G.units.filter(u => u && u.id === id && u.lv < 3).length >= 3, no: () => { (G.fzNo ||= {})[id] = G.wave; }, pre: `<span class="mt">${face({ id, holo: 0 }).repeat(3)}</span>`, o: L.map(u => { const p = Flow.peek(id, u.id), s = S(u); return { n: u.name, c: FCOL[u.t], html: `<span class="cf">${face({ id: u.id, holo: 0 })}</span><span class="ct"><b>${u.name}</b><span class="cr">${reachTag(u.id)}${roleTag(u.id)}</span><span class="cp ${p.pc >= 0 ? 'up' : 'dn'}">전체 화력 <strong>${p.pc >= 0 ? '▲' : '▼'}${Math.abs(p.pc)}%</strong></span><span class="cs" style="color:${s.col}">${s.name} ${p.n0 === p.n1 ? p.n1 : p.n0 + '→' + p.n1}종${SQB(p.n1) ? ' +' + Math.round(SQB(p.n1) * 100) + '%' : ''}</span></span>` }; }), cb: i => { merge(id, L[i].id); if (G.cleared) mid(); } });
   }
 };
 

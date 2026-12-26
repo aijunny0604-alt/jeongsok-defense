@@ -16,10 +16,10 @@ const CardInfo = (() => {
     const u = U[c.id], T = TIERS[u.t], h = c.holo | 0, q = squadOf(c.id), S = SQUAD[q], now = squadCount(L)[q], n = squadCount([...L, c])[q], s = CardStat.of({ id: c.id, holo: h, lv: 1 }, SQB(n)), b0 = u.dmg * (u.n || 1) * FIN[h].x, more = (a, b, f) => a > b * 1.004 ? f(a - b) : '', // 카드에 찍힌 값 그대로 크게, 지금 붙은 보너스는 이름 옆에 +로
       pc = v => Math.round(SQB(v) * 100) + '%';
     const same = L.filter(o => o.id === c.id).sort((a, b) => b.lv - a.lv), m = same.find(o => o.lv < LMAX), tip = m ? `합치면 Lv.${m.lv + 1}` : same.length ? '이미 최대 레벨' : '';
-    const sq = SQB(n) ? `${S.name}${tip ? '' : ' ' + n + '종'} +${pc(n)}` : tip ? S.name : `${S.name} 2종이면 +${pc(2)}`;
+    const sq = SQB(n) ? `${S.name}${tip ? '' : ' ' + n + '종'} +${pc(n)}` : tip ? S.name : `2종이면 +${pc(2)}`;
     box.style.setProperty('--c', T.col); box.style.setProperty('--q', S.col);
     const st = (k, v, up) => `<span>${k} <b>${v}</b>${up ? `<em>+${up}</em>` : ''}</span>`;
-    box.innerHTML = `<button class="ciA" aria-label="${finName(c)} 크게 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M14.500 14.500L21 21M10 7.500v5M7.500 10h5"/></svg></button><div class="ciT"><p><b class="ciN">${u.name}</b><i class="${tip ? 'm' : 'q'}">${tip || sq}</i></p><p class="ciR">${st('공격', CardStat.base(c), more(s.atk, b0, CardStat.num))}${st('연사', CardStat.rate(u.rate), '')}${reachTag(c.id)}</p></div><button class="ciC" aria-label="카드를 코인 ${cashV(c)}으로 바꾸기"><small>팔기</small>+${cashV(c)}</button>`;
+    box.innerHTML = `<button class="ciA" aria-label="${finName(c)} 크게 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M14.500 14.500L21 21M10 7.500v5M7.500 10h5"/></svg></button><div class="ciT"><p><b class="ciN">${u.name}</b><i class="${tip ? 'm' : 'q'}">${tip || sq}</i></p><p class="ciR">${st('공격', CardStat.base(c), more(s.atk, b0, CardStat.num))}${reachTag(c.id)}${roleTag(c.id)}</p></div><button class="ciC" aria-label="카드를 코인 ${cashV(c)}으로 바꾸기"><small>팔기</small>+${cashV(c)}</button>`;
     if (fresh) { pop$(box, 'in'); at = performance.now(); }
   }
   // 판을 끌면 카드를 끄는 것과 같고, 그림을 누르면 전체 화면으로 크게 본다
