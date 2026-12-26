@@ -114,7 +114,7 @@ button:disabled{filter:saturate(.3) brightness(.7)}
 @media(max-height:700px){#dock #ult.ready{scale:.76}}
 @media(orientation:landscape) and (max-height:560px){#dock .hc:first-child{margin-top:0}#dock #ult.ready{scale:.72}}
 /* 휴대폰은 세로 전용. PC와 태블릿은 넓은 화면도 된다 */
-#turn{display:none}@media(orientation:landscape) and (max-height:559px) and (pointer:coarse){#turn{position:fixed;inset:0;z-index:999;display:grid;place-content:center;justify-items:center;gap:18px;background:#0b1410;color:#ffe9a8;font:28px var(--h)}#turn i{width:46px;height:78px;border:5px solid #ffd21f;border-radius:11px;animation:turn 1.6s infinite}}
+#turn{display:none}@media(orientation:landscape) and (max-height:339px) and (pointer:coarse){#turn{position:fixed;inset:0;z-index:999;display:grid;place-content:center;justify-items:center;gap:18px;background:#0b1410;color:#ffe9a8;font:28px var(--h)}#turn i{width:46px;height:78px;border:5px solid #ffd21f;border-radius:11px;animation:turn 1.6s infinite}}
 @keyframes turn{0%,20%{rotate:90deg}60%,100%{rotate:0deg}}.calm #turn i{animation:none}
 /* 교통 흐름(에너지)과 실시간 평균 속도계 */
 #top .track{height:14px;margin-left:74px;margin-top:9px}#top .track::before{content:"FLOW";left:-74px;font-size:16px}#life.bleed{animation:bleed .5s infinite alternate}@keyframes bleed{to{filter:brightness(1.5) saturate(1.3)}}.calm #life.bleed{animation:none}

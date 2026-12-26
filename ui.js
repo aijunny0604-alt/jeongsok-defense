@@ -279,7 +279,7 @@ const Mgr = (() => {
 })();
 
 /* ---------- 실행 ---------- */
-function resize() { Coin.resize(); const b = $('field').getBoundingClientRect(), k = Math.min(b.width / W, b.height / H), d = Math.min(2, devicePixelRatio || 1); if (k <= 0) return; OX = (b.width / k - W) / 2; OY = (b.height / k - H) / 2; SC = k * d; cv.width = b.width * d; cv.height = b.height * d; KV = k; const demo = document.body.classList.contains('demo'), land = b.width > b.height && b.height < 560, dk = $('hand').offsetParent ? $('hand').getBoundingClientRect() : $('bar').getBoundingClientRect(); World.resize(b.width, b.height, d, demo ? [land ? 90 : 170, 8, land ? 80 : 170, 8] : land ? [62, 156, 12, 84] : [92, 6, Math.max(90, b.bottom - (dk.top || b.bottom - 90)) + (b.width < 900 ? 34 : 8), 6]); }
+function resize() { Coin.resize(); const b = $('field').getBoundingClientRect(), k = Math.min(b.width / W, b.height / H), d = Math.min(2, devicePixelRatio || 1); if (k <= 0) return; OX = (b.width / k - W) / 2; OY = (b.height / k - H) / 2; SC = k * d; cv.width = b.width * d; cv.height = b.height * d; KV = k; const demo = document.body.classList.contains('demo'), land = b.width > b.height && b.height < 560, wide = b.width >= 900 && b.height > 560 && b.width > b.height, dk = $('hand').offsetParent ? $('hand').getBoundingClientRect() : $('bar').getBoundingClientRect(); World.resize(b.width, b.height, d, demo ? [land ? 90 : 170, 8, land ? 80 : 170, 8] : land ? [62, 156, 12, 84] : wide ? [96, 6, 16, 6] : [92, 6, Math.max(90, b.bottom - (dk.top || b.bottom - 90)) + (b.width < 900 ? 34 : 8), 6]); }
 let lt = 0, acc = 0, uiT = 0, ema = 1 / 60, slowT = 0;
 function frame(now) {
   requestAnimationFrame(frame); // 맨 앞에 둔다. 한 번 오류가 나도 게임이 멈추지 않게
