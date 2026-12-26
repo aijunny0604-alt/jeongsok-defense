@@ -28,7 +28,7 @@ const Grow = (() => {
   const mods = (k, n) => { if (n < 1) return []; const i = MAPS.findIndex(m => m.key === k), a = (i + n) % MODS.length, L = [a]; if (n > 5) L.push((a + 1 + n % (MODS.length - 1)) % MODS.length); return [...new Set(L)].map(q => MODS[q]); };
   const tierN = n => n ? '정체 ' + n + '단계' : '보통', has = m => !!(G.tier && !G.demo && G.mods && G.mods.includes(m)), T = () => G.demo ? 0 : G.tier | 0;
   // 순찰대 지원: 같은 맵에서 두 번 넘게 지면 한 번마다 체력 8%씩(30%까지) 깎아 준다. 깨면 사라진다
-  const relief = () => 1 - Math.min(.3, Math.max(0, (d.fl[MAP.key] | 0) - 1) * .08), help = () => G.demo ? 1 : G.help ??= relief(), fail = () => { d.fl[MAP.key] = (d.fl[MAP.key] | 0) + 1; store('grow', d); };
+  const relief = () => 1 - Math.min(.5, (d.fl[MAP.key] | 0) * .13), help = () => G.demo ? 1 : G.help ??= relief(), fail = () => { d.fl[MAP.key] = (d.fl[MAP.key] | 0) + 1; store('grow', d); };
   const start = () => { G.tier = sel(MAP.key); G.mods = mods(MAP.key, G.tier).map(m => m[0]); G.gw = 0; G.help = relief(); };
   /* ---- 보스가 떨어뜨리는 카드 ---- */
   const odds = n => { const q = 1 + n * .22 + (sk('luck') + bf('luck')) * .06, a = [55, 32, 11, 1.8, .2].map((v, t) => v * Math.pow(q, t)), s = a.reduce((x, y) => x + y); return a.map(v => v / s * 100); };

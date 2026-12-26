@@ -39,6 +39,12 @@ const Snd = (() => {
     if (!bed.a) bed.a = put('road', ambF, 1); if (!bed.b) bed.b = put('idle', idl, 1);
   }
 
+  let nk = '', nn = null; // 맵의 자연 소리: 정비 시간에는 귀에 들리게, 싸울 때는 뒤로 물러난다
+  function nature() {
+    const k = typeof MAP !== 'undefined' && MAP ? 'n' + MAP.key[0].toUpperCase() + MAP.key.slice(1) : '', calm = typeof prep === 'function' && prep(), t = now(); if (k !== nk || !nn) { if (nn) { const o = nn; o.g.gain.setTargetAtTime(0, t, .4); o.L.forEach(s => s.stop(t + 2.5)); nn = null; } const q = k && sample(k); if (!q) return; nk = k; const g = ac.createGain(); g.gain.value = 0; g.connect(bg); nn = { g, q: q.g, L: [-1, 1].map(c => { const s = ac.createBufferSource(); s.buffer = q.b; s.loop = true; s.playbackRate.value = 1 + c * .011; let e = s; if (ac.createStereoPanner) { e = ac.createStereoPanner(); e.pan.value = c * .75; s.connect(e); } e.connect(g); s.start(t, c > 0 ? q.b.duration * .5 : 0); return s; }) }; }
+    const m = typeof G === 'undefined' || !G ? '' : G.mode; nn.g.gain.setTargetAtTime(document.hidden || m === 'pause' || m === 'over' ? 0 : (G.demo ? .16 : calm ? .24 : .05) * nn.q, t, calm ? .6 : .35);
+  }
+
   /* ---------- 틀기 ---------- */
   const now = () => ac.currentTime, ok = (k, gap) => { if (!ac || muted || ac.state !== 'running') return false; const t = now(); if (t - (last[k] || -9) < gap) return false; last[k] = t; return true; };
   const LIM = { shot: 5, hit: 4, boom0: 3, boom1: 3, boom2: 2, launch: 5, launchB: 3, crash: 3, zap: 3, honk: 3, coin: 3, rail: 2, saw: 2, vroom: 3, horn: 3, siren: 2, bell: 14, drone: 3 }, KEEP = /boom2|evolve|cast|rail|click|flip|slap|bell/;
@@ -77,6 +83,7 @@ const Snd = (() => {
     summon(tier) { if (!ok('summon', .05)) return; const t = now(); [[0], [0, 7], [0, 4, 7, 12], [0, 4, 7, 12, 16, 19], [0, 5, 7, 12, 17, 19, 24, 31]][tier].forEach((n, i) => bell(523 * semi(n), .085, t + i * .055, .8 + tier * .25)); if (tier > 2) { play('boom1', 1, { c: 1, w: .5 }); play('foil', .3, { r: 1.4, c: 1 }); } },
     cast(t) { if (ok('cast', .1)) play('cast', .55 + t * .17, { r: 1.12 - t * .06, w: .45, j: .02 }); }, evolve(f) { if (ok('evolve', .3)) { play('evolve', 1.4, { r: 1.08 - f * .05, w: .45, j: 0, c: 1 }); dip(.4); } }, level(n) { if (!ok('level', .05)) return; play('latch', .55); play('slap', .5); bell(440 * semi(n * 2), .08, now() + .05, .6); bell(660 * semi(n * 2), .065, now() + .12, .7); },
     flip() { if (ok('flip', .04)) play('flip', .95, { c: 1, w: .06, j: .1 }); }, slap() { if (ok('slap', .05)) play('slap', .85, { w: .18, j: .07 }); }, rip() { if (ok('rip', .04)) play('rip', .75, { c: 1, w: .06, j: .14 }); }, foil() { if (ok('foil', .1)) play('foil', .75, { c: 1, w: .08 }); },
+    vinyl(v = 1) { if (ok('vinyl', .12)) play('vinyl', .62 * v, { c: 1, w: .03, j: .1 }); }, tear() { if (ok('tear', .12)) play('tear', .85, { c: 1, w: .05, j: .06 }); }, slide(v = 1) { if (ok('slide', .035)) play('slide', .42 * v, { c: 1, w: .03, j: .12 }); }, riffle() { if (ok('riffle', .1)) play('riffle', .6, { c: 1, w: .04 }); }, pop(n = 0) { if (ok('pop', .03)) play('pop', .42, { c: 1, w: .05, r: semi([0, 2, 4, 7, 9, 12][n % 6]), j: .02 }); }, tok(n = 0) { if (ok('tok', .04)) play('tok', .7, { w: .1, r: semi(n), j: .04 }); }, // 귓가의 작은 소리
     merge() { if (!ok('merge', .08)) return; const t = now(); play('latch', .7, { r: .8 }); [0, 7, 12, 19].forEach((n, i) => bell(587 * semi(n), .09, t + .1 + i * .05, .9)); },
     siren() { if (ok('siren', .7)) play('siren', .55, { j: .03, w: .45 }); }, charge() { if (ok('charge', .5)) play('charge', .65, { c: 1, w: .3, j: .03 }); }, jet() { if (ok('jet', .5)) { play('jet', 1.6, { w: .45, c: 1, j: .03 }); dip(.45); } }, hole() { if (ok('hole', .5)) { play('hole', .8, { c: 1, w: .4, j: 0 }); play('boom2', .8, { r: .62, c: 1 }); } },
     reel(i) { if (!ok('reel', .02)) return; play('latch', .5, { r: .85 + i * .12, c: 1 }); bell([392, 494, 659][i % 3], .075, now(), .5); }, click() { if (ok('click', .02)) play('click', .34, { c: 1, w: 0, j: .04 }); }, deny() { if (ok('deny', .12)) play('deny', .42, { c: 1, w: .05, j: .02 }); },
@@ -91,6 +98,7 @@ const Snd = (() => {
   }
   const hitD = (k, t, v) => { const q = sample(k); if (!q) return; const s = ac.createBufferSource(), a = ac.createGain(); s.buffer = q.b; a.gain.value = v; s.connect(a); a.connect(mus); s.start(t); };
   function sched() {
+    if (ac && ac.state === 'running' && playing) try { nature(); } catch (e) { /* 자연 소리 없이 */ }
     if (ac && ac.state === 'running' && Tune.step()) { nextT = 0; return; } if (!ac || !playing || muted || ac.state !== 'running') { nextT = 0; return; } if (!gtr) kitUp(); if (nextT < now()) nextT = now() + .05;
     while (nextT < now() + .2) {
       const i = step16 % 16, r = 41.2 * semi(roots[Math.floor(step16 / 16) % 4]), t = nextT; if (i % 4 === 0 || (i === 14 && heat > .3)) hitD('dk', t, .95); if (i % 8 === 4) hitD('ds', t, .7); if (i % 2 === 0 || heat > .5) hitD(i % 8 === 6 ? 'dO' : 'dh', t, .22);
@@ -99,12 +107,21 @@ const Snd = (() => {
   }
   /* 배경음악: 전투는 바탕(A) 위에 격해질수록 브라스(B)가 겹친다. 두 곡을 같이 틀어 두고 소리 크기만 바꾼다. 곡을 못 풀면 위의 합성 음악이 대신 나온다 */
   const Tune = (() => {
-    const LEN = { battleA: 16, battleB: 16, boss: 8, title: 8 }, buf = {}, on = {}; let bus = null, st = 0;
-    function load() { if (st || typeof TUNES === 'undefined') return; st = 1; bus = ac.createGain(); bus.gain.value = .62; bus.connect(bg); let n = 0; for (const k in TUNES) { const b = atob(TUNES[k]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); ac.decodeAudioData(a.buffer, q => { buf[k] = q; if (++n === 4) st = 2; }, () => { st = -1; }); } }
+    const LEN = { battleA: 16, battleB: 16, boss: 8, title: 8 }, buf = {}, on = {}, D = {}; let bus = null, lp = null, st = 0, open = -1; // D: 맵 곡을 불러온 상태(1 부르는 중, 2 준비됨, -1 실패)
+    const dec = (k, t, ok, no) => { const b = atob(t), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); ac.decodeAudioData(a.buffer, q => { buf[k] = q; ok(); }, no); };
+    function load() { if (st || typeof TUNES === 'undefined') return; st = 1; bus = ac.createGain(); bus.gain.value = .62; lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 18000; lp.Q.value = .5; bus.connect(lp); lp.connect(bg); TUNES.map = TUNES.map || {}; let n = 0; for (const k of Object.keys(LEN)) dec(k, TUNES[k], () => { if (++n === 4) st = 2; }, () => { st = -1; }); }
+    function fetchMap(k) { // 맵 곡은 그 맵에 들어갈 때만 불러온다. 앞 맵의 곡은 풀어 둔 소리만 버린다(메모리)
+      if (D[k]) return; D[k] = 1; const go = () => { const m = TUNES.map[k]; if (!m) { D[k] = -1; return; } for (const q in D) if (q !== k && D[q] === 2 && !on[q]) { delete buf[q + 'A']; delete buf[q + 'B']; delete D[q]; } let n = 0; const ok = () => { if (++n === 2) D[k] = 2; }, no = () => { D[k] = -1; }; LEN[k + 'A'] = LEN[k + 'B'] = 16 * 112 / m.bpm; dec(k + 'A', m.a, ok, no); dec(k + 'B', m.b, ok, no); };
+      if (TUNES.map[k]) return go(); const s = document.createElement('script'); s.src = 'tunes/' + k + '.js'; s.onload = go; s.onerror = () => { D[k] = -1; }; document.head.append(s);
+    }
     const start = (k, t) => { const s = ac.createBufferSource(), g = ac.createGain(), L = LEN[k] * 240 / 112; s.buffer = buf[k]; s.loop = true; s.loopStart = .33; s.loopEnd = .33 + L; g.gain.value = 0; s.connect(g); g.connect(bus); s.start(t, .33); return { s, g }; };
-    const want = () => { if (muted || typeof G === 'undefined' || !G || document.hidden) return ''; const m = G.mode; if (m === 'cine') return 'boss'; if (m === 'pause' || m === 'over') return ''; if (G.demo || m === 'win' || m === 'meta') return 'title'; return G.boss && G.boss.st !== 'dying' && G.boss.st !== 'enter' ? 'boss' : 'battle'; };
+    const battle = () => { const k = typeof MAP !== 'undefined' && MAP ? MAP.key : 'san'; if (k === 'san') return 'battle'; fetchMap(k); return D[k] === 2 ? k : D[k] === -1 ? 'battle' : ''; };
+    const want = () => { if (muted || typeof G === 'undefined' || !G || document.hidden) return ''; const m = G.mode; if (m === 'cine') return 'boss'; if (m === 'pause' || m === 'over') return ''; if (G.demo || m === 'win' || m === 'meta') { battle(); return 'title'; } return G.boss && G.boss.st !== 'dying' && G.boss.st !== 'enter' ? 'boss' : battle(); };
     const set = (e, v, d) => { const t = now(); e.g.gain.setTargetAtTime(v, t, d); };
-    function step() { if (st !== 2) return st === 1; const w = want(); for (const k of ['battle', 'boss', 'title']) { const L = k === 'battle' ? ['battleA', 'battleB'] : [k]; if (k === w && !on[k]) { const t = now() + .04; on[k] = L.map(q => start(q, t)); on[k].off = 0; } const o = on[k]; if (!o) continue; if (k === w) { o.off = 0; set(o[0], k === 'title' ? .8 : 1, .25); if (o[1]) set(o[1], Math.max(0, Math.min(1, (heat - .12) / .45)) * 1.15, .9); } else { for (const e of o) set(e, 0, .22); if (!o.off) o.off = now(); if (now() - o.off > 1.6) { for (const e of o) { try { e.s.stop(); } catch (x) { /* 이미 멈춤 */ } e.g.disconnect(); } on[k] = null; } } } return true; }
+    function step() {
+      if (st !== 2) return st === 1; const w = want(), calm = typeof prep === 'function' && prep() ? 1 : 0; if (open !== calm) { open = calm; lp.frequency.cancelScheduledValues(now()); lp.frequency.setTargetAtTime(calm ? 1500 : 18000, now(), calm ? .5 : .16); } // 정비 시간에는 음악이 물속처럼 먹먹해졌다가 시작하면 확 트인다
+      for (const k of new Set([...Object.keys(on), w])) { if (!k) continue; const L = k === 'boss' || k === 'title' ? [k] : [k + 'A', k + 'B']; if (k === w && !on[k]) { const t = now() + .04; on[k] = L.map(q => start(q, t)); on[k].off = 0; } const o = on[k]; if (!o) continue; if (k === w) { o.off = 0; set(o[0], k === 'title' ? .8 : 1, .25); if (o[1]) { const h = Math.max(0, Math.min(1, (heat - .12) / .45)); set(o[1], k === 'battle' ? h * 1.15 : .5 + h * .65, .9); } } else { for (const e of o) set(e, 0, .22); if (!o.off) o.off = now(); if (now() - o.off > 1.6) { for (const e of o) { try { e.s.stop(); } catch (x) { /* 이미 멈춤 */ } e.g.disconnect(); } delete on[k]; } } } return true;
+    }
     return { load, step, get now() { return st + ':' + Object.keys(on).filter(k => on[k] && !on[k].off).map(k => k + on[k].map(e => e.g.gain.value.toFixed(2))).join(); }, duck(s) { if (!bus) return; const t = now(); bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(.16, t); bus.gain.linearRampToValueAtTime(.62, t + s); } };
   })();
   const safe = {}; for (const k in S) safe[k] = (...a) => { try { S[k](...a); } catch (e) { /* 소리 실패가 게임을 막지 않게 한다 */ } };

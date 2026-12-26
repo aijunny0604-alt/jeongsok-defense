@@ -8,7 +8,7 @@ const Board = (() => {
   function gain(a, b) { // a 자리 무기를 b 자리로(있으면 맞바꾸기) 옮길 때 전체 화력 변화 %
     const u = G.units[a], v = G.units[b], L = live(), s = sum(L); if (!u || !s) return 0; return Math.round((sum(L.filter(q => q !== u && q !== v).concat(at(u, b), v ? at(v, a) : [])) / s - 1) * 100);
   }
-  function move(a, b) { const u = G.units[a], v = G.units[b]; if (!u || a === b || !openCell(b) || (v && v.drop > 0) || u.drop > 0) return false; G.units[b] = u; G.units[a] = v; for (const [q, i] of [[u, b], [v, a]]) if (q) Object.assign(q, cellXY(i), { cell: i, pop: .15, tg: null }); Snd.slap(); buzz(12); return true; }
+  function move(a, b) { const u = G.units[a], v = G.units[b]; if (!u || a === b || !openCell(b) || (v && v.drop > 0) || u.drop > 0) return false; G.units[b] = u; G.units[a] = v; for (const [q, i] of [[u, b], [v, a]]) if (q) Object.assign(q, cellXY(i), { cell: i, pop: .15, tg: null }); Snd.tok(v ? -3 : 0); if (v) setTimeout(() => Snd.tok(2), 70); buzz(12); return true; }
   let el = null, sel = -1, B = null, tm = 0, dg = null, key = '', view = load('pv') | 0, tip = null, tipK = '';
   const VIEW = ['특성', '화력', '사거리'], q$ = s => el.querySelector(s);
   function best() { // 한 번 옮겨 화력이 가장 많이 느는 자리. 배치가 바뀔 때만 다시 센다
@@ -24,7 +24,7 @@ const Board = (() => {
     const pop = i => { const q = pc.querySelector(`[data-i="${i}"]`); if (q) q.classList.add('pop'); };
     // 손가락은 다시 그려지지 않는 판(pc)이 붙잡는다. 칸이 붙잡으면 다시 그릴 때 끌기가 끊긴다
     pc.addEventListener('pointerdown', e => { if (dg) return; e.preventDefault(); try { pc.setPointerCapture(e.pointerId); } catch (x) { /* 합성 이벤트 */ } const q = e.target.closest('button'); dg = { i: q ? +q.dataset.i : -1, x: e.clientX, y: e.clientY, id: e.pointerId, on: false, o: -1 }; if (q && G.units[dg.i]) q.classList.add('dn'); });
-    pc.addEventListener('pointermove', e => { if (!dg || e.pointerId !== dg.id) return; const u = G.units[dg.i]; if (!dg.on) { if (!u || u.drop > 0 || Math.hypot(e.clientX - dg.x, e.clientY - dg.y) < 7) return; sel = dg.i; draw(1); dg.on = true; gi.src = Models.shots[u.id]; gh.hidden = false; Snd.latch(); buzz(10); pc.classList.add('drag'); }
+    pc.addEventListener('pointermove', e => { if (!dg || e.pointerId !== dg.id) return; const u = G.units[dg.i]; if (!dg.on) { if (!u || u.drop > 0 || Math.hypot(e.clientX - dg.x, e.clientY - dg.y) < 7) return; sel = dg.i; draw(1); dg.on = true; gi.src = Models.shots[u.id]; gh.hidden = false; Snd.pop(3); buzz(10); pc.classList.add('drag'); }
       gh.style.transform = `translate(${e.clientX}px,${e.clientY - UP(e)}px) translate(-50%,-50%)`; const o = over(e); if (o !== dg.o) { dg.o = o; for (const q of pc.children) q.classList.toggle('ov', +q.dataset.i === o && o !== dg.i); const n = o >= 0 && o !== dg.i ? gain(dg.i, o) : null; gb.textContent = n === null ? '' : (n > 0 ? '+' : '') + n + '%'; gb.className = n > 0 ? 'gU' : n < 0 ? 'gD' : ''; if (n !== null) { buzz(5); Snd.click(); } } });
     const up = e => { if (!dg || e.pointerId !== dg.id) return; const d = dg; dg = null; gh.hidden = true; gb.textContent = ''; pc.classList.remove('drag'); if (e.type === 'pointercancel') { sel = -1; return draw(1); }
       if (d.on) { sel = -1; const ok = d.o >= 0 && move(d.i, d.o); if (ok) ui(); draw(1); if (ok) pop(d.o); return; }

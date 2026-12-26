@@ -2,13 +2,13 @@
 /* 맵 진행: 맵마다 목표 구간이 있고, 그 끝에서 최종 보스가 나온다. 보스를 부수면 별과 코인을 받고 다음 맵이 열린다.
    G.won 이 판에서 이 맵을 깼다, G.finI 부순 보스 수(둘이 차례로 나오는 맵이 있다), G.finN 보스를 놓친 횟수, G.finW 지금 보스를 놓친 횟수(다음 구간에 조금 지친 채 다시 온다), G.banked 이미 금고에 넣은 코인 */
 const Stage = (() => {
-  const PLAN = { san: [10, 0, 300, 45, 1.9], sea: [10, 1, 400, 45, 7], bridge: [11, [0, 1], 450, 60, 12.5], city: [12, 2, 500, 45, 16], canyon: [12, [2, 0], 600, 65, 20.5], snow: [13, 3, 700, 45, 26], spiral: [14, [3, 2], 900, 65, 28], home: [15, 4, 1500, 70, 35] }; // [목표 구간, 보스 번호 또는 차례로 나올 목록, 첫 클리어 코인, 별 시간(초), 체력 배율]
+  const PLAN = { san: [10, 0, 300, 45, 2.2], sea: [10, 1, 400, 45, 16], bridge: [11, [0, 1], 450, 60, 34], city: [12, 2, 500, 45, 48], canyon: [12, [2, 0], 600, 65, 72], snow: [13, 3, 700, 45, 105], spiral: [14, [3, 2], 900, 65, 150], home: [15, 4, 1500, 70, 210] }; // [목표 구간, 보스 번호 또는 차례로 나올 목록, 첫 클리어 코인, 별 시간(초), 체력 배율]
   const GOOD = { san: '산길 1차로가 비었다. 추월이 다시 추월다워졌다', sea: '해변까지 막힘없이. 휴가가 두 시간 길어졌다', city: '퇴근길이 뚫렸다. 저녁이 있는 도시가 됐다', snow: '눈길에서도 서로 비켜 준다. 모두 무사히 넘었다', home: '전국 1차로 개통. 고향 가는 길이 짧아졌다' };
   for (const m of MAPS) { [m.goal, m.fin, m.prize, m.par = 45, m.hard = 1] = PLAN[m.key] || m.stage || [12, 0, 400]; m.fin = [].concat(m.fin); }
   const OLD = ['san', 'sea', 'city', 'snow', 'home']; // 맵이 다섯이던 때의 차례. 그때 이미 열려 있던 맵은 계속 열어 둔다
   function migrate() { if (load('mapver') === 2) return; const s = load('stars') || {}; store('mapopen', OLD.filter((k, i) => i && s[OLD[i - 1]] > 0)); store('mapver', 2); } // 켤 때 한 번(ui.js 의 go)
   const stars = () => load('stars') || {}, of = k => stars()[k] || 0, prev = m => MAPS[MAPS.indexOf(m) - 1], open = m => !prev(m) || of(m.key) > 0 || of(prev(m).key) > 0 || (load('mapopen') || []).includes(m.key), next = () => MAPS[MAPS.indexOf(MAP) + 1], any = () => Object.keys(stars()).length > 0;
-  const due = w => !G.demo && !G.won && w >= MAP.goal, cur = () => Math.min(G.finI | 0, MAP.fin.length - 1), fin = () => MAP.fin[cur()], duo = () => MAP.fin.length > 1, boss = () => BOSSES[fin()].name, tired = () => Math.pow(.72, G.finW ?? (G.finN || 0)) * (cur() < MAP.fin.length - 1 ? .6 : 1) * (MAP.bhp || 1), tag = () => duo() ? { t: cur() < MAP.fin.length - 1 ? '첫 번째 보스 등장' : '마지막 보스 등장', n: ' ' + (cur() + 1) + '/' + MAP.fin.length } : null;
+  const due = w => !G.demo && !G.won && w >= MAP.goal, cur = () => Math.min(G.finI | 0, MAP.fin.length - 1), fin = () => MAP.fin[cur()], duo = () => MAP.fin.length > 1, boss = () => BOSSES[fin()].name, tired = () => Math.pow(.72, G.finW ?? (G.finN || 0)) * (cur() < MAP.fin.length - 1 ? .6 : 1) * (MAP.bhp || 1) * (MAP.fin.length > 1 ? 1.15 : 1.4), tag = () => duo() ? { t: cur() < MAP.fin.length - 1 ? '첫 번째 보스 등장' : '마지막 보스 등장', n: ' ' + (cur() + 1) + '/' + MAP.fin.length } : null;
   let el, id = 0, got = 0; const S = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8l-6.1 3.3 1.2-6.9-5-4.8 6.9-.9z"/></svg>';
   window.onBossDead = i => { // 보스가 사라지면 남은 정속충도 줄줄이 터진다
     if (G.demo || G.won || i !== fin() || G.wave < MAP.goal) return; const g = G; G.finI = (G.finI | 0) + 1; G.finW = 0;

@@ -34,7 +34,7 @@ const Rush = {
   peek: w => Rush.due(w) ? RUSH[(w / 4 - 1) % RUSH.length] : null,
   due: w => !G.demo && w % 4 === 0 && w % 5 !== 0 && !Stage.due(w),
   start(w) {
-    const R = RUSH[(w / 4 - 1) % RUSH.length], n = Math.min(27, 13 + Math.floor(w * .8)); G.rush = { R, hp: .76 + Math.min(.42, w * .025), cut: [Math.round(n * 2 / 3), Math.round(n / 3)] }; G.queue = Array.from({ length: n }, () => pick(R.p.filter(k => BAD[k].w <= w + 3))); G.spGap = 6.4 / n; G.spT = 2.6; G.waveT = 40;
+    const R = RUSH[(w / 4 - 1) % RUSH.length], n = Math.min(24, 12 + Math.floor(w * .5)); G.rush = { R, hp: .7 + Math.min(.3, w * .02), cut: [Math.round(n * 2 / 3), Math.round(n / 3)] }; G.queue = Array.from({ length: n }, () => pick(R.p.filter(k => BAD[k].w <= w + 3))); G.spGap = 6.4 / n; G.spT = 2.6; G.waveT = 40;
     banner(R.n, R.d, '#ff5a3c', 2.5); Snd.siren(1); later(1.5, () => Snd.charge()); later(2.5, () => { trauma(.35); Snd.boom(1); }); if (!load('rushT')) { store('rushT', 1); toast('러시! 직접 눌러 쏘는 유도탄이 두 배로 세다', 3600); }
   },
   gap() { if (!G.rush || !G.rush.cut.includes(G.queue.length)) return 0; G.rush.cut = G.rush.cut.filter(n => n !== G.queue.length); later(2, () => { if (G.rush && !G.cleared) { banner(G.rush.cut.length ? '또 온다!' : '마지막 물결!', '', '#ff8a4a', 1.1); Snd.honk(1.2); trauma(.2); } }); return 3.1; },

@@ -46,6 +46,7 @@ const pickF = all.filter(q => want.some(([n, w]) => n === q.family && w === q.we
 /* 쓰기 */
 fs.rmSync(www, { recursive: true, force: true }); fs.mkdirSync(path.join(www, 'fonts'), { recursive: true });
 for (const f of files) { const to = path.join(www, f); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(root, f), to); }
+fs.cpSync(path.join(root, 'tunes'), path.join(www, 'tunes'), { recursive: true }); // 맵 곡은 게임 중에 불러오므로 따로 옮긴다
 fs.writeFileSync(path.join(www, 'index.html'), html); fs.copyFileSync(path.join(V, 'three.min.js'), path.join(www, 'three.min.js')); fs.cpSync(path.join(V, 'licenses'), path.join(www, 'licenses'), { recursive: true });
 for (const q of pickF) fs.copyFileSync(path.join(V, 'fonts', q.file), path.join(www, 'fonts', q.file));
 fs.writeFileSync(path.join(www, 'fonts.css'), pickF.map(q => `@font-face{font-family:"${q.family}";font-style:normal;font-weight:${q.weight};font-display:swap;src:url(fonts/${q.file}) format("woff2");unicode-range:${q.range}}`).join('\n') + '\n');
