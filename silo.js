@@ -10,7 +10,7 @@ const Silo = (() => {
   const LOOK = [[0, KE('고물 파이프', 'Scrap Pipe')], [6, KE('경찰 발사대', 'Police Launcher')], [13, KE('기갑 발사대', 'Armored Launcher')], [21, KE('번개 포대', 'Thunder Battery')], [29, KE('참교육 요새', 'Justice Fortress')]], tot = () => d.p + d.r + d.s + d.n, look = (n = tot()) => { let k = 0; while (k < 4 && n >= LOOK[k + 1][0]) k++; return k; };
   const cost = k => k === 'n' ? 300 * Math.pow(2, d.n) : Math.round(120 * Math.pow(1.38, d[k]) / 10) * 10, tubes = t => [1, 2, 4, 6, 8][t];
   const cap = () => 6 + P('tap') * 2 + (d.r >> 1), gap = () => .85 * Math.pow(.957, d.r), beat = () => 2.2 * Math.pow(.946, d.r), size = () => 1.45 * (1 + d.s * .075), boom = () => 34 * (1 + d.s * .07);
-  let pw = 0, pwT = 0; const share = () => .03 + d.p * .0028, dmg = () => { if (G.t > pwT || G.t < pwT - 2) { pwT = G.t + 1; pw = Board.sum(G.units.filter(u => u && !(u.drop > 0))) * power(); } return pw * share() * 2.2; };
+  let pw = 0, pwT = 0; const share = () => .03 + (G.daily ? 3 : d.p) * .0028, dmg = () => { if (G.t > pwT || G.t < pwT - 2) { pwT = G.t + 1; pw = Board.sum(G.units.filter(u => u && !(u.drop > 0))) * power(); } return pw * share() * 2.2; };
   /* ---- 자리: 도로와 무기 자리를 피해, 도로가 잘 보이는 평평한 땅. 맵마다 한 번 셈해 둔다. AT 에 적어 두면 그 자리를 쓴다 ---- */
   const AT = { san: [-176, 128], sea: [-215, -22], bridge: [-271, 301], city: [-164, 344], canyon: [-245, 25], snow: [112, 180], spiral: [239, 98, 62], home: [-128, 423] }; let sk = '', S = { x: 0, y: 0, z: 0 }; // 도로에서 78, 무기 자리에서 58 넘게 떨어지고 나무·집·카드·단추에 안 가리는 곳. 셋째 값은 기둥 높이(지붕이 빽빽한 마을)
   function site() {

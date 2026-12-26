@@ -64,5 +64,5 @@ const Maps = (() => {
   }
   function depart() { const m = MAPS[at]; if (!opened) return; if (!choose(m.key)) { Snd.deny(); go.classList.remove('no2'); void go.offsetWidth; go.classList.add('no2'); return; } close(true); }
   function close(ok) { if (!opened) return; opened = false; clearTimeout(tm); Snd.click(); if (ok) { modal(''); if (goF) goF(); else { startDemo(); ask(() => begin()); } } else { startDemo(); if (backF) backF(); } }
-  return { get cur() { return MAP; }, get all() { return MAPS; }, use, apply, want, choose, unlocked, record, news, best: k => rec()[k] || 0, open, close, get opened() { return opened; }, sketch, shoot };
+  return { get cur() { return MAP; }, get all() { return MAPS; }, use, apply, want, choose, unlocked, record, news, best: k => rec()[k] || 0, open, close, get opened() { return opened; }, sketch, shoot, shot: m => shotOf(m) || sketch(m) };
 })();

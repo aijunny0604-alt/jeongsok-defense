@@ -41,13 +41,13 @@ const Act = (() => {
   /* 흐름: 바쁘게 누르는 게임이 아니다. 필살기는 2.4초에 하나씩 차례로 나가 동작이 보이고, 급소는 가끔만 뜬다 */
   function tick(dt) {
     if (fireH && G.mode === 'play' && !G.demo && G.ammo >= 1) tapFire();
-    if (G.demo || G.mode !== 'play') return; const L = bads(), on = L.length > 0;
+    if (G.demo || G.mode !== 'play') return; Daily.tick(); Coach.tick(dt); const L = bads(), on = L.length > 0;
     if (on) for (const u of G.units) if (can(u) && !(u.sp >= 1)) { u.sp = Math.min(1, (u.sp || 0) + dt / (15 + U[u.id].t * 2.5)); if (u.sp >= 1) { Snd.at(u.x, u.y); Snd.level(3); if (!load('spec')) { store('spec', 1); toast(KE('노란 고리가 찬 무기는 큰 한 방 준비 끝! 직접 누르면 1.5배', `A gold ring means a weapon's big shot is ready! Tap it yourself for 1.5x damage`), 4200); } } }
-    if (on && auto && G.ammo >= Silo.cap() && !fireH && (G.amT = (G.amT || 0) - dt) <= 0) { G.amT = Silo.beat(); tapFire(); } // 다 찬 미사일은 저절로 하나씩
+    if (on && auto && !Coach.tap && G.ammo >= Silo.cap() && !fireH && (G.amT = (G.amT || 0) - dt) <= 0) { G.amT = Silo.beat(); tapFire(); } // 다 찬 미사일은 저절로 하나씩
     if (on && auto) { G.spT = (G.spT || 0) - dt; for (const u of G.units) if (ready(u)) { u.rt = (u.rt || 0) + dt; if (u.rt > AUTO && G.spT <= 0) { G.spT = 2.4; use(u); } } if (G.cd <= 0 && (L.length > 3 || G.boss)) { if ((G.skT = (G.skT || 0) + dt) > 6 && !Cast.on) { G.skT = 0; hole(); } } else G.skT = 0; }
     if (G.aim && (G.aim.t += dt) > .7) G.aim = null;
     const w = G.weak; if (w) { if (w.done) { if ((w.done -= dt) <= 0) G.weak = null; } else if ((w.t += dt) > w.d * 1.22 || w.c.dead) { if (!w.c.dead) G.perf = 0; G.weak = null; } }
-    else if (on && G.wave > 1 && (G.weakT = (G.weakT ?? 4) - dt) < 0 && !(G.boss && G.boss.st !== 'fight')) { G.weakT = rnd(16, 24); const V = L.filter(c => c.s > 110 && c.s < LEN - 170 && !c.pm && !Boss.hide(c)).sort((a, b) => (b.block || 0) - (a.block || 0) || b.hp - a.hp)[0]; if (V) { G.weak = { c: V, t: 0, d: 3 }; Snd.at(...(q => [q.x, q.y])(pos(V.s, V.off))); Snd.latch(); if (!load('weak') && !G.weakTip) { G.weakTip = 1; toast(KE('과녁을 누르면 미사일이 급소로! 길이 뚫린다', 'Tap the target to send a missile to the weak spot!'), 4200); } } }
+    else if (on && G.wave > 1 && (G.weakT = (G.weakT ?? 4) - dt) < 0 && !(G.boss && G.boss.st !== 'fight')) { G.weakT = rnd(16, 24); const V = L.filter(c => c.s > 110 && c.s < LEN - 170 && !c.pm && !Boss.hide(c)).sort((a, b) => (b.block || 0) - (a.block || 0) || b.hp - a.hp)[0]; if (V) { G.weak = { c: V, t: 0, d: 3 }; Snd.at(...(q => [q.x, q.y])(pos(V.s, V.off))); Snd.latch(); if (!load('weak') && !Coach.on && !G.weakTip) { G.weakTip = 1; toast(KE('과녁을 누르면 미사일이 급소로! 길이 뚫린다', 'Tap the target to send a missile to the weak spot!'), 4200); } } }
   }
   /* ---- 그리기: 무기 고리와 급소 과녁 ---- */
   function draw(g) {

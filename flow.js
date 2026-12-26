@@ -64,7 +64,7 @@ const Flow = {
     if (G.cleared && !G.show && !G.won && G.wave && G.wave % 5 === 0 && G.perkAt !== G.wave) { G.perkAt = G.wave; later(1, () => Perk.offer(KE('특기 고르기', 'Pick a Perk'))); } // 5구간마다. 싸움 화면 그대로, 고를 때까지 정비 시간이 멈춘다
     if (G.cleared && !G.show && G.chests.length && (G.chT = (G.chT || 0) + dt) > 1) { // 싸우는 중에는 고르게 하지 않는다. 지금 가장 쓸모 있는 것을 알아서 준다
       G.chT = 0; const g = G.chests.shift(), L = lootOffers(g), o = (G.life < 55 && L.find(q => q.key === 'heal')) || L.find(q => q.key === 'card') || L.find(q => q.key === 'up') || L[0]; Vault.stat('chests', 1); LOOT[o.key].use(o.v); Snd.coin(); toast(CHEST[g].name + ' : ' + o.name + ', ' + o.text, 2600); mid(); ui(); }
-    if ((G.fzT = (G.fzT || 0) - dt) < 0) { G.fzT = .4; if (!Pick.has('fuse')) { const id = Flow.fusable(); if (id) Flow.fuse(id); } }
+    if ((G.fzT = (G.fzT || 0) - dt) < 0) { G.fzT = .4; if (!Pick.has('fuse') && !Coach.on) { const id = Flow.fusable(); if (id) Flow.fuse(id); } }
   },
   /* 융합 미리 보기: 이 무기로 바꾸면 도로 위 전체 화력이 몇 % 오르내리나, 부대는 어떻게 되나 */
   peek(id, to) {

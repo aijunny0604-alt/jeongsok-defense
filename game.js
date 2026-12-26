@@ -59,7 +59,7 @@ const cam = { tr: 0, kx: 0, ky: 0, f: null, slow: 1, slowT: 0, stop: 0, flash: 0
 const heatN = 72, heatV = new Float32Array(heatN).fill(1);
 
 function fresh(demo, map) { // map: 이어하기에 저장된 맵. 없으면 고른 맵
-  Maps.apply(map);
+  for (const m of MAPS) if (m.p0) Object.assign(m, m.p0); Maps.apply(map); // 오늘의 도전이 바꿔 둔 목표를 되돌린다
   for (const k in FX) FX[k].length = 0; Fx.clear();
   heatV.fill(1); Object.assign(cam, { f: null, slowT: 0, stop: 0, tr: 0, bars: 0, flash: 0, e: 0, lines: 0, nextC: 4 });
   G = {
@@ -205,7 +205,7 @@ function nextWave() {
     const i = (w / 5 - 1) % BOSS.length; G.queue.splice(2, 0, 'boss' + i); banner(BOSS[i].n, KE('1차로 점거 중', 'Blocking the fast lane'), '#ff4a4a', 2.4); Snd.boss(); vms(KE('경고 : ', 'WARNING: ') + BOSS[i].n + KE(' 1차로 점거', ' took the fast lane')); trauma(.5);
   } else if (fin) { G.queue.splice(2, 0, 'final' + Stage.fin()); vms(KE('마지막 구간 : ', 'Final wave: ') + (Stage.duo() && !G.finI ? KE('보스 둘이 차례로 온다', 'two bosses, one after another') : Stage.boss() + KE(' 등장', ' appears'))); Snd.boss(); trauma(.4); } else banner(waveN(w), KE('1차로 정속충 접근', 'Lane hogs incoming'), '#ffffff', 1.3);
   if (w === 1 && Grow.help() < 1) later(1.5, () => toast(KE('순찰대가 지원 왔다! 정속충 체력 -', 'Backup patrol is here! Lane hog health -') + Math.round((1 - Grow.help()) * 100) + '%', 3600));
-  G.spGap = 8 / n; G.spT = .4; G.waveT = boss || fin ? 50 : 32; if (w === 1 && !G.demo && !load('tapped')) later(5, () => toast(KE('유도 미사일 단추를 누르면 알아서 조준해 쏜다', 'Tap the missile button. It aims by itself'), 4500)); ui();
+  G.spGap = 8 / n; G.spT = .4; G.waveT = boss || fin ? 50 : 32; if (w === 1 && !G.demo && !Coach.on && !load('tapped')) later(5, () => toast(KE('유도 미사일 단추를 누르면 알아서 조준해 쏜다', 'Tap the missile button. It aims by itself'), 4500)); ui();
 }
 function spawn(lane = 0) {
   const k = G.queue.shift(); if (!k) return;
@@ -220,7 +220,7 @@ function tick(dt) {
   if (G.queue.length && (G.spT -= dt) <= 0) { const q = G.queue[0], pm = BAD[q] && BAD[q].pm, l = G.rush && !pm && q !== 'race' && entry(1) > 62 && entry(0) <= 62 ? 1 : 0; if (pm || entry(l) > 62) { G.spT = G.spGap * rnd(.7, 1.3) + Rush.gap(); spawn(l); } else G.spT = .1; } // 러시는 두 차로로 들어와 정말 몰려온다. 킥라니는 차 사이로 끼어든다
   if ((G.inT -= dt) < 0) { G.inT = .2; const l = Math.floor(rnd(3)); if (G.cars.length < clamp(LEN * .041, 62, 86) && entry(l) > 46 && !(l === 0 && G.queue.length && G.spT < .35)) addCiv(IN, l); }
   // 정비하느라 손을 대고 있으면 시간이 멈춘다
-  if (!(prep() && (hold.c || G.sel >= 0 || Deal.busy || Mgr.open || Board.on || DeckP.on || Cast.on || Pick.has('perk')))) G.waveT -= dt; let alive = 0; for (const c of G.cars) { if (c.s > OUT || (c.rev && c.s < IN)) { c.dead = true; if (c.bad) escape(c); continue; } if (c.bad) alive++; } G.jam = alive; if (G.wave && !G.demo && !G.show) energy(dt);
+  if (!(prep() && (hold.c || G.sel >= 0 || Deal.busy || Mgr.open || Board.on || DeckP.on || Coach.hold || Cast.on || Pick.has('perk')))) G.waveT -= dt; let alive = 0; for (const c of G.cars) { if (c.s > OUT || (c.rev && c.s < IN)) { c.dead = true; if (c.bad) escape(c); continue; } if (c.bad) alive++; } G.jam = alive; if (G.wave && !G.demo && !G.show) energy(dt);
   if (G.wave && !G.cleared && !G.queue.length && !alive) {
     G.cleared = true; G.life = Math.min(100, G.life + BAL.heal); G.waveT = G.demo ? 4 : PREP; if (!G.demo && !G.spTip && G.wave > 2 && !freeCells().length) { const m = misplaced(); if (m) { G.spTip = 1; later(2.2, () => toast(m.u.name + KE(' : 빛나는 자리로 끌어 옮기면 ', ': drag it to the glowing spot for ') + m.s.n, 4200)); } } if (!G.demo) { Vault.prog('waves', 1); if (G.rush) later(.5, () => { if (G.rush) Rush.end(); }); } const r = Math.round((30 + G.wave * 7) * (1 + P('gold') * .3) * (MAP.coin || 1) * Grow.gold()); G.gold += r; Grow.wave(); Snd.clear(); if (G.wave % 3 === 0) ticket(1);
     const sv = Math.max(1, Math.round((110 - G.low) * .3 * G.cars.filter(c => !c.bad).length / 10)); G.saved += sv; if (!G.demo) { G.toast = 0; $('toast').hidden = true; drawDeck(); } G.rep = { a: Math.round(G.low), b: 110, sv, r, t: 0, d: 1.7 }; for (const c of G.cars) if (!c.bad) { c.boost = 4; if (Math.random() < .22) say(c, pick([KE('오늘은 일찍 들어간다!', 'Home early tonight!'), KE('길이 이렇게 넓었어?', 'Was this road always so wide?'), KE('뚫리니까 살겠네', 'Finally, I can breathe'), KE('1차로 비우니까 되네!', 'See? Clear the fast lane, it works!'), KE('고맙습니다!!', 'Thank you!!'), KE('기름값도 아꼈다', 'Saved gas, too')])); } Snd.vroom(); later(.25, () => Snd.vroom()); FX.ent.push({ k: 'wave', t: 0 });
@@ -252,9 +252,9 @@ function escape(c) { // 터널로 빠져나간 정속충은 다음 구간까지 
   const d = c.bk ? Boss.fled(c) : c.boss ? 40 : c.rev ? 7 : c.len > 45 ? 6 : 4; if (G.demo || G.show) return; G.life = Math.max(0, G.life - d); G.esc++; G.combo = 0; Snd.deny(); trauma(c.boss ? .8 : .22); const p = pos(c.rev ? 120 : LEN - 40, 0); text(p.x, p.y, KE('도주! 흐름 -', 'ESCAPED! Flow -') + d, 19, '#ff6a5c', 40); vms(c.name + KE(' 도주. 다음 구간도 막힌다', ' got away. Next wave gets jammed too'));
 }
 // 깜짝 카드: 전에는 뽑기권이었다. 뽑기방(mini.js)은 숨겨 두었고, 같은 확률로 카드가 바로 손에 들어온다
-function ticket(n) { if (G.demo) return; while (n-- > 0) { let q = rnd(100), t = 0; const r = [0, 52, 34, 12, 2]; while (t < 4 && (q -= r[t]) > 0) t++; const c = { id: pick(UNITS.filter(u => u.t === t)).id, holo: rollFin() }; c.fresh = collect(c); Deal.gift(c); } }
+function ticket(n) { if (G.demo) return; while (n-- > 0) { let q = rnd(100), t = 0; const r = [0, 52, 34, 12, 2]; while (t < 4 && (q -= r[t]) > 0) t++; const c = { id: pick(UNITS.filter(u => u.t === t)).id, holo: rollFin() }; c.fresh = G.daily ? false : collect(c); Deal.gift(c); } }
 function gameOver() {
-  if (!G.demo && !G.won) Grow.fail();
+  if (G.daily) { G.mode = 'over'; trauma(1); return Daily.end(0); } if (!G.demo && !G.won) Grow.fail();
   G.mode = 'over'; Snd.over(); Snd.boom(3); trauma(1); if (G.demo) { startDemo(); return; }
   Snd.music(false); G.bank = endRun(); showOver();
 }
@@ -263,7 +263,7 @@ function endRun() { // 판을 끝낸다: 기록, 임무, 금고
 }
 
 /* ---------- 5) 전투 ---------- */
-const power = () => (1 + P('dmg') * .3) * (1 + albumBonus()) * (1 + Goal.bonus()) * Grow.power();
+const power = () => (1 + P('dmg') * .3) * (G.daily ? 1 : (1 + albumBonus()) * (1 + Goal.bonus()) * Grow.power());
 const speed = () => (1 + P('spd') * .22) * (G.fever > 0 ? 1.7 : 1) * (G.boost > 0 ? 1.5 : 1);
 let HIT = null; // 폭발 중심. 맞은 차가 밀려날 쪽을 정한다
 /* 타격감: 맞는 순간 납작하게 눌리고(긴장) 멈칫한 뒤, 스프링처럼 튕겨 늘어났다가 출렁이며 가라앉는다(이완).
@@ -335,7 +335,7 @@ function misplaced() {
 }
 // 사거리 안에 도로가 얼마나 들어오나(0~1). 0에 가까우면 놓은 자리가 잘못됐다
 const covers = u => { const r = stat(u).r, k = u.cell + '|' + r; if (u.cvK !== k) { u.cvK = k; let n = 0, m = 0; for (let s = 60; s < LEN - 40; s += 24) { const p = pos(s, 0); m++; if (Math.hypot(p.x - u.x, p.y - u.y) < r) n++; } u.cv = n / m; } return u.cv; };
-const stat = u => { const f = u.f | 0, sp = u.cell === undefined || G.demo ? null : spotOf(u.cell), D = U[u.id], w = G.demo ? null : Grow.of(u.id); if (!f && !sp && !w) return D; if (u.st && u.st.f === f && u.st.id === u.id && u.st.at === u.cell) return u.st; return u.st = { ...D, f, at: u.cell, dmg: D.dmg * (sp && sp.dmg || 1) * (w ? w.dmg : 1), rate: D.rate * (1 + .12 * f) * (sp && sp.rate || 1) * (w ? w.rate : 1), r: D.r && D.r * (1 + .1 * f) * (sp && sp.r || 1) * (w ? w.r : 1), n: D.n && D.n + f, sp: D.sp && D.sp * (1 + .12 * f) }; };
+const stat = u => { const f = u.f | 0, sp = u.cell === undefined || G.demo ? null : spotOf(u.cell), D = U[u.id], w = G.demo || G.daily ? null : Grow.of(u.id); if (!f && !sp && !w) return D; if (u.st && u.st.f === f && u.st.id === u.id && u.st.at === u.cell) return u.st; return u.st = { ...D, f, at: u.cell, dmg: D.dmg * (sp && sp.dmg || 1) * (w ? w.dmg : 1), rate: D.rate * (1 + .12 * f) * (sp && sp.rate || 1) * (w ? w.rate : 1), r: D.r && D.r * (1 + .1 * f) * (sp && sp.r || 1) * (w ? w.r : 1), n: D.n && D.n + f, sp: D.sp && D.sp * (1 + .12 * f) }; };
 function unitTick(u, dt) {
   // 긴장: 쏘기 직전 몸을 움츠린다(ch 0→1). 이완: 쏘는 순간 스프링(k)이 튕기고 출렁이다 멈춘다
   const D = stat(u), gap = 1 / D.rate, wind = Math.min(.16 + D.t * .13, gap * .55); u.fire = Math.max(0, u.fire - dt * 4); if (u.pop > 0) u.pop -= dt;
@@ -451,7 +451,7 @@ const cost = () => Math.round((90 + G.packs * 10 + G.packs * G.packs * 3.2) * (1
 const odds = () => { const l = P('luck') * 2, o = [0, 19 + l * 2.6, 5 + l * 1.5, .9 + l * .42, .08 + l * .09]; o[0] = 100 - o[1] - o[2] - o[3] - o[4]; return o; };
 const LMAX = 10, HAND = 10, formOf = lv => lv >= 10 ? 3 : lv >= 6 ? 2 : lv >= 3 ? 1 : 0, lvMul = lv => Math.pow(BAL.lm, lv - 1), upCost = u => Math.round([20, 34, 64, 130, 280][U[u.id].t] * Math.pow(1.34, u.lv - 1)), FORM = ['', KE('1차 진화', 'Evolution 1'), KE('2차 진화', 'Evolution 2'), KE('최종 진화', 'Final Form')];
 function put(cell, id, o = {}) { // o: how 연출, holo, lv
-  const p = cellXY(cell), t = U[id].t, lv = Math.max(o.lv || 1, !G.demo && Grow.of(id) ? Grow.of(id).lv : 1), fl = o.fz ? .78 : .4, D = G.demo || !o.how ? .3 : fl + .5 + t * .07, u = G.units[cell] = { id, cell, ...p, aim: -Math.PI / 2, av: 0, ch: 0, k: 0, kv: 0, sq: 0, load: 1, drop: D, dropD: D, how: G.demo ? 0 : o.how, smK: fl / D, cd: .5 + rnd(.4), fire: 0, pop: 0, holo: +o.holo || 0, lv, f: formOf(lv), evo: 0 };
+  const p = cellXY(cell), t = U[id].t, lv = Math.max(o.lv || 1, !G.demo && !G.daily && Grow.of(id) ? Grow.of(id).lv : 1), fl = o.fz ? .78 : .4, D = G.demo || !o.how ? .3 : fl + .5 + t * .07, u = G.units[cell] = { id, cell, ...p, aim: -Math.PI / 2, av: 0, ch: 0, k: 0, kv: 0, sq: 0, load: 1, drop: D, dropD: D, how: G.demo ? 0 : o.how, smK: fl / D, cd: .5 + rnd(.4), fire: 0, pop: 0, holo: +o.holo || 0, lv, f: formOf(lv), evo: 0 };
   const c = TIERS[t].col; if (!o.how || G.demo) { FX.ring.push({ x: p.x, y: p.y, r: 8, R: 42 + t * 22, t: 0, d: .4, w: 5 + t * 2, c }); return u; }
   { const v = World.view, q = G.sf || { x: v.w / 2, y: v.h * .86 }; G.sf = null; u.fz = o.fz; u.a0 = World.lift(q.x, q.y); u.bend = (p.x > u.a0.x ? -1 : 1) * rnd(40, 95); } Snd.slide(1.5); later(.1, () => Snd.flip()); if (t > 1) Snd.charge();
   later(fl, () => { // 카드가 자리에 꽂히는 순간
@@ -476,11 +476,11 @@ function upgrade(i = G.sel) { const u = G.units[i]; if (G.mode !== 'play' || !u)
 const PITY = 8, rollFin = () => { const x = Math.random(); return x < .006 ? 2 : x < .046 ? 1 : 0; }, drawTier = min => { let o = odds().map((v, t) => t < min ? 0 : v), x = rnd(o.reduce((a, b) => a + b)), t = 0; while (t < 4 && (x -= o[t]) > 0) t++; return t; };
 const card = (min = 0) => { const t = drawTier(min); return { id: pick(UNITS.filter(u => u.t === t)).id, holo: rollFin() }; };
 function deckCard(min) { // 전투 중 팩: 내 덱에서 등급 확률대로 뽑는다. 종류가 4개보다 적으면 기본 무기로 채운다
-  const L = Vault.deck().map(unck), o = odds(); for (const u of UNITS) { if (new Set(L.map(c => c.id)).size >= 4) break; if (!L.some(c => c.id === u.id)) L.push({ id: u.id, holo: 0 }); }
+  const L = (G.daily ? G.daily.deck : Vault.deck()).map(unck), o = odds(); for (const u of UNITS) { if (new Set(L.map(c => c.id)).size >= 4) break; if (!L.some(c => c.id === u.id)) L.push({ id: u.id, holo: 0 }); }
   if (!freeCells().length && Math.random() < .5) { const F = G.units.filter(u => u && u.lv < LMAX && U[u.id].t >= min && L.some(c => c.id === u.id)); if (F.length) { const u = pick(F); return { id: u.id, holo: Math.max(L.find(c => c.id === u.id).holo | 0, rollFin()) }; } } // 자리가 다 차면 놓아 둔 무기가 더 잘 나온다. 겹치면 바로 레벨이 오른다
   let x = rnd(L.reduce((a, c) => a + o[U[c.id].t], 0)), c = L[0]; for (c of L) if ((x -= o[U[c.id].t]) <= 0) break; return { id: c.id, holo: Math.max(c.holo | 0, rollFin()) };
 }
-function rollPack() { G.packs++; if (!G.demo) Vault.prog('packs', 1); const last = ++G.pity >= PITY, a = [0, 0, 0, 0, last ? 3 : 1].map((m, i) => i < 4 ? deckCard(m) : card(m)).sort((x, y) => U[x.id].t - U[y.id].t); if (U[a[4].id].t > 2) G.pity = 0; for (const c of a) c.fresh = collect(c); return a; }
+function rollPack() { G.packs++; if (!G.demo) Vault.prog('packs', 1); const last = ++G.pity >= PITY, a = [0, 0, 0, 0, last ? 3 : 1].map((m, i) => i < 4 ? deckCard(m) : card(m)).sort((x, y) => U[x.id].t - U[y.id].t); if (U[a[4].id].t > 2) G.pity = 0; for (const c of a) c.fresh = G.daily ? false : collect(c); return a; }
 const cashV = c => Math.max(1, Math.round(sellV({ id: c.id }) / 2)); // 손패 카드 값: 팩을 사서 되파는 게 이득이 되지 않게 절반
 const earn = v => { G.gold += v; G.sp = (G.sp || 0) - v; }; // 판 값. 이번 구간에 쓴 코인에서 뺀다
 function buyPack() { const c = cost(); if (G.gold < c) return null; G.gold -= c; G.sp = (G.sp || 0) + c; const a = rollPack(); mid(a); return a; }
