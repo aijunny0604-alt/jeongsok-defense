@@ -44,12 +44,13 @@ const Rush = {
   }
 };
 
-/* ---------- 보물상자와 융합도 같은 띠로 고른다. 황금 상자만 예전처럼 크게 연다 ---------- */
+/* ---------- 융합은 띠로 고른다(시간 제한 없음). 보물상자는 저절로 받고, 맵을 깬 뒤에만 크게 연다 ---------- */
 const FCOL = ['#e8efe9', '#7fd0ff', '#d9a2ff', '#ffd35a', '#ff8a5c'];
 const Flow = {
   tick(dt) {
     Pick.tick(dt); if (G.demo) return;
-    if (G.cleared && !G.show && G.chests.length && G.chests[0] < 2 && !Pick.has('chest') && (G.chT = (G.chT || 0) + dt) > 1) { G.chT = 0; const g = G.chests[0], L = lootOffers(g); Vault.stat('chests', 1); G.waveT = Math.max(G.waveT, 3); Snd.clear(); Pick.push({ k: 'chest', T: 8, t0: CHEST[g].name, t1: '하나만 챙기자', col: CHEST[g].col, o: L.map(o => ({ n: o.name, d: o.text, c: '#ffe9a8' })), cb: i => { const o = L[i]; G.chests.shift(); LOOT[o.key].use(o.v); Snd.coin(); toast(o.name + ' : ' + o.text, 2200); if (G.cleared) mid(); ui(); } }); }
+    if (G.cleared && !G.show && G.chests.length && (G.chT = (G.chT || 0) + dt) > 1) { // 싸우는 중에는 고르게 하지 않는다. 지금 가장 쓸모 있는 것을 알아서 준다
+      G.chT = 0; const g = G.chests.shift(), L = lootOffers(g), o = (G.life < 55 && L.find(q => q.key === 'heal')) || L.find(q => q.key === 'card') || L.find(q => q.key === 'up') || L[0]; Vault.stat('chests', 1); LOOT[o.key].use(o.v); Snd.coin(); toast(CHEST[g].name + ' : ' + o.name + ', ' + o.text, 2600); mid(); ui(); }
     if ((G.fzT = (G.fzT || 0) - dt) < 0) { G.fzT = .4; if (!Pick.has('fuse')) { const id = Flow.fusable(); if (id) Flow.fuse(id); } }
   },
   fusable() { const n = {}; for (const u of G.units) if (u && u.lv < 3 && u.drop <= 0 && !(u.evo > 0) && U[u.id].t < 4 && (n[u.id] = (n[u.id] || 0) + 1) >= 3) return u.id; return null; },

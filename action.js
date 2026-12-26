@@ -1,7 +1,7 @@
 'use strict';
 /* 손맛: 보고만 있지 않게 하는 두 가지 액션과 전투 정보판.
    필살기 Act.use(u): 3레벨(1차 진화)부터 무기마다 게이지(u.sp 0~1)가 찬다. 다 차면 그 무기를 눌러 터뜨린다. 효과는 부대마다 다르다.
-   가만두면 3.5초 뒤 저절로 나가고, 직접 누르면 1.5배 세다(멈춤 메뉴에서 자동을 끌 수 있다). 폭격도 저절로 쓴다.
+   가만두면 3.5초 뒤 저절로 나가고, 직접 누르면 1.5배 세다(멈춤 메뉴에서 자동을 끌 수 있다). 싱크홀도 저절로 쓴다(6초 기다린다).
    유도 미사일: 단추(#amo)로만 쏜다. 겨냥은 저절로 된다(aim). 단추가 남은 발수·장전·장전 중을 보여 준다. 꾹 누르면 이어 쏜다.
    급소 G.weak: 길을 가장 많이 막은 차에 과녁이 뜬다. 과녁이나 미사일 단추를 누르면 공짜 유도 미사일이 날아가(press) 큰 피해·밀치기·흐름 회복(land). 고리가 겹칠 때면 퍼펙트.
    정보판: 연쇄 게이지, 구간 진행 띠, 속도 단추 */
@@ -38,14 +38,16 @@ const Act = (() => {
     let b = null, bs = -1e9; for (const c of bads()) { if (c.s <= 0 || c.dead || Boss.hide(c)) continue; const q = (c.bk || c.boss ? 60 : 0) + (c.block || 0) * 12 + c.s / LEN * 20; if (q > bs) { bs = q; b = c; } } if (b) G.aim = { c: b, t: 0 }; return b;
   }
   const empty = () => { Snd.deny(); buzz(10); if (am) { am.classList.remove('emp'); void am.offsetWidth; am.classList.add('emp'); } };
+  /* 흐름: 바쁘게 누르는 게임이 아니다. 필살기는 2.4초에 하나씩 차례로 나가 동작이 보이고, 급소는 가끔만 뜬다 */
   function tick(dt) {
     if (fireH && G.mode === 'play' && !G.demo && G.ammo >= 1) tapFire();
     if (G.demo || G.mode !== 'play') return; const L = bads(), on = L.length > 0;
     if (on) for (const u of G.units) if (can(u) && !(u.sp >= 1)) { u.sp = Math.min(1, (u.sp || 0) + dt / (15 + U[u.id].t * 2.5)); if (u.sp >= 1) { Snd.at(u.x, u.y); Snd.level(3); if (!load('spec')) { store('spec', 1); toast('고리가 찬 무기를 직접 누르면 필살기가 1.5배!', 4200); } } }
-    if (on && auto) { G.spT = (G.spT || 0) - dt; for (const u of G.units) if (ready(u)) { u.rt = (u.rt || 0) + dt; if (u.rt > AUTO && G.spT <= 0) { G.spT = .7; use(u); } } if (G.cd <= 0 && (L.length > 3 || G.boss)) { if ((G.skT = (G.skT || 0) + dt) > 4) { G.skT = 0; skill(); } } else G.skT = 0; }
+    if (on && auto && G.ammo >= 6 + P('tap') * 2 && !fireH && (G.amT = (G.amT || 0) - dt) <= 0) { G.amT = 2.2; tapFire(); } // 다 찬 미사일은 저절로 하나씩
+    if (on && auto) { G.spT = (G.spT || 0) - dt; for (const u of G.units) if (ready(u)) { u.rt = (u.rt || 0) + dt; if (u.rt > AUTO && G.spT <= 0) { G.spT = 2.4; use(u); } } if (G.cd <= 0 && (L.length > 3 || G.boss)) { if ((G.skT = (G.skT || 0) + dt) > 6 && !Cast.on) { G.skT = 0; hole(); } } else G.skT = 0; }
     if (G.aim && (G.aim.t += dt) > .7) G.aim = null;
     const w = G.weak; if (w) { if (w.done) { if ((w.done -= dt) <= 0) G.weak = null; } else if ((w.t += dt) > w.d * 1.22 || w.c.dead) { if (!w.c.dead) G.perf = 0; G.weak = null; } }
-    else if (on && G.wave > 1 && (G.weakT = (G.weakT ?? 4) - dt) < 0 && !(G.boss && G.boss.st !== 'fight')) { G.weakT = rnd(5.5, 8.5); const V = L.filter(c => c.s > 110 && c.s < LEN - 170 && !c.pm && !Boss.hide(c)).sort((a, b) => (b.block || 0) - (a.block || 0) || b.hp - a.hp)[0]; if (V) { G.weak = { c: V, t: 0, d: 1.9 }; Snd.at(...(q => [q.x, q.y])(pos(V.s, V.off))); Snd.latch(); if (!load('weak') && !G.weakTip) { G.weakTip = 1; toast('과녁을 누르면 미사일이 급소로! 길이 뚫린다', 4200); } } }
+    else if (on && G.wave > 1 && (G.weakT = (G.weakT ?? 4) - dt) < 0 && !(G.boss && G.boss.st !== 'fight')) { G.weakT = rnd(16, 24); const V = L.filter(c => c.s > 110 && c.s < LEN - 170 && !c.pm && !Boss.hide(c)).sort((a, b) => (b.block || 0) - (a.block || 0) || b.hp - a.hp)[0]; if (V) { G.weak = { c: V, t: 0, d: 3 }; Snd.at(...(q => [q.x, q.y])(pos(V.s, V.off))); Snd.latch(); if (!load('weak') && !G.weakTip) { G.weakTip = 1; toast('과녁을 누르면 미사일이 급소로! 길이 뚫린다', 4200); } } }
   }
   /* ---- 그리기: 무기 고리와 급소 과녁 ---- */
   function draw(g) {
