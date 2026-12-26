@@ -202,6 +202,7 @@ function nextWave() {
   if (boss) {
     const i = (w / 5 - 1) % BOSS.length; G.queue.splice(2, 0, 'boss' + i); banner(BOSS[i].n, '1차로 점거 중', '#ff4a4a', 2.4); Snd.boss(); vms('경고 : ' + BOSS[i].n + ' 1차로 점거'); trauma(.5);
   } else if (fin) { G.queue.splice(2, 0, 'final' + Stage.fin()); vms('마지막 구간 : ' + (Stage.duo() && !G.finI ? '보스 둘이 차례로 온다' : Stage.boss() + ' 등장')); Snd.boss(); trauma(.4); } else banner(w + '구간', '1차로 정속충 접근', '#ffffff', 1.3);
+  if (w === 1 && Grow.help() < 1) later(1.5, () => toast('순찰대가 지원 왔다! 정속충 체력 -' + Math.round((1 - Grow.help()) * 100) + '%', 3600));
   G.spGap = 8 / n; G.spT = .4; G.waveT = boss || fin ? 50 : 32; if (w === 1 && !G.demo && !load('tapped')) later(5, () => toast('유도 미사일 단추를 누르면 알아서 조준해 쏜다', 4500)); ui();
 }
 function spawn() {
@@ -218,7 +219,7 @@ function tick(dt) {
   if ((G.inT -= dt) < 0) { G.inT = .2; const l = Math.floor(rnd(3)); if (G.cars.length < clamp(LEN * .041, 62, 86) && entry(l) > 46 && !(l === 0 && G.queue.length && G.spT < .35)) addCiv(IN, l); }
   G.waveT -= dt; let alive = 0; for (const c of G.cars) { if (c.s > OUT || (c.rev && c.s < IN)) { c.dead = true; if (c.bad) escape(c); continue; } if (c.bad) alive++; } G.jam = alive; if (G.wave && !G.demo && !G.show) energy(dt);
   if (G.wave && !G.cleared && !G.queue.length && !alive) {
-    G.cleared = true; G.life = Math.min(100, G.life + BAL.heal); G.waveT = clamp(G.waveT, 4.5, 5.5); if (!G.demo) { Vault.prog('waves', 1); if (G.rush) later(.5, () => { if (G.rush) Rush.end(); }); } const r = Math.round((30 + G.wave * 7) * (1 + P('gold') * .3) * (MAP.coin || 1) * Grow.gold()); G.gold += r; Grow.wave(); Snd.clear(); if (G.wave % 3 === 0) ticket(1);
+    G.cleared = true; G.life = Math.min(100, G.life + BAL.heal); G.waveT = clamp(G.waveT, 4.5, 5.5); if (!G.demo && !G.spTip && G.wave > 2 && !freeCells().length) { const m = misplaced(); if (m) { G.spTip = 1; later(2.2, () => toast(m.u.name + ' : 빛나는 자리로 끌어 옮기면 ' + m.s.n, 4200)); } } if (!G.demo) { Vault.prog('waves', 1); if (G.rush) later(.5, () => { if (G.rush) Rush.end(); }); } const r = Math.round((30 + G.wave * 7) * (1 + P('gold') * .3) * (MAP.coin || 1) * Grow.gold()); G.gold += r; Grow.wave(); Snd.clear(); if (G.wave % 3 === 0) ticket(1);
     const sv = Math.max(1, Math.round((110 - G.low) * .3 * G.cars.filter(c => !c.bad).length / 10)); G.saved += sv; if (!G.demo) { G.toast = 0; $('toast').hidden = true; drawDeck(); } G.rep = { a: Math.round(G.low), b: 110, sv, r, t: 0, d: 1.7 }; for (const c of G.cars) if (!c.bad) { c.boost = 4; if (Math.random() < .22) say(c, pick(['오늘은 일찍 들어간다!', '길이 이렇게 넓었어?', '뚫리니까 살겠네', '1차로 비우니까 되네!', '고맙습니다!!', '기름값도 아꼈다'])); } Snd.vroom(); later(.25, () => Snd.vroom()); FX.ent.push({ k: 'wave', t: 0 });
   }
   if (G.waveT <= 0 && (G.boss || G.queue.some(k => k.startsWith('final'))) && !G.demo && !G.won && G.wave >= MAP.goal) G.waveT = .5; // 최종 보스가 살아 있거나 아직 올 보스가 있으면 다음 구간으로 넘어가지 않는다
@@ -248,6 +249,7 @@ function escape(c) { // 터널로 빠져나간 정속충은 다음 구간까지 
 }
 function ticket(n) { if (G.demo) return; G.tick += n; toast('뽑기권 +' + n); }
 function gameOver() {
+  if (!G.demo && !G.won) Grow.fail();
   G.mode = 'over'; Snd.over(); Snd.boom(3); trauma(1); if (G.demo) { startDemo(); return; }
   Snd.music(false); G.bank = endRun(); showOver();
 }
@@ -310,9 +312,15 @@ function target(u, r) {
 }
 const KICK = { bullet: .32, laser: .3, flame: .3, beam: .4, flash: .8, wave: 1.1, lob: 1.3, missile: 1.2, hook: 1.2, chain: 1, rail: 2.1, saw: 1.4, ram: 1.1, drone: .9, strike: 1.9 };
 /* 명당: 맵마다 정해진 몇 자리는 보너스가 붙는다. 무엇을 어디에 세울지가 첫 번째 고민거리다 */
-const SPOT = [{ n: '피해 +30%', s: '피해', col: '#ff5a3c', dmg: 1.3 }, { n: '연사 +25%', s: '연사', col: '#ffd21f', rate: 1.25 }, { n: '사거리 +35%', s: '사거리', col: '#46c8ff', r: 1.35 }];
+const SPOT = [{ n: '피해 +80%', s: '피해', col: '#ff5a3c', dmg: 1.8 }, { n: '연사 +60%', s: '연사', col: '#ffd21f', rate: 1.6 }, { n: '사거리 +50%', s: '사거리', col: '#46c8ff', r: 1.5 }];
 let spK = '', spL = []; function spotOf(i) { // 단계마다 고루 나눠 둔다. 같은 맵이면 언제나 같은 자리
   const k = MAP.key + CELLS.length; if (k !== spK) { spK = k; spL = Array(CELLS.length).fill(-1); let h = 7; for (const c of k) h = Math.imul(h, 31) + c.charCodeAt(0) >>> 0; const rn = n => (h = Math.imul(h ^ h >>> 15, 2246822519) + 1013 >>> 0, h % n); let a = 0, j = rn(3); STAGE.forEach(([, b], g) => { const n = g ? 2 : 3, w = (b - a) / n; for (let q = 0; q < n && w >= 1; q++) spL[Math.min(b - 1, Math.floor(a + q * w + rn(Math.floor(w))))] = j++ % 3; a = Math.max(a, b); }); } return SPOT[spL[i]] || null;
+}
+/* 자리 훈수: 명당 밖의 가장 센 무기가 명당(피해·연사)에 선 무기보다 뚜렷이 세면 알려 준다 */
+function misplaced() {
+  const pw = u => { const D = U[u.id]; return D.dmg * (D.n || 1) * D.rate * lvMul(u.lv); }; let a = null, b = null, s = null;
+  for (let i = 0; i < CELLS.length; i++) { if (!openCell(i)) continue; const u = G.units[i], q = spotOf(i); if (q && !q.r) { const v = u ? pw(u) : 0; if (!s || v < b) { b = v; s = q; } } else if (u && (!a || pw(u) > pw(a))) a = u; }
+  return a && s && pw(a) > b * 1.4 ? { u: U[a.id], s } : null;
 }
 const stat = u => { const f = u.f | 0, sp = u.cell === undefined || G.demo ? null : spotOf(u.cell), D = U[u.id], w = G.demo ? null : Grow.of(u.id); if (!f && !sp && !w) return D; if (u.st && u.st.f === f && u.st.id === u.id && u.st.at === u.cell) return u.st; return u.st = { ...D, f, at: u.cell, dmg: D.dmg * (sp && sp.dmg || 1) * (w ? w.dmg : 1), rate: D.rate * (1 + .12 * f) * (sp && sp.rate || 1) * (w ? w.rate : 1), r: D.r && D.r * (1 + .1 * f) * (sp && sp.r || 1) * (w ? w.r : 1), n: D.n && D.n + f, sp: D.sp && D.sp * (1 + .12 * f) }; };
 function unitTick(u, dt) {

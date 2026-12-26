@@ -11,7 +11,7 @@ const SQUAD = [
   { key: 'sky', name: '폭격 부대', col: '#ff6a3d', ids: ['msl1', 'msl2', 'msl6', 'heli', 'drone', 'nuke'] },
   { key: 'volt', name: '번개 부대', col: '#4fc4ff', ids: ['beam', 'cam', 'zap', 'rail', 'laser', 'sat'] },
   { key: 'iron', name: '강철 부대', col: '#ffc62b', ids: ['horn', 'cone', 'cop', 'fire', 'tow', 'saw', 'dump', 'lord'] }
-], SQB = n => n >= 5 ? .5 : n >= 3 ? .25 : n >= 2 ? .1 : 0, squadOf = id => SQUAD.findIndex(s => s.ids.includes(id));
+], SQB = n => n >= 5 ? .65 : n >= 3 ? .35 : n >= 2 ? .15 : 0, squadOf = id => SQUAD.findIndex(s => s.ids.includes(id));
 const squadCount = L => { const S = SQUAD.map(() => new Set()); for (const c of L) if (c) { const i = squadOf(c.id); if (i >= 0) S[i].add(c.id); } return S.map(s => s.size); };
 
 const Vault = (() => {

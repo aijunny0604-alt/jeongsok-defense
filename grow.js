@@ -14,7 +14,7 @@ const Grow = (() => {
     ['luck', '금손', '보스가 좋은 카드를 떨어뜨린다', 10, 3], ['exp', '눈썰미', '무기 경험치 +5%', 10, 3]];
   const GROUP = ['화력', '살림', '지휘', '운'];
   const MODS = [['fast', '과속 단속', '정속충이 18% 빠르게 지나간다'], ['hard', '강철 차체', '체력 +30%, 대신 코인 +25%'], ['crowd', '명절 대이동', '정속충이 30% 더 온다'], ['cold', '방전', '참교육이 느리게 찬다. 직접 쏘는 유도탄은 2배'], ['poor', '긴축 재정', '구간 코인 -20%, 무기 경험치 +40%'], ['big', '화물 연대', '트럭과 버스가 몰려온다']];
-  const d = { w: {}, px: 0, sk: {}, tiers: {}, day: '', h: {}, c: {}, hon: '', ...(load('grow') || {}) }; for (const k of ['w', 'sk', 'tiers', 'h', 'c']) if (!d[k] || typeof d[k] !== 'object') d[k] = {};
+  const d = { w: {}, px: 0, sk: {}, tiers: {}, day: '', h: {}, c: {}, fl: {}, hon: '', ...(load('grow') || {}) }; for (const k of ['w', 'sk', 'tiers', 'h', 'c', 'fl']) if (!d[k] || typeof d[k] !== 'object') d[k] = {};
   if (!load('grow') && best.total) d.px = best.total * 2; // 육성이 생기기 전부터 달려 온 사람은 그만큼 레벨을 받고 시작한다
   const save = () => { memo = {}; store('grow', d); }; let memo = {};
   const lvOf = (x, f, max = 999) => { let l = 1; while (l < max && x >= f(l)) x -= f(l++); return { lv: l, x: l >= max ? 0 : x, n: f(l) }; };
@@ -27,7 +27,9 @@ const Grow = (() => {
   const top = k => d.tiers[k] === undefined ? (Stage.of(k) ? 1 : 0) : d.tiers[k] + 1, sel = k => Math.min(top(k), d.sel && d.sel[k] !== undefined ? d.sel[k] : top(k)), pickTier = (k, n) => { d.sel = { ...(d.sel || {}), [k]: Math.max(0, Math.min(top(k), n)) }; save(); };
   const mods = (k, n) => { if (n < 1) return []; const i = MAPS.findIndex(m => m.key === k), a = (i + n) % MODS.length, L = [a]; if (n > 5) L.push((a + 1 + n % (MODS.length - 1)) % MODS.length); return [...new Set(L)].map(q => MODS[q]); };
   const tierN = n => n ? '정체 ' + n + '단계' : '보통', has = m => !!(G.tier && !G.demo && G.mods && G.mods.includes(m)), T = () => G.demo ? 0 : G.tier | 0;
-  const start = () => { G.tier = sel(MAP.key); G.mods = mods(MAP.key, G.tier).map(m => m[0]); G.gw = 0; };
+  // 순찰대 지원: 같은 맵에서 두 번 넘게 지면 한 번마다 체력 8%씩(30%까지) 깎아 준다. 깨면 사라진다
+  const relief = () => 1 - Math.min(.3, Math.max(0, (d.fl[MAP.key] | 0) - 1) * .08), help = () => G.demo ? 1 : G.help ??= relief(), fail = () => { d.fl[MAP.key] = (d.fl[MAP.key] | 0) + 1; store('grow', d); };
+  const start = () => { G.tier = sel(MAP.key); G.mods = mods(MAP.key, G.tier).map(m => m[0]); G.gw = 0; G.help = relief(); };
   /* ---- 보스가 떨어뜨리는 카드 ---- */
   const odds = n => { const q = 1 + n * .22 + (sk('luck') + bf('luck')) * .06, a = [55, 32, 11, 1.8, .2].map((v, t) => v * Math.pow(q, t)), s = a.reduce((x, y) => x + y); return a.map(v => v / s * 100); };
   function roll(n) { let x = Math.random() * 100, t = 0; const o = odds(n); while (t < 4 && (x -= o[t]) > 0) t++; const y = Math.random() * 100, h = y < .6 + n * .15 ? 2 : y < 5 + n ? 1 : 0; const c = { id: pick(UNITS.filter(u => u.t === t)).id, holo: h }; c.fresh = Vault.add(c); return c; }
@@ -62,7 +64,7 @@ const Grow = (() => {
     const m = {}; for (const u of g.units || []) { if (!u) continue; const id = Array.isArray(u) ? u[0] : u.id; if (U[id]) m[id] = (m[id] || 0) + Math.sqrt(Array.isArray(u) ? 100 : (u.dm || 0) + 1); } const s = Object.values(m).reduce((a, b) => a + b, 0) || 1;
     const pool = w * 24 * (1 + n * .35) * (win ? 1.5 : 1) * (poor ? 1.4 : 1) * (1 + sk('exp') * .05 + bf('exp')), px = Math.round(w * 12 * (1 + n * .2) + (win ? 120 * (1 + n * .3) : 0)), res = { drop: [] };
     for (const id in m) { const x = Math.round(pool * m[id] / s), was = wx(id).lv, q = acc.w[id] || (acc.w[id] = { x: 0, was }); d.w[id] = (d.w[id] || 0) + x; q.x += x; } d.px += px; acc.px += px;
-    if (win) { const key = g.map || MAP.key, first = d.tiers[key] === undefined || d.tiers[key] < n; if (first) d.tiers[key] = n; res.open = first ? n + 1 : 0; if (first && d.sel) delete d.sel[key]; let k = 1 + (first && n ? 1 : 0); if (d.day !== today()) { d.day = today(); k++; res.day = 1; } while (k--) res.drop.push(roll(n)); if ((g.low1 ?? 100) >= 80) d.c.neat = cn('neat') + 1; }
+    if (win) { const key = g.map || MAP.key; delete d.fl[key]; const first = d.tiers[key] === undefined || d.tiers[key] < n; if (first) d.tiers[key] = n; res.open = first ? n + 1 : 0; if (first && d.sel) delete d.sel[key]; let k = 1 + (first && n ? 1 : 0); if (d.day !== today()) { d.day = today(); k++; res.day = 1; } while (k--) res.drop.push(roll(n)); if ((g.low1 ?? 100) >= 80) d.c.neat = cn('neat') + 1; }
     save(); return out(res);
   }
   const spareN = id => [0, 1, 2].reduce((a, h) => { const c = { id, holo: h }, k = ck(c); return a + Math.max(0, Math.min(Vault.spare(k), Vault.count(k) - 1)); }, 0);
@@ -101,6 +103,7 @@ const Grow = (() => {
   }
   function tips() { // 졌을 때 지금 바로 할 수 있는 일을 단추로 보여 준다
     const I = { up: '<path d="M12 4l7 8h-4v7H9v-7H5z"/>', card: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 9h6M9 13h6"/>', shop: '<path d="M4 8h16l-1 12H5zM8 8a4 4 0 0 1 8 0"/>', star: '<path d="M12 3l2.700 6 6.300.700-4.700 4.300 1.300 6.400L12 17.200 6.400 20.400l1.300-6.400L3 9.700 9.300 9z"/>', map: '<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/>' }, L = [], back = f => () => { Snd.click(); Over.close(); f(); };
+    const bad = misplaced(); if (bad) L.push(['map', bad.u.name + ', 명당에 세우지 않았다', '가장 센 무기를 빛나는 자리로 끌어 옮기면 ' + bad.s.n, '다시 도전', () => $('again').click()]);
     const p = left(); if (p) L.push(['up', '특기 점수 ' + p + '점이 남았다', '화력이나 평정심을 찍으면 바로 강해진다', '찍기', back(() => open(null, 's'))]);
     const f = UNITS.filter(u => wx(u.id).lv < WMAX && feedX(u.id)).sort((a, b) => feedX(b.id) - feedX(a.id))[0]; if (f) L.push(['star', U[f.id].name + ' 키우기', '겹치는 카드 ' + spareN(f.id) + '장이 있다. 경험치 +' + num(feedX(f.id)), '먹이기', back(() => { open_ = f.id; open(null, 'w'); })]);
     if (Vault.unlocked('deck')) { const now = Vault.deck(), pw = K => K.reduce((a, k) => a + Math.pow(2.1, U[unck(k).id].t) * FIN[unck(k).holo].x, 0), r = Vault.RECO.map(q => [q, Vault.recommend(q.key)]).sort((a, b) => pw(b[1]) - pw(a[1]))[0]; if (r && pw(r[1]) > pw(now) * 1.15) L.push(['card', '더 센 덱을 짤 수 있다', '가진 카드로 ' + r[0].name + ' 덱을 추천한다', '덱 보기', back(() => go2('deck'))]); }
@@ -110,6 +113,6 @@ const Grow = (() => {
     let e = $('oTips'); if (!e) { e = document.createElement('div'); e.id = 'oTips'; $('oGrow') && !$('oGrow').hidden ? $('oGrow').before(e) : $('oGoal').before(e); } e.hidden = !L.length; e.innerHTML = '<h3>이렇게 하면 강해진다</h3>' + L.slice(0, 3).map((q, i) => `<button data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[q[0]]}</svg><span><b>${q[1]}</b><small>${q[2]}</small></span><em>${q[3]}</em></button>`).join(''); [...e.querySelectorAll('button')].forEach((b, i) => { b.onclick = L[i][4]; });
   }
   return { tips, of, sk, me, left, wx, top, sel, pickTier, mods, tierN, odds, has, start, pay, feed, feedX, open, close, show, roll, WMAX, TRAIT, SKILL, get data() { return d; }, save,
-    hard: () => { const h = T() ? 8 + MAPS.indexOf(MAP) * 1.3 : MAP.hard || 1; return h < 3 ? h : h * Math.min(1, .5 + G.wave * .1); }, // 처음 다섯 구간은 몸풀기. // 정체 단계에서는 앞쪽 맵도 만만하지 않게 바탕 체력을 맞춘다
-    hp: () => Math.pow(1.3, T()) * (has('hard') ? 1.3 : 1), badge, honor, rank, thanks, fear, wave, hud, n: add, check, HONOR, toss: () => G.demo ? 1 : 1 + bf('toss'), power: () => G.demo ? 1 : (1 + sk('dmg') * .03) * (1 + bf('dmg')), crit: () => G.demo ? 0 : sk('crit') * .01 + bf('crit'), boss: () => G.demo ? 1 : 1 + sk('boss') * .05 + bf('boss'), rage: () => G.demo ? 1 : (1 + sk('rage') * .06 + bf('rage')) * (has('cold') ? .6 : 1), tap: () => G.demo ? 1 : (1 + sk('tap') * .12 + bf('tap')) * (has('cold') ? 2 : 1), guard: () => G.demo ? 1 : 1 - sk('guard') * .03 - bf('guard'), gold: () => G.demo ? 1 : (1 + sk('gold') * .04 + bf('gold')) * (has('hard') ? 1.25 : 1) * (has('poor') ? .8 : 1), cheap: () => G.demo ? 1 : 1 - sk('cheap') * .02, seed: () => sk('seed') * 12 + bf('seed') };
+    hard: () => { const h = T() ? 13.5 + MAPS.indexOf(MAP) * 1.1 : MAP.hard || 1; return h < 3 ? h : h * Math.min(1, .5 + G.wave * .1); }, // 처음 다섯 구간은 몸풀기. // 정체 단계에서는 앞쪽 맵도 만만하지 않게 바탕 체력을 맞춘다
+    help, fail, hp: () => help() * Math.pow(1.3, T()) * (has('hard') ? 1.3 : 1), badge, honor, rank, thanks, fear, wave, hud, n: add, check, HONOR, toss: () => G.demo ? 1 : 1 + bf('toss'), power: () => G.demo ? 1 : (1 + sk('dmg') * .03) * (1 + bf('dmg')), crit: () => G.demo ? 0 : sk('crit') * .01 + bf('crit'), boss: () => G.demo ? 1 : 1 + sk('boss') * .05 + bf('boss'), rage: () => G.demo ? 1 : (1 + sk('rage') * .06 + bf('rage')) * (has('cold') ? .6 : 1), tap: () => G.demo ? 1 : (1 + sk('tap') * .12 + bf('tap')) * (has('cold') ? 2 : 1), guard: () => G.demo ? 1 : 1 - sk('guard') * .03 - bf('guard'), gold: () => G.demo ? 1 : (1 + sk('gold') * .04 + bf('gold')) * (has('hard') ? 1.25 : 1) * (has('poor') ? .8 : 1), cheap: () => G.demo ? 1 : 1 - sk('cheap') * .02, seed: () => sk('seed') * 12 + bf('seed') };
 })();
