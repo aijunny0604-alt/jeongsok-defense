@@ -33,9 +33,9 @@ const UNITS = [
 const U = Object.fromEntries(UNITS.map(u => [u.id, u]));
 /* 무기 성향: 저마다 잘 잡는 상대가 있다. fit(무기, 차)이 참이면 피해가 x배. hurt(game.js)가 쓴다 */
 const ROLE = {
-  crowd: { n: '무리 청소', d: '작은 차', x: 1.3, c: '#7dffb0', fit: c => !c.pm && !c.boss && !c.bk && c.len <= 45 }, heavy: { n: '대형차 사냥', d: '트럭·버스', x: 1.5, c: '#ffb36a', fit: c => !c.boss && !c.bk && c.len > 45 },
-  boss: { n: '보스 사냥', d: '보스', x: 1.45, c: '#ff7a6a', fit: c => !!(c.boss || c.bk) }, fast: { n: '추격', d: '킥보드·오토바이·역주행', x: 1.7, c: '#5cc8ff', fit: c => !!(c.pm || c.rev) },
-  open: { n: '선제공격', d: '갓 들어온 차', x: 1.45, c: '#ffe14d', fit: c => c.s < LEN * .33 }, last: { n: '마무리', d: '체력 40% 아래', x: 1.6, c: '#c08bff', fit: c => c.hp < c.max * .4 } };
+  crowd: { s: '무리', n: '무리 청소', d: '작은 차', x: 1.3, c: '#7dffb0', fit: c => !c.pm && !c.boss && !c.bk && c.len <= 45 }, heavy: { s: '대형', n: '대형차 사냥', d: '트럭·버스', x: 1.5, c: '#ffb36a', fit: c => !c.boss && !c.bk && c.len > 45 },
+  boss: { s: '보스', n: '보스 사냥', d: '보스', x: 1.45, c: '#ff7a6a', fit: c => !!(c.boss || c.bk) }, fast: { s: '추격', n: '추격', d: '킥보드·오토바이·역주행', x: 1.7, c: '#5cc8ff', fit: c => !!(c.pm || c.rev) },
+  open: { s: '선제', n: '선제공격', d: '갓 들어온 차', x: 1.45, c: '#ffe14d', fit: c => c.s < LEN * .33 }, last: { s: '마무리', n: '마무리', d: '체력 40% 아래', x: 1.6, c: '#c08bff', fit: c => c.hp < c.max * .4 } };
 const ROLES = { horn: 'crowd', beam: 'fast', cone: 'heavy', msl1: 'open', cop: 'fast', msl2: 'crowd', cam: 'open', fire: 'heavy', tow: 'heavy', msl6: 'crowd', zap: 'crowd', rail: 'boss', saw: 'last', heli: 'boss', laser: 'last', dump: 'heavy', drone: 'fast', sat: 'boss', nuke: 'crowd', lord: 'crowd' };
 const roleOf = id => ROLE[ROLES[id]], roleTag = id => (q => `<em class="rg" style="--g:${q.c}">${q.n}</em>`)(roleOf(id)), roleTxt = id => (q => `${q.d}에게 피해 +${Math.round((q.x - 1) * 100)}%`)(roleOf(id));
 // 사거리 종류: 카드·정보 띠·무기 목록에 같은 색과 이름으로 나온다

@@ -90,3 +90,10 @@
 
 ## 점검
 `node tools/run.mjs 시나리오.mjs --dir=<폴더> --size=390x844 --out=<폴더>` (예: `tools/smoke.mjs`). 스크린샷을 직접 눈으로 확인한다.
+
+## 2026-12-26 덧붙임
+- `Pouch`(cardinfo.js): 전투 중 비닐팩. PackKit 모양을 Stage3D로 그린다. 3D 무대가 바쁘면 납작한 `.fp`로 대신한다.
+- `Board`(board.js): 보기 단추(특성·화력·사거리), 상황판, 추천 옮기기(`best`). 끌기는 판(.pc)이 손가락을 붙잡는다.
+- `DeckP`(ui.js): 남은 덱 보기. `G.pile`의 앞이 다음에 올 카드.
+- 소환: `Hand.from`이 `G.sf`(손패 카드의 화면 자리)를 남기면 `put`이 `World.lift`로 출발점을 잡아 한 번에 날아간다. 꽂히는 시점은 `u.smK`.
+- 유도탄 연기 색은 내 발사대(`m.my`)에만 입힌다.

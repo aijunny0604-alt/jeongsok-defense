@@ -31,19 +31,42 @@ const CardInfo = (() => {
   return { draw, touched: () => performance.now() - tt < 900 };
 })();
 
+/* 전투 중 비닐팩: 상점과 같은 부푼 봉지(PackKit)를 작은 화면에 그린다. 손으로 쥐듯 눌러 바스락(긴장) → 윗띠가 말리며 뜯김 → 바람이 빠져 홀쭉해지며 떨어짐(이완).
+   시각은 play(초)로만 정해진다. 3D 무대를 다른 화면이 쓰고 있거나 실패하면 null을 돌려주고 납작한 그림이 대신 나온다 */
+const Pouch = (() => {
+  const E = (t, a, b) => clamp((t - a) / (b - a), 0, 1), S = k => k * k * (3 - 2 * k), RIP = .98; let s = null;
+  function open(host, hot, from, done) {
+    if (s) s.close(); if (Stage3D.cur || !window.PackKit && typeof PackKit === 'undefined') return null; try {
+      const K = PackKit.get(), T = new THREE.Group(), st = new THREE.Group(), add = (g, m, p) => { const e = new THREE.Mesh(g, m); e.frustumCulled = false; p.add(e); return e; }; let k0 = -1, off = null, me; PackKit.peel(0, 1);
+      const show = t => { // 긴장: 날아와 멈칫, 두 손으로 쥐어짜듯 눌린다 / 뜯김 / 이완
+        const fly = S(E(t, 0, .3)), sq = S(E(t, .34, .6)) * (1 - S(E(t, .66, .8))), cut = Math.pow(E(t, .66, RIP), 1.35), a = E(t, RIP, RIP + .6), sh = t < RIP && t > .4 ? Math.sin(t * 74) * .018 * (.4 + sq + cut) : 0;
+        T.position.set(from.x * (1 - fly), from.y * (1 - fly) + Math.sin(fly * Math.PI) * .7 - 7.5 * a * a * a - .25 * S(E(a, 0, .3)), 0); T.scale.set((.32 + .68 * fly) * (1 - .055 * sq), (.32 + .68 * fly) * (1 + .035 * sq), (.32 + .68 * fly) * (1 + .5 * sq - .62 * S(E(a, 0, .5)))); // 누르면 볼록, 뜯기면 홀쭉
+        T.rotation.set(-.1 + .3 * cut - .55 * a, (1 - fly) * -4.2 + Math.sin(t * 5.2) * .2 * fly * (1 - cut) - .22 * cut, .05 - .09 * cut + sh + a * a * .5);
+        if (cut !== k0) { k0 = cut; PackKit.peel(cut, 1); }
+        if (a && !off) { me.group.attach(st); off = [st.position.clone(), st.rotation.clone()]; } if (off) { const q = E(t, RIP, RIP + .75), [p, o] = off; st.position.set(p.x + 3.4 * q + Math.sin(q * 9) * .3, p.y + 2.6 * q - 7.5 * q * q, p.z + 1.6 * q); st.rotation.set(o.x + q * 4, o.y + Math.sin(q * 8) * .9, o.z - q * 3.4); }
+        me.lift = cut; };
+      me = s = Stage3D.open(host, { fov: 24, update: (dt, t) => { if (me.hold === undefined) show(t); if (t > RIP + .8) { me.close(); if (s === me) s = null; done && done(); } } }); me.show = show; me.key.intensity = 1.15; me.base.set(0, 0, 21); T.add(st); me.group.add(T);
+      const f = K.foil; f.map = f.emissiveMap = PackKit.wrap(hot); f.metalness = hot ? .6 : .38; f.roughness = .24; f.normalScale.set(1.35, 1.35); f.color.set('#ffffff'); f.envMapIntensity = 1.05; f.clearcoat = .8; f.clearcoatRoughness = .14; K.inner.emissive.set('#000'); // 얇은 비닐: 매끈한 겉막과 깊은 주름
+      add(K.body, f, T); add(K.body, K.inner, T); add(K.strip, f, st); add(K.strip, K.inner, st); show(0); return me;
+    } catch (x) { console.warn(x); if (s) s.close(); s = null; return null; }
+  }
+  return { open, RIP, close() { if (s) s.close(); s = null; }, get cur() { return s; } };
+})();
+
 /* 전투 중 카드 받기: 화면을 옮기지 않는다. 단추 위에서 팩이 움츠렸다(긴장) 뜯기고, 카드가 부채로 펴져 뒤집힌 뒤 손패로 쏙 들어간다(이완). 싸움은 뒤에서 계속된다.
    Deal.pack(카드들) 카드팩, Deal.gift(카드) 깜짝 카드. 진행 중에 또 부르면 앞의 것은 바로 손패로 들어간다 */
 const Deal = (() => {
   const box = document.createElement('div'); box.id = 'deal'; box.hidden = true; box.setAttribute('aria-hidden', 'true'); document.body.append(box); let L = [], T = [], g = null, n = 0; const Q = [];
   const at = (s, f) => { const id = ++n, me = g; T.push(setTimeout(() => { if (me === g && G === g) f(); }, s * 1000 / (reduce ? 1.6 : 1))); return id; };
   function land() { const c = L.shift(); if (!c) return; toHand({ id: c.id, holo: c.holo | 0 }); Snd.flip(); Hand.draw(); ui(); }
-  function clear() { T.forEach(clearTimeout); T = []; box.hidden = true; box.innerHTML = ''; }
+  function clear() { Pouch.close(); T.forEach(clearTimeout); T = []; box.hidden = true; box.innerHTML = ''; }
   function finish() { clear(); if (G === g) while (L.length) land(); L = []; g = null; }
   function open(cards, pack) {
     if (g) finish(); g = G; L = cards.slice(); const H = $('hand').getBoundingClientRect(), P = $('pack').getBoundingClientRect(), side = H.height > H.width, W = Math.min(82, (innerWidth - 40) / 5), h = W * 302 / 216, cx = side ? innerWidth / 2 : H.left + H.width / 2, cy = side ? innerHeight / 2 : Math.max(120, H.top - h / 2 - 22), step = Math.min(W + 6, (innerWidth - 30 - W * 1.16) / 4), K = W / 216;
     box.hidden = false; box.innerHTML = (pack ? `<div class="fp${cards.some(c => U[c.id].t > 2) ? ' gold' : ''}" style="left:${cx}px;top:${cy}px;--im:url(${Cards.pack(cards.some(c => U[c.id].t > 2)).url});--c:${TIERS[Math.max(...cards.map(c => U[c.id].t))].col}"><i class="ly"></i><i class="lo"></i><i class="up"></i><i class="cutl"></i>${Array.from({ length: 22 }, (_, i) => { const a = -Math.PI * (i / 21) + rnd(-.2, .2), v = rnd(90, 230); return `<s style="--a:${Math.cos(a) * v}px;--b:${Math.sin(a) * v * .8}px;--z:${rnd(-900, 900)}deg;--w:${rnd(5, 13)}px;--d:${rnd(.5, .95)}s"></s>`; }).join('')}</div>` : '') + cards.map((c, i) => { const t = U[c.id].t; return `<div class="dc t${t}" style="left:${cx}px;top:${cy}px;width:${W}px;height:${h}px;--x:${(i - (cards.length - 1) / 2) * step}px;--r:${(i - (cards.length - 1) / 2) * 4}deg;--y:${Math.abs(i - (cards.length - 1) / 2) ** 2 * 3}px;--k:${K};--c:${TIERS[t].col}"><div class="dq"><i class="db" style="background-image:url(${Cards.back().url})"></i><div class="df">${face(c, c.fresh ? '<em>NEW</em>' : '')}</div></div><b>${(c.holo ? FIN[c.holo].name + ' ' : '') + TIERS[t].name}</b></div>`; }).join('');
     const E = [...box.querySelectorAll('.dc')], e = box.querySelector('.fp'); let t = .02;
-    if (e) { e.style.setProperty('--fx', P.left + P.width / 2 - cx + 'px'); e.style.setProperty('--fy', P.top + P.height / 2 - cy + 'px'); e.classList.add('go'); Snd.foil(); buzz(8); at(.42, () => Snd.charge()); for (const q of [.72, .8, .87]) at(q, () => { Snd.rip(); buzz(8); }); at(.96, () => { e.classList.add('rip'); Snd.slap(); Snd.foil(); Snd.boom(.8); buzz([25, 20, 50]); }); t = 1.12; } else Snd.latch();
+    if (e) { const vh = 460, v = document.createElement('div'); v.className = 'vp'; v.style.cssText = `left:${cx - 180}px;top:${cy - vh / 2 - 26}px;width:360px;height:${vh}px`; box.insertBefore(v, e.nextSibling); const pu = vh / (2 * 21 * Math.tan(12 * Math.PI / 180)); // 1단위 = pu픽셀
+      if (Pouch.open(v, cards.some(c => U[c.id].t > 2), { x: clamp((P.left + P.width / 2 - cx) / pu, -5, 5), y: clamp(-(P.top + P.height / 2 - cy) / pu, -6, 6) })) e.classList.add('v3'); else v.remove(); e.style.setProperty('--fx', P.left + P.width / 2 - cx + 'px'); e.style.setProperty('--fy', P.top + P.height / 2 - cy + 'px'); e.classList.add('go'); Snd.foil(); buzz(8); at(.42, () => Snd.charge()); for (const q of [.72, .8, .87]) at(q, () => { Snd.rip(); buzz(8); }); at(.96, () => { e.classList.add('rip'); Snd.slap(); Snd.foil(); Snd.boom(.8); buzz([25, 20, 50]); }); t = 1.12; } else Snd.latch();
     E.forEach((c, i) => at(t + i * .05, () => c.classList.add('fan'))); t += .28 + E.length * .05;
     cards.forEach((c, i) => { const q = U[c.id].t; if (q > 2) { at(t, () => { E[i].classList.add('hot'); Snd.charge(); }); t += .5; } at(t, () => { E[i].classList.add('up'); Snd.flip(); if (q > 1) Snd.summon(q); if (c.holo) Snd.clear(); buzz(q > 2 ? [20, 30, 60] : 6); }); t += q > 2 ? .4 : .13; });
     t += pack ? .75 : .8; E.forEach((c, i) => at(t + i * .07, () => { const r = $('hand').getBoundingClientRect(), k = c.getBoundingClientRect(); c.style.setProperty('--tx', r.left + r.width / 2 - (k.left + k.width / 2) + 'px'); c.style.setProperty('--ty', r.top + r.height / 2 - (k.top + k.height / 2) + 'px'); c.classList.add('in'); at(.24, land); }));

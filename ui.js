@@ -20,9 +20,9 @@ function packUi() { // 살 수 있으면 숨 쉬듯 빛나고, 모자라면 모�
 }
 const SQI = ['M12 2c3 3 4 6 4 9l-1 6H9l-1-6c0-3 1-6 4-9zM8 13l-3 5M16 13l3 5', 'M13 2L5 13h6l-1 9 9-12h-7z', 'M12 2l8 3v6c0 5-3 9-8 11-5-2-8-6-8-11V5z']; let sqK = '', sqG = null, pileN = 0;
 function squadUi() { // 부대: 2종부터 켜진다. 새로 켜지면 한 번 튀어 오른다. 덱에 남은 장수도 여기서 갱신
-  document.body.classList.toggle('rep', !!G.rep); if (G.pile.length < pileN && sqG === G) pop$($('pile'), 'pop'); pileN = G.pile.length; put$('pileN', pileN); $('pile').hidden = !G.pile.length; const k = G.sqb.join(); if (k === sqK && sqG === G) return; const e = $('squad'), old = sqG === G ? sqK.split(',').map(Number) : null; sqK = k; sqG = G; e.hidden = !G.sqb.some(Boolean);
+  document.body.classList.toggle('rep', !!G.rep); if (G.pile.length < pileN && sqG === G) 0; pileN = G.pile.length; put$('pileN', pileN); $('pile').hidden = true; { const e = $('dkB'), t = '' + pileN; if (e.hidden !== G.demo) e.hidden = G.demo; if (e.dataset.n !== t) { e.dataset.n = t; e.lastChild.textContent = t; if (G.t > 1) pop$(e, 'pop'); DeckP.draw(); } } const k = G.sqb.join(); if (k === sqK && sqG === G) return; const e = $('squad'), old = sqG === G ? sqK.split(',').map(Number) : null; sqK = k; sqG = G; e.hidden = !G.sqb.some(Boolean);
   e.innerHTML = SQUAD.map((s, i) => G.sqb[i] ? `<i style="--c:${s.col}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SQI[i]}"/></svg>+${Math.round(G.sqb[i] * 100)}%</i>` : '').join(''); if (!old || G.t < 1.5) return;
-  let j = 0; SQUAD.forEach((s, i) => { if (!G.sqb[i]) return; const c = e.children[j++]; if (G.sqb[i] > (old[i] || 0)) { pop$(c, 'pop'); Snd.merge(); buzz([15, 30, 40]); { const T = G.sq[i] > 4 ? SQT[i][1] : G.sq[i] > 2 ? SQT[i][0] : null; toast(`${s.name} ${G.sq[i]}종! 피해 +${Math.round(G.sqb[i] * 100)}%` + (T ? ` · ${T[0]} : ${T[1]}` : ''), T ? 3600 : 2200); } const r = c.getBoundingClientRect(); Coin.spark(r.left + r.width / 2, r.top + r.height / 2, 18, [s.col, '#fff'], 220, 6, 200, .6); } });
+  let j = 0; SQUAD.forEach((s, i) => { if (!G.sqb[i]) return; const c = e.children[j++]; if (G.sqb[i] > (old[i] || 0)) { pop$(c, 'pop'); Snd.merge(); buzz([15, 30, 40]); { const T = G.sq[i] > 4 ? SQT[i][1] : G.sq[i] > 2 ? SQT[i][0] : null; if (T) toast(`${s.name} ${G.sq[i]}종! 피해 +${Math.round(G.sqb[i] * 100)}%` + (T ? ` · ${T[0]} : ${T[1]}` : ''), T ? 3600 : 2200); } const r = c.getBoundingClientRect(); Coin.spark(r.left + r.width / 2, r.top + r.height / 2, 18, [s.col, '#fff'], 220, 6, 200, .6); } });
 }
 
 /* ---------- 코인: 3D로 구운 금화가 잡은 자리에서 튀어 올라 잠깐 머물다가 지갑으로 빨려 든다. 숫자는 금화가 닿을 때마다 굴러 오른다 ---------- */
@@ -227,7 +227,8 @@ const Hand = (() => {
     [...box.children].forEach((b, i) => { const m = hold.c && hold.i === i; b.classList.toggle('sel', !!m && !hold.drag); b.classList.toggle('out', !!m && hold.drag); }); box.classList.toggle('pick', !!hold.c && !hold.drag); CardInfo.draw();
   }
   function drop() { hold.down = false; clearTimeout(hold.t); hold.c = null; hold.i = hold.over = -1; hold.drag = false; hold.road = null; gh.hidden = true; draw(); }
-  function use(cell) { const c = hold.c, i = hold.i; if (!c) return; G.hand.splice(i, 1); drop(); if (cell === undefined) place(c); else playCard(c, cell); if (!load('taught')) store('taught', 1); draw(); ui(); }
+  const from = (i, e) => { const r = cv.getBoundingClientRect(), b = e || (box.children[i] || box).getBoundingClientRect(); G.sf = { x: b.left + b.width / 2 - r.left, y: b.top + b.height / 2 - r.top }; }; // 소환 카드가 날아가기 시작할 자리
+  function use(cell) { const c = hold.c, i = hold.i; if (!c) return; from(i, hold.drag && !gh.hidden ? gh.getBoundingClientRect() : null); G.hand.splice(i, 1); drop(); if (cell === undefined) place(c); else playCard(c, cell); if (!load('taught')) store('taught', 1); draw(); ui(); }
   function toss2(x, y) { const c = hold.c, i = hold.i; if (!c) return; G.hand.splice(i, 1); drop(); toss(c, x, y); draw(); ui(); }
   const overRoad = e => { const r = cv.getBoundingClientRect(); if (e.clientY > r.bottom || e.clientY < r.top || e.clientX < r.left || e.clientX > r.right || e.clientY > $('hand').getBoundingClientRect().top) return null; const p = at(e); return onRoad(p) ? { x: p.x, y: p.y } : null; };
   const inField = e => { const p = at(e); return cellAt(p, 40); };
@@ -240,8 +241,19 @@ const Hand = (() => {
     if (!freeCells().length) return toast(G.units.some(u => u && u.id === hold.c.id && u.lv < LMAX) ? '같은 무기를 누르면 강화' : '빈자리가 없다. 무기를 누르면 바꾼다', 2200); const n = load('picked') | 0; if (n < 3) { store('picked', n + 1); toast('빛나는 자리는 소환, 도로를 누르면 던지기', 2600); }
   }
   addEventListener('pointerup', end); addEventListener('pointercancel', end); box.addEventListener('click', e => { if (e.detail === 0 && !CardInfo.touched()) { const b = e.target.closest('.hc'); if (b && G.mode === 'play') { hold.i = +b.dataset.i; hold.c = G.hand[hold.i]; use(); } } });
-  function all() { if (G.mode !== 'play' || !G.hand.length) return Snd.deny(); drop(); if (!load('taught')) store('taught', 1); const L = G.hand.slice().sort((a, b) => U[b.id].t - U[a.id].t); L.forEach((c, k) => later(.02 + k * .16, () => { const i = G.hand.indexOf(c); if (i < 0) return; if (hold.c) drop(); G.hand.splice(i, 1); place(c); ui(); })); }
+  function all() { if (G.mode !== 'play' || !G.hand.length) return Snd.deny(); drop(); if (!load('taught')) store('taught', 1); const L = G.hand.slice().sort((a, b) => U[b.id].t - U[a.id].t); L.forEach((c, k) => later(.02 + k * .16, () => { const i = G.hand.indexOf(c); if (i < 0) return; if (hold.c) drop(); from(i); G.hand.splice(i, 1); place(c); ui(); })); }
   on('cash', () => { const c = hold.c, i = hold.i; if (!c || G.mode !== 'play') return; G.hand.splice(i, 1); drop(); earn(cashV(c)); Snd.coin(); ui(); }); return { draw, drop, use, all, grab, zoom, toss: toss2 };
+})();
+
+/* 남은 덱: 아직 손에 안 들어온 내 덱 카드. 구간을 깰 때마다 앞에서부터 한 장씩 온다 */
+const DeckP = (() => {
+  let e = null; $('dkB').style.setProperty('--im', `url(${Cards.back().url})`);
+  function draw() {
+    if (!e || e.hidden) return; if (G.mode !== 'play' || G.demo) { e.hidden = true; return; } const L = G.pile.map(unck), used = Vault.deck().slice(); for (const k of G.pile) { const i = used.indexOf(k); if (i >= 0) used.splice(i, 1); } const it = (c, n) => `<div class="${n}"><div>${face(c)}</div>${reachTag(c.id)}${roleTag(c.id)}</div>`;
+    e.innerHTML = `<header><b>남은 덱</b><span>${L.length ? L.length + '장. 구간을 깨면 한 장씩 온다' : '덱을 다 꺼냈다. 이제 카드팩으로 모으자'}</span><button class="px" aria-label="닫기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></header><div class="dl">${L.map((c, i) => it(c, i ? '' : 'nx')).join('')}${used.map(k => it(unck(k), 'us')).join('')}</div>`; e.querySelector('.px').onclick = () => toggle(false);
+  }
+  function toggle(v = !e || e.hidden) { if (!e) { e = document.createElement('div'); e.id = 'dkP'; e.hidden = true; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', '남은 덱'); document.body.append(e); addEventListener('pointerdown', x => { if (!e.hidden && !x.target.closest('#dkP,#dkB')) e.hidden = true; }, true); } if (v && (G.mode !== 'play' || G.demo)) return; e.hidden = !v; Snd.flip(); draw(); }
+  on('dkB', () => toggle()); return { draw, toggle, get on() { return !!e && !e.hidden; } };
 })();
 
 /* ---------- 무기 관리창: DPS 버튼으로 열고 닫는다. 줄을 누르면 도로에서 그 무기가 표시된다 ---------- */

@@ -35,7 +35,7 @@ const Rush = {
   due: w => !G.demo && w % 4 === 0 && w % 5 !== 0 && !Stage.due(w),
   start(w) {
     const R = RUSH[(w / 4 - 1) % RUSH.length], n = Math.min(27, 13 + Math.floor(w * .8)); G.rush = { R, hp: .76 + Math.min(.42, w * .025), cut: [Math.round(n * 2 / 3), Math.round(n / 3)] }; G.queue = Array.from({ length: n }, () => pick(R.p.filter(k => BAD[k].w <= w + 3))); G.spGap = 6.4 / n; G.spT = 2.6; G.waveT = 40;
-    banner(R.n, R.d, '#ff5a3c', 2.5); vms('긴급 : ' + R.n + ' — ' + R.d); Snd.siren(1); later(1.5, () => Snd.charge()); later(2.5, () => { trauma(.35); Snd.boom(1); }); toast('러시! 직접 눌러 쏘는 유도탄이 두 배로 세다', 3600);
+    banner(R.n, R.d, '#ff5a3c', 2.5); Snd.siren(1); later(1.5, () => Snd.charge()); later(2.5, () => { trauma(.35); Snd.boom(1); }); if (!load('rushT')) { store('rushT', 1); toast('러시! 직접 눌러 쏘는 유도탄이 두 배로 세다', 3600); }
   },
   gap() { if (!G.rush || !G.rush.cut.includes(G.queue.length)) return 0; G.rush.cut = G.rush.cut.filter(n => n !== G.queue.length); later(2, () => { if (G.rush && !G.cleared) { banner(G.rush.cut.length ? '또 온다!' : '마지막 물결!', '', '#ff8a4a', 1.1); Snd.honk(1.2); trauma(.2); } }); return 3.1; },
   end() { // 돌파: 한꺼번에 풀어 준다
@@ -53,7 +53,7 @@ const Perk = (() => {
   function offer(t, L) {
     if (G.demo || Pick.has('perk')) return; const a = L || PERKS.filter(p => P(p.id) < p.max).sort(() => Math.random() - .5).slice(0, 3); if (!a.length) return; Snd.clear();
     Pick.push({ k: 'perk', T: 0, t0: t, t1: '이번 판 끝까지', col: '#ffe14d', o: a.map(p => { const c = C[K[p.id]] || C.a, n = P(p.id); return { n: p.n, c: c[1], pk: 1, html: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[p.id] || I.dmg}"/></svg><small>${c[0]}</small><b>${p.n}</b><span>${p.d}</span><u>${p.max < 9 ? Array.from({ length: p.max }, (_, i) => `<s class="${i < n ? 'on' : i === n ? 'nx' : ''}"></s>`).join('') : n ? '지금 ' + n + '단계' : ''}</u>` }; }),
-      cb: i => { const k = a[i].id; G.perk[k] = P(k) + 1; if (k === 'cap') G.life = Math.min(100, G.life + 30); Snd.summon(3); Snd.slap(); buzz([15, 30, 30]); toast(a[i].n + ' : ' + a[i].d, 2200); if (G.cleared) mid(); ui(); } });
+      cb: i => { const k = a[i].id; G.perk[k] = P(k) + 1; if (k === 'cap') G.life = Math.min(100, G.life + 30); Snd.summon(3); Snd.slap(); buzz([15, 30, 30]); if (G.cleared) mid(); ui(); } });
   }
   return { offer };
 })();
