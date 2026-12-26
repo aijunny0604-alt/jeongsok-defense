@@ -25,7 +25,7 @@ const Act = (() => {
   function press(x, y, R) {
     const w = G.weak; if (G.demo || G.mode !== 'play' || !w || w.done || w.c.dead) return false; const c = w.c; if (x !== undefined) { const q = pos(c.s, c.off), p = World.project(q.x, q.y, 10 + (q.h || 0)); if (Math.hypot(p.x - x, p.y - y) > R) return false; }
     const ok = Math.abs(w.t / w.d - HIT) < PW ? 2 : 1; w.ok = ok; w.done = .35; if (!load('weak')) store('weak', 1); Snd.latch(); buzz(ok > 1 ? [14, 20, 14] : 10); G.aim = { c, t: 0 };
-    missile(pick([-1, 1]) * 110, World.view.tz * 10 + 560, -Math.PI / 2, c, (30 + G.wave * 6) * power() * Grow.tap(), 42, ok > 1 ? 1.9 : 1.6, ok > 1 ? '#ffd21f' : '#ff2f2f', { v: 740, dive: 1, on: m => land(m.tg, ok) }); Snd.launch(1); return true;
+    Silo.fire(c, { one: 1, x: ok > 1 ? 1.6 : 1.2, z: ok > 1 ? 1.35 : 1.15, x2: { on: m => land(m.tg, ok), v: 640 } }); return true;
   }
   function land(c, ok) { // 급소에 꽂혔다: 큰 피해, 1차로 밖으로 밀치기, 뒤가 뚫리면서 교통 흐름 회복
     if (!c || c.dead) return; const big = c.boss || c.bk, two = ok > 1, p = pos(c.s, c.off), m = big ? 1 : Math.max(.5, pk()), gain = two ? 4 : 2; G.life = Math.min(100, G.life + gain);
@@ -43,7 +43,7 @@ const Act = (() => {
     if (fireH && G.mode === 'play' && !G.demo && G.ammo >= 1) tapFire();
     if (G.demo || G.mode !== 'play') return; const L = bads(), on = L.length > 0;
     if (on) for (const u of G.units) if (can(u) && !(u.sp >= 1)) { u.sp = Math.min(1, (u.sp || 0) + dt / (15 + U[u.id].t * 2.5)); if (u.sp >= 1) { Snd.at(u.x, u.y); Snd.level(3); if (!load('spec')) { store('spec', 1); toast('고리가 찬 무기를 직접 누르면 필살기가 1.5배!', 4200); } } }
-    if (on && auto && G.ammo >= 6 + P('tap') * 2 && !fireH && (G.amT = (G.amT || 0) - dt) <= 0) { G.amT = 2.2; tapFire(); } // 다 찬 미사일은 저절로 하나씩
+    if (on && auto && G.ammo >= Silo.cap() && !fireH && (G.amT = (G.amT || 0) - dt) <= 0) { G.amT = Silo.beat(); tapFire(); } // 다 찬 미사일은 저절로 하나씩
     if (on && auto) { G.spT = (G.spT || 0) - dt; for (const u of G.units) if (ready(u)) { u.rt = (u.rt || 0) + dt; if (u.rt > AUTO && G.spT <= 0) { G.spT = 2.4; use(u); } } if (G.cd <= 0 && (L.length > 3 || G.boss)) { if ((G.skT = (G.skT || 0) + dt) > 6 && !Cast.on) { G.skT = 0; hole(); } } else G.skT = 0; }
     if (G.aim && (G.aim.t += dt) > .7) G.aim = null;
     const w = G.weak; if (w) { if (w.done) { if ((w.done -= dt) <= 0) G.weak = null; } else if ((w.t += dt) > w.d * 1.22 || w.c.dead) { if (!w.c.dead) G.perf = 0; G.weak = null; } }
@@ -62,7 +62,7 @@ const Act = (() => {
     am.addEventListener('pointerdown', e => { e.preventDefault(); if (G.mode !== 'play') return; if (press()) return; fireH = true; am.classList.add('dn'); tapFire(); buzz(8); }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { if (fireH) { fireH = false; am.classList.remove('dn'); } }); am.addEventListener('click', e => { if (!e.detail) tapFire(); }); }
   const kind = w => w === MAP.goal ? 'fin' : w % 5 === 0 ? 'mid' : w % 4 === 0 ? 'rush' : w % (MAP.gold || 3) === 0 ? 'gold' : '';
   function hud() {
-    if (!cb) build(); const live = !G.demo && G.mode !== 'cine'; pr.hidden = !live; sb.hidden = am.hidden = !live; if (live) { const n = G.ammo | 0, mx = 6 + P('tap') * 2, k = n + '/' + mx + (G.rush ? 'r' : ''); if (kA !== k) { kA = k; am.querySelector('b').textContent = n ? n : '장전 중'; am.classList.toggle('no', !n); am.classList.toggle('rs', !!G.rush); am.querySelector('.pp').innerHTML = Array.from({ length: mx }, (_, i) => `<u class="${i < n ? 'on' : i === n ? 'ld' : ''}"></u>`).join(''); } am.style.setProperty('--q', (n < mx ? clamp(G.ammoT / .85, 0, 1) * 100 : 100) + '%'); } const sp = fast > 1 ? 'x2' : 'x1'; if (sb.textContent !== sp) { sb.textContent = sp; sb.classList.toggle('on', fast > 1); }
+    if (!cb) build(); const live = !G.demo && G.mode !== 'cine'; pr.hidden = !live; sb.hidden = am.hidden = !live; if (live) { const n = G.ammo | 0, mx = Silo.cap(), k = n + '/' + mx + (G.rush ? 'r' : ''); if (kA !== k) { kA = k; am.querySelector('b').textContent = n ? n : '장전 중'; am.classList.toggle('no', !n); am.classList.toggle('rs', !!G.rush); am.querySelector('.pp').innerHTML = Array.from({ length: mx }, (_, i) => `<u class="${i < n ? 'on' : i === n ? 'ld' : ''}"></u>`).join(''); } am.style.setProperty('--q', (n < mx ? clamp(G.ammoT / Silo.gap(), 0, 1) * 100 : 100) + '%'); } const sp = fast > 1 ? 'x2' : 'x1'; if (sb.textContent !== sp) { sb.textContent = sp; sb.classList.toggle('on', fast > 1); }
     prepUi();
     const n = live && G.combo > 2 ? G.combo : 0, g = GR.find(q => n >= q[0]); combo(n, g);
     if (!live) return; const w = Math.max(1, G.wave), goal = MAP.goal, a = w > goal ? w - 2 : 1, b = w > goal ? w + 7 : goal, k = [a, b, w, G.cleared | 0, MAP.key].join(); if (kP === k) return; kP = k; let h = ''; for (let i = a; i <= b; i++) { const t = w > goal && i >= goal ? (i % 5 === 0 ? 'mid' : i % 4 === 0 ? 'rush' : '') : kind(i); h += `<i class="${i < w || (i === w && G.cleared) ? 'ok' : i === w ? 'now' : ''} ${t}">${ICO[t] ? `<svg viewBox="0 0 14 14">${ICO[t]}</svg>` : ''}</i>`; } pr.innerHTML = h; const N = { rush: '러시', mid: '중간 보스', gold: '보물 트럭', fin: '최종 보스' }[kind(w)]; pr.setAttribute('aria-label', w + '구간' + (N ? ', ' + N : ''));

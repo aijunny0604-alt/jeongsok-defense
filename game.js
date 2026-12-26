@@ -216,7 +216,7 @@ function spawn() {
   const c = addBad(k); if (Math.random() < .4) say(c, !G.demo && Goal.lv() && Math.random() < .3 ? Grow.fear() : pick(c.says));
 }
 function tick(dt) {
-  G.t += dt; Act.tick(dt); dpsTick(dt); drive(dt); if ((G.anT = (G.anT || 0) - dt) < 0) { G.anT = .15; analyse(); }
+  G.t += dt; Act.tick(dt); Silo.tick(dt); dpsTick(dt); drive(dt); if ((G.anT = (G.anT || 0) - dt) < 0) { G.anT = .15; analyse(); }
   if (G.queue.length && (G.spT -= dt) <= 0) { if (entry(0) > 62) { G.spT = G.spGap * rnd(.7, 1.3) + Rush.gap(); spawn(); } else G.spT = .1; }
   if ((G.inT -= dt) < 0) { G.inT = .2; const l = Math.floor(rnd(3)); if (G.cars.length < clamp(LEN * .041, 62, 86) && entry(l) > 46 && !(l === 0 && G.queue.length && G.spT < .35)) addCiv(IN, l); }
   // 정비하느라 손을 대고 있으면 시간이 멈춘다
@@ -231,7 +231,7 @@ function tick(dt) {
   if (G.life <= 0) return gameOver();
   if (G.comboT > 0 && (G.comboT -= dt) <= 0) G.combo = 0;
   if (G.fever > 0) G.fever -= dt; if (G.boost > 0) G.boost -= dt; if (G.ice > 0 && G.jam) G.ice -= dt; if (G.tapT > 0) G.tapT -= dt;
-  const mx = 6 + P('tap') * 2; if (G.ammo < mx && (G.ammoT += dt * (G.rush ? 2.2 : 1)) > .85) { G.ammoT = 0; G.ammo++; }
+  const mx = Silo.cap(); if (G.ammo < mx && (G.ammoT += dt * (G.rush ? 2.2 : 1)) > Silo.gap()) { G.ammoT = 0; G.ammo++; }
   if (G.cd > 0) G.cd -= dt; if ((G.mgT = (G.mgT || 0) - dt) < 0) { G.mgT = .35; squadTick(); if (G.demo) for (const u of G.units) if (u && u.lv < 3 && merge(u.id)) break; } Flow.tick(dt);
   if ((G.histT -= dt) < 0) { G.histT = .5; G.hist.push(G.flow); if (G.hist.length > 120) G.hist.shift(); }
   for (const u of G.units) if (u) unitTick(u, dt);
@@ -389,7 +389,7 @@ function missiles(dt) {
     m.v = Math.min(m.size > 2 ? 560 : 760, m.v + 900 * dt); const st = m.v * dt; m.x += m.dx * st; m.y += m.dy * st; m.z = Math.max(4, m.z + m.dz * st); if (REL) { const f = fz(m.x, m.y, m.z) + 5; if (m.z < f) m.z += Math.min(f - m.z, 700 * dt); } // 앞에 언덕이 있으면 타고 넘는다
     Fx.trail(m);
     if (h < 14 + st || m.t > 4) {
-      m.dead = 1; if (m.sk) Skins.hit(m); if (m.on) m.on(m); else if (m.my) halt(.03, .2); if (m.tg && m.tg.bk && m.pct) Boss.tap(m.tg); if (m.tg && m.pct) hurt(m.tg, pk() * m.tg.max * (m.tg.boss ? m.pct * .13 : m.pct), 1);
+      m.dead = 1; if (m.sk) Skins.hit(m); if (m.my) Silo.hit(m); if (m.on) m.on(m); else if (m.my) halt(.03, .2); if (m.tg && m.tg.bk && m.pct) Boss.tap(m.tg); if (m.tg && m.pct) hurt(m.tg, pk() * m.tg.max * (m.tg.boss ? m.pct * .13 : m.pct), 1);
       blast(m.x, m.y, m.sp, m.d, m.size > 2 ? 3 : .5 + m.size * .32); if (m.size > 2) { trauma(.75); flash('#ffd9a0', .4); Fx.shock(m.x, m.y, 230, '#ffb24a'); mushroom(m.x, m.y); } else trauma(.05);
     }
   }
@@ -426,10 +426,8 @@ const later = (at, f) => at ? FX.ent.push({ k: 'later', at, f }) : f();
 /* 직접 쏘기와 긴급 수단 */
 function tapFire(x, y, px, py) {
   if (G.mode !== 'play' || G.tapT > 0) return; if (G.ammo < 1) { G.tapT = .35; Act.empty(); return; } if (!load('tapped')) store('tapped', 1);
-  const b = Act.aim(); if (!b) { G.tapT = .3; return; } // 조준은 저절로 된다. 어디를 눌러도 가장 길을 막는 차로 간다
-  G.ammo--; G.tapT = .11;
-  
-  Grow.n('tap'); for (let i = 0; i <= P('tap'); i++) { const sx = pick([-1, 1]) * rnd(80, 150); missile(sx, World.view.tz * 10 + 600, -Math.PI / 2 + rnd(-.9, .9), b, (20 + G.wave * 5) * (1 + P('tap') * .4) * power() * Grow.tap() * (G.rush ? 2 : 1), 34, 1.45, '#ff2f2f', { my: 1, pct: (.045 + P('tap') * .01) * (G.rush ? 2 : 1) }); } Snd.launch(1);
+  const b = Act.aim(); if (!b) { G.tapT = .3; return; } // 조준은 저절로 된다
+  G.ammo--; G.tapT = .14; Grow.n('tap'); Silo.fire(b); // 내 발사대가 쏜다(silo.js)
 }
 const CDT = () => 20 * (1 - P('cool') * .2);
 /* 싱크홀 마법. 단추를 톡 치면 가장 막힌 곳에, 끌어서 놓으면 그 자리에 연다. 마법진이 그려지고(긴장) 땅이 열려 빨아들인 뒤 터진다(이완). 직접 쓰면 1.5배 */
@@ -636,6 +634,7 @@ function scene3d() {
     }
     if (u.holo) { uG(u.x, u.y, 39, HUE[Math.floor(t * 9 + i * 3) % 24], .65, 'select', 7); if (Math.random() < .15) part(pick(['cyan', 'gold', 'white']), u.x + rnd(-24, 24), u.y + rnd(-24, 24), 0, 0, .7, 9, 1, 8, 70); }
   }
+  Silo.draw();
   for (const m of G.mis) { if (m.go) { Shots.draw(m); continue; } const o = M3(m.key || (m.sk ? 'msl' + m.sk : 'msl'), m.x, m.y, m.z, -Math.atan2(m.dy, m.dx), m.sc ? Arms.size(m) : Math.min(2.6, m.size)); o.rotation.z = Math.asin(clamp(m.dz, -1, 1)); }
   if (Cast.on && Cast.s !== null) { const p = pos(Cast.s, 0); Fx.glow(p.x, p.y, 150, '#b07aff', .85, 'rune', undefined, G.t * 2.2); Fx.glow(p.x, p.y, 108, '#b07aff', .7, 'range'); }
   for (const e of FX.ent) {
@@ -687,7 +686,7 @@ function draw() {
     const up = u.lv < LMAX && G.gold >= upCost(u) && !hold.c; if (u.lv < 2 && !up) continue; const p = at2(u.x, u.y + 24, cz(u.cell)), k = up ? .5 + .5 * Math.sin(G.t * 5 + u.cell) : 0; g.font = '9px ' + FONT; const s = u.lv >= LMAX ? 'MAX' : 'Lv.' + u.lv, tw = g.measureText(s).width, w = tw + (up ? 19 : 9), x = p.x - w / 2, y = p.y - 6.5; g.fillStyle = u.f > 2 ? '#ffd21f' : u.f || up ? '#14181a' : 'rgba(20,24,26,.75)'; g.beginPath(); g.roundRect(x, y, w, 12.5, 4);
     if (up) { g.lineJoin = 'round'; g.strokeStyle = '#ffb31f'; g.globalAlpha = .16 + .2 * k; g.lineWidth = 7; g.stroke(); g.lineWidth = 4; g.stroke(); g.globalAlpha = 1; } g.fill(); if (up) { g.strokeStyle = k > .5 ? '#fff0a0' : '#ffd21f'; g.lineWidth = 1.2; g.stroke(); }
     g.fillStyle = u.f > 2 ? '#14181a' : u.f || up ? '#ffd21f' : '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(s, x + 4.5, p.y); if (up) { const X = x + w - 8, Y = p.y - k * .9; g.lineCap = 'round'; g.lineWidth = 2; for (let q = 0; q < 2; q++) { g.strokeStyle = q ? '#ff9d1c' : '#fff0a0'; g.beginPath(); g.moveTo(X - 3, Y - .4 + q * 3.6); g.lineTo(X, Y - 3.2 + q * 3.6); g.lineTo(X + 3, Y - .4 + q * 3.6); g.stroke(); } g.lineCap = 'butt'; } }
-  Act.draw(g); if (Cast.on && Cast.s !== null) { const p = pos(Cast.s, 0), q = at2(p.x, p.y, 60 + p.h); g.save(); g.font = '17px ' + FONT; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#1a0a2c'; g.strokeText('놓으면 발동', q.x, q.y); g.fillStyle = '#e6d2ff'; g.fillText('놓으면 발동', q.x, q.y); g.restore(); }
+  Act.draw(g); Silo.tag(); if (Cast.on && Cast.s !== null) { const p = pos(Cast.s, 0), q = at2(p.x, p.y, 60 + p.h); g.save(); g.font = '17px ' + FONT; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#1a0a2c'; g.strokeText('놓으면 발동', q.x, q.y); g.fillStyle = '#e6d2ff'; g.fillText('놓으면 발동', q.x, q.y); g.restore(); }
   if (hold.c && hold.over >= 0) { const u = G.units[hold.over], q = CELLS[hold.over], p = at2(q.x, q.y - 40, 40 + cz(hold.over)); const sp = spotOf(hold.over), no = sp && sp.r && !U[hold.c.id].r; if (sp) label(p.x, p.y - 21, no ? '사거리 무한이라 효과 없음' : '명당 ' + sp.n, 14, no ? '#c9d0d4' : sp.col); label(p.x, p.y, !u ? '소환' : u.id === hold.c.id ? (u.lv < LMAX ? '강화 Lv.' + (u.lv + 1) : '최대 레벨') : '제물로 교체', 17, !u ? '#7dffb0' : u.id === hold.c.id ? '#ffd21f' : '#ff8a7a'); }
   if (!G.demo && G.mode !== 'cine') for (let i = 0; i < CELLS.length; i++) { const sp = openCell(i) && spotOf(i); if (!sp || (G.units[i] && !hold.c) || i === hold.over) continue; const q = CELLS[i], p = at2(q.x, q.y, cz(i) + (G.units[i] ? 58 : 22)); label(p.x, p.y, sp.s, 11.5, sp.col); }
   if (hold.c && hold.road) { const T = tossOf(hold.c), p = at2(hold.road.x, hold.road.y, 30), n = near(hold.road.x, hold.road.y, T.r).length; label(p.x, p.y - 30, '던지기 공격 : ' + T.n, 20, SQUAD[T.q].col); label(p.x, p.y - 8, (n ? n + '대가 맞는다' : T.d) + ' · 카드는 사라진다', 14, '#fff'); }

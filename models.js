@@ -292,7 +292,7 @@ const Models = (() => {
     const cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d'), im = c.createImageData(S, S); for (let y = 0; y < S; y++) im.data.set(buf.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4); c.putImageData(im, 0, 0); return cv;
   }
   function shoot() { for (const u of UNITS) { pics[u.id] = snap(u.id); shots[u.id] = pics[u.id].toDataURL(); } }
-  return { def: (k, geo, mat, o = {}) => reg[k] = { geo, mat, ...o }, setup, put, end, xray: v => { xr = !!v; }, shoot, snap, group, shots, pics, fam, rig, has: k => !!reg[k], get mats() { return mats; } };
+  return { def: (k, geo, mat, o = {}) => reg[k] = { geo, mat, ...o }, setup, put, end, xray: v => { xr = !!v; }, shoot, snap, group, shots, pics, fam, rig, has: k => !!reg[k], geo: k => get(k).geo, get mats() { return mats; } };
 })();
 
 /* ---------- 입자: 예전 이름으로 부르면 Fx(fx.js)로 이어 준다 ---------- */
