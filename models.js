@@ -27,8 +27,8 @@ const UNITS = [
   { id: 'drone', t: 3, name: KE('자폭 드론 편대', 'Kamikaze Drones'), kind: 'drone', dmg: 260, rate: .7, r: 0, n: 5, sp: 42, d: KE('드론 다섯 대가 내리꽂힌다', 'Five drones dive in') },
 
   { id: 'sat', t: 4, name: KE('천벌 위성포', 'Satellite Smite'), kind: 'strike', dmg: 4800, rate: .5, r: 0, sp: 92, d: KE('하늘에서 빛기둥이 떨어진다', 'A pillar of light from space') },
-  { id: 'nuke', t: 4, name: KE('탄도 유도탄', 'Ballistic Missile'), kind: 'missile', dmg: 3500, rate: .34, r: 0, n: 1, sp: 145, d: KE('한 발이면 구간이 정리된다', 'One shot clears the wave') },
-  { id: 'lord', t: 4, name: KE('타이어 대군주', 'Tire Overlord'), kind: 'missile', go: 'tire', dmg: 420, rate: .7, r: 0, n: 14, sp: 40, d: KE('불타는 타이어 열네 개가 튀어 다닌다', 'Fourteen flaming tires go wild') }
+  { id: 'nuke', t: 4, name: KE('탄도 유도탄', 'Ballistic Missile'), kind: 'missile', dmg: 2350, rate: .34, r: 0, n: 1, sp: 145, d: KE('한 발이면 구간이 정리된다', 'One shot clears the wave') },
+  { id: 'lord', t: 4, name: KE('타이어 대군주', 'Tire Overlord'), kind: 'missile', go: 'tire', dmg: 350, rate: .7, r: 0, n: 14, sp: 40, d: KE('불타는 타이어 열네 개가 튀어 다닌다', 'Fourteen flaming tires go wild') }
 ];
 const U = Object.fromEntries(UNITS.map(u => [u.id, u]));
 /* 무기 성향: 저마다 잘 잡는 상대가 있다. fit(무기, 차)이 참이면 피해가 x배. hurt(game.js)가 쓴다 */

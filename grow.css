@@ -221,3 +221,6 @@ html.mpc #hand{counter-reset:hc}html.mpc #hand .hc{counter-increment:hc}html.mpc
 @media(orientation:landscape) and (min-width:760px){#win{justify-items:center;align-content:safe center;background:#07100d99}#win>div{display:block;columns:2;column-gap:22px;width:min(100%,900px);max-width:900px;padding:14px 20px}#win>div>*{break-inside:avoid;margin:0 0 10px}#win>div>[hidden]{display:none!important}#win #wBtn{margin-bottom:0}#growM .gwB:has(>.gwU){grid-template-columns:1fr 1fr;align-items:start}}
 @media(orientation:landscape) and (max-height:560px){.pool>header>span{display:none}#win>div>*{margin-bottom:6px}}
 @media(max-width:374px){#growM .gwS button{font-size:14px;padding-inline:3px;word-break:keep-all}}
+.gwTw{display:flex;gap:6px}.gwH2 .gwTw button{width:58px!important;height:46px;font-size:16px!important;background:#0b1210;color:#d9e2df;box-shadow:inset 0 0 0 1.5px #ffffff3a,0 3px 0 #0008}.gwH2 .gwTw button[aria-pressed=true]{background:linear-gradient(#ffe58a,#ffb21f);color:#3a2200;box-shadow:0 3px 0 #8a5200}
+@media(max-width:374px){.gwH2 .gwTw{flex-direction:column}.gwH2 .gwTw button{height:38px}}
+.gwH2 .gwTw button{padding:0 4px;white-space:nowrap}html[lang=en] .gwH2 .gwTw button{width:66px!important;font-size:15px!important}@media(max-width:374px){#growM .gwS button{font-size:12px!important;white-space:nowrap}}
