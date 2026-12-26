@@ -99,7 +99,7 @@ const Snd = (() => {
   const hitD = (k, t, v) => { const q = sample(k); if (!q) return; const s = ac.createBufferSource(), a = ac.createGain(); s.buffer = q.b; a.gain.value = v; s.connect(a); a.connect(mus); s.start(t); };
   function sched() {
     if (ac && ac.state === 'running' && playing) try { nature(); } catch (e) { /* 자연 소리 없이 */ }
-    if (ac && ac.state === 'running' && Tune.step()) { nextT = 0; return; } if (!ac || !playing || muted || ac.state !== 'running') { nextT = 0; return; } if (!gtr) kitUp(); if (nextT < now()) nextT = now() + .05;
+    if (ac && ac.state === 'running' && Tune.step()) { nextT = 0; return; } if (!ac || !playing || muted || noTune || ac.state !== 'running') { nextT = 0; return; } if (!gtr) kitUp(); if (nextT < now()) nextT = now() + .05;
     while (nextT < now() + .2) {
       const i = step16 % 16, r = 41.2 * semi(roots[Math.floor(step16 / 16) % 4]), t = nextT; if (i % 4 === 0 || (i === 14 && heat > .3)) hitD('dk', t, .95); if (i % 8 === 4) hitD('ds', t, .7); if (i % 2 === 0 || heat > .5) hitD(i % 8 === 6 ? 'dO' : 'dh', t, .22);
       tone('sawtooth', r * semi(bass[i]), r * semi(bass[i]), .11, .3, t, mus); tone('sine', r * semi(bass[i]), r * semi(bass[i]), .11, .3, t, mus); if (heat > .25 && i % 8 === 0) for (const n of [12, 19, 24]) tone('sawtooth', r * semi(n), r * semi(n), .34, .28, t, gtr); if (heat > .55 && lead[i]) { const f = r * 4 * semi(lead[i] - 12); tone('sawtooth', f, f, .13, .16, t, gtr); } nextT += 60 / 158 / 4; step16++;
@@ -116,7 +116,7 @@ const Snd = (() => {
     }
     const start = (k, t) => { const s = ac.createBufferSource(), g = ac.createGain(), L = LEN[k] * 240 / 112; s.buffer = buf[k]; s.loop = true; s.loopStart = .33; s.loopEnd = .33 + L; g.gain.value = 0; s.connect(g); g.connect(bus); s.start(t, .33); return { s, g }; };
     const battle = () => { const k = typeof MAP !== 'undefined' && MAP ? MAP.key : 'san'; if (k === 'san') return 'battle'; fetchMap(k); return D[k] === 2 ? k : D[k] === -1 ? 'battle' : ''; };
-    const want = () => { if (muted || typeof G === 'undefined' || !G || document.hidden) return ''; const m = G.mode; if (m === 'cine') return 'boss'; if (m === 'pause' || m === 'over') return ''; if (G.demo || m === 'win' || m === 'meta') { battle(); return 'title'; } return G.boss && G.boss.st !== 'dying' && G.boss.st !== 'enter' ? 'boss' : battle(); };
+    const want = () => { if (muted || noTune || typeof G === 'undefined' || !G || document.hidden) return ''; const m = G.mode; if (m === 'cine') return 'boss'; if (m === 'pause' || m === 'over') return ''; if (G.demo || m === 'win' || m === 'meta') { battle(); return 'title'; } return G.boss && G.boss.st !== 'dying' && G.boss.st !== 'enter' ? 'boss' : battle(); };
     const set = (e, v, d) => { const t = now(); e.g.gain.setTargetAtTime(v, t, d); };
     function step() {
       if (st !== 2) return st === 1; const w = want(), calm = typeof prep === 'function' && prep() ? 1 : 0; if (open !== calm) { open = calm; lp.frequency.cancelScheduledValues(now()); lp.frequency.setTargetAtTime(calm ? 1500 : 18000, now(), calm ? .5 : .16); } // 정비 시간에는 음악이 물속처럼 먹먹해졌다가 시작하면 확 트인다
@@ -124,6 +124,7 @@ const Snd = (() => {
     }
     return { load, step, get now() { return st + ':' + Object.keys(on).filter(k => on[k] && !on[k].off).map(k => k + on[k].map(e => e.g.gain.value.toFixed(2))).join(); }, duck(s) { if (!bus) return; const t = now(); bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(.16, t); bus.gain.linearRampToValueAtTime(.62, t + s); } };
   })();
+  let noTune = (() => { try { return localStorage.getItem('jeongsok.v2.notune') === 'true'; } catch (e) { return false; } })();
   const safe = {}; for (const k in S) safe[k] = (...a) => { try { S[k](...a); } catch (e) { /* 소리 실패가 게임을 막지 않게 한다 */ } };
   const mouth = { m: null, x: 0, y: 0 }; // 맵 끝 터널 입구
   return {
@@ -133,7 +134,7 @@ const Snd = (() => {
       if (typeof pos === 'function' && typeof MAP !== 'undefined' && MAP) { if (mouth.m !== MAP) { const q = pos(LEN, 0); mouth.m = MAP; mouth.x = q.x; mouth.y = q.y; } P.tun = lim(1 - Math.hypot(x - mouth.x, y - mouth.y) / 260, 0, 1); }
     },
     road(flow, on) { if (!ac) return; const k = lim((flow - 45) / 65, 0, 1), t = now(); if (on) bed(); amb.gain.setTargetAtTime(on ? .05 + k * .1 : 0, t, .4); idl.gain.setTargetAtTime(on ? .16 * (1 - k) : 0, t, .6); ambF.frequency.setTargetAtTime(260 + k * 3200, t, .5); }, // 막히면 여러 대의 공회전, 뚫리면 시원한 주행풍
-    duck(s) { if (!ac) return; Tune.duck(s); const t = now(); mus.gain.cancelScheduledValues(t); mus.gain.setValueAtTime(.05, t); mus.gain.linearRampToValueAtTime(.3, t + s); }, mute(v) { muted = v; if (out) out.gain.value = v ? 0 : 1; }, get muted() { return muted; },
+    duck(s) { if (!ac) return; Tune.duck(s); const t = now(); mus.gain.cancelScheduledValues(t); mus.gain.setValueAtTime(.05, t); mus.gain.linearRampToValueAtTime(.3, t + s); }, mute(v) { muted = v; if (out) out.gain.value = v ? 0 : 1; }, get muted() { return muted; }, get tunes() { return !noTune; }, set tunes(v) { noTune = !v; },
     get ready() { return got / order.length; }, get voices() { return V.length; },
     test() { const r = {}, Y = SYNTH(); for (const k in LIST) { const t = clock(), a = Y.make(k, 0); let p = 0, s = 0, bad = 0; for (const x of a) { if (!isFinite(x)) bad++; p = Math.max(p, Math.abs(x)); s += x * x; } r[k] = [(a.length / LIST[k][1]).toFixed(2), p.toFixed(2), Math.sqrt(s / a.length).toFixed(3), bad, Math.round(clock() - t)].join(' '); } return r; }
   };

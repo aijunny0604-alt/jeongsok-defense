@@ -5,29 +5,29 @@ const TIERS = [
 ];
 // kind: 공격 방식, r: 사거리(0은 전체), rate: 초당 공격 횟수, n: 발사 수, sp: 폭발 반경
 const UNITS = [
-  { id: 'horn', t: 0, name: KE('분노의 경적', 'Rage Horn'), kind: 'wave', dmg: 8, rate: 1, r: 165, sp: 66, d: KE('음파로 주변 차를 한꺼번에 친다', 'Blasts all nearby cars with sound') },
-  { id: 'beam', t: 0, name: KE('상향등', 'High Beams'), kind: 'beam', dmg: 5.5, rate: 3.4, r: 185, d: KE('눈뽕 광선을 연사한다', 'Rapid blinding light rays') },
-  { id: 'cone', t: 0, name: KE('라바콘 투척기', 'Cone Launcher'), kind: 'lob', dmg: 14, rate: .95, r: 205, sp: 36, d: KE('포물선으로 던져 터뜨린다', 'Lobs traffic cones that explode') },
-  { id: 'msl1', t: 0, name: KE('꼬마 유도탄', 'Mini Missile'), kind: 'missile', dmg: 17, rate: .8, r: 0, n: 1, sp: 24, d: KE('어디든 쫓아가는 유도탄', 'A missile that chases anyone anywhere') },
+  { id: 'horn', t: 0, name: KE('분노의 경적', 'Rage Horn'), kind: 'wave', dmg: 11, rate: 1, r: 165, sp: 66, d: KE('음파로 주변 차를 한꺼번에 친다', 'Blasts all nearby cars with sound') },
+  { id: 'beam', t: 0, name: KE('상향등', 'High Beams'), kind: 'beam', dmg: 6.3, rate: 3.4, r: 185, d: KE('눈뽕 광선을 연사한다', 'Rapid blinding light rays') },
+  { id: 'cone', t: 0, name: KE('라바콘 투척기', 'Cone Launcher'), kind: 'lob', dmg: 21, rate: .95, r: 205, sp: 36, d: KE('포물선으로 던져 터뜨린다', 'Lobs traffic cones that explode') },
+  { id: 'msl1', t: 0, name: KE('꼬마 유도탄', 'Mini Missile'), kind: 'missile', dmg: 13, rate: .8, r: 0, n: 1, sp: 24, d: KE('어디든 쫓아가는 유도탄', 'A missile that chases anyone anywhere') },
 
-  { id: 'cop', t: 1, name: KE('암행순찰차', 'Undercover Cop'), kind: 'bullet', dmg: 10, rate: 6.5, r: 215, d: KE('사이렌 켜고 기관포 난사', 'Sirens on, cannon blazing') },
-  { id: 'msl2', t: 1, name: KE('부메랑 표지판', 'Boomerang Sign'), kind: 'missile', go: 'disc', dmg: 30, rate: .9, r: 0, n: 2, sp: 28, d: KE('빙글 날아가 두 번 썰고 돌아온다', 'Spins out, cuts twice, comes back') },
-  { id: 'cam', t: 1, name: KE('단속 카메라', 'Speed Camera'), kind: 'flash', dmg: 24, rate: .85, r: 225, sp: 88, d: KE('찍힌 차는 피해를 30% 더 받는다', 'Marked cars take 30% more damage') },
+  { id: 'cop', t: 1, name: KE('암행순찰차', 'Undercover Cop'), kind: 'bullet', dmg: 12, rate: 6.5, r: 215, d: KE('사이렌 켜고 기관포 난사', 'Sirens on, cannon blazing') },
+  { id: 'msl2', t: 1, name: KE('부메랑 표지판', 'Boomerang Sign'), kind: 'missile', go: 'disc', dmg: 26, rate: .9, r: 0, n: 2, sp: 28, d: KE('빙글 날아가 두 번 썰고 돌아온다', 'Spins out, cuts twice, comes back') },
+  { id: 'cam', t: 1, name: KE('단속 카메라', 'Speed Camera'), kind: 'flash', dmg: 28, rate: .85, r: 225, sp: 88, d: KE('찍힌 차는 피해를 30% 더 받는다', 'Marked cars take 30% more damage') },
   { id: 'fire', t: 1, name: KE('화염 머플러', 'Flame Muffler'), kind: 'flame', dmg: 7, rate: 9, r: 150, d: KE('불을 뿜고 계속 태운다', 'Breathes fire and keeps burning') },
 
   { id: 'tow', t: 2, name: KE('분노의 레커차', 'Angry Tow Truck'), kind: 'hook', dmg: 250, rate: .8, r: 235, sp: 40, d: KE('낚아채서 하늘로 던져 버린다', 'Hooks cars and tosses them sky-high') },
   { id: 'msl6', t: 2, name: KE('폭죽 다연장', 'Firework Battery'), kind: 'missile', go: 'star', dmg: 46, rate: .62, r: 0, n: 6, sp: 32, d: KE('폭죽 여섯 발이 머리 위에서 터진다', 'Six fireworks burst overhead') },
-  { id: 'zap', t: 2, name: KE('번개 단속기', 'Lightning Cop'), kind: 'chain', dmg: 72, rate: 1.3, r: 235, n: 6, d: KE('번개가 여섯 대를 타고 튄다', 'Lightning jumps across six cars') },
-  { id: 'rail', t: 2, name: KE('레일건', 'Railgun'), kind: 'rail', dmg: 210, rate: .75, r: 380, d: KE('일직선 전부 관통', 'Pierces everything in a line') },
-  { id: 'saw', t: 2, name: KE('전기톱 바퀴', 'Buzzsaw Wheel'), kind: 'saw', dmg: 58, rate: .4, r: 0, d: KE('1차로를 거꾸로 달리며 썬다', 'Saws backwards down the fast lane') },
+  { id: 'zap', t: 2, name: KE('번개 단속기', 'Lightning Cop'), kind: 'chain', dmg: 61, rate: 1.3, r: 235, n: 6, d: KE('번개가 여섯 대를 타고 튄다', 'Lightning jumps across six cars') },
+  { id: 'rail', t: 2, name: KE('레일건', 'Railgun'), kind: 'rail', dmg: 284, rate: .75, r: 380, d: KE('일직선 전부 관통', 'Pierces everything in a line') },
+  { id: 'saw', t: 2, name: KE('전기톱 바퀴', 'Buzzsaw Wheel'), kind: 'saw', dmg: 84, rate: .4, r: 0, d: KE('1차로를 거꾸로 달리며 썬다', 'Saws backwards down the fast lane') },
 
-  { id: 'heli', t: 3, name: KE('참교육 헬기', 'Justice Chopper'), kind: 'missile', go: 'ball', dmg: 175, rate: 1.05, r: 0, n: 4, sp: 38, d: KE('도로 위로 날아가 쇠공 네 개를 떨군다', 'Drops four wrecking balls on the road') },
-  { id: 'laser', t: 3, name: KE('차선 절단 레이저', 'Lane Cutter Laser'), kind: 'laser', dmg: 85, rate: 9, r: 290, d: KE('끊기지 않는 관통 레이저', 'A nonstop piercing laser') },
-  { id: 'dump', t: 3, name: KE('폭주 덤프', 'Runaway Dumper'), kind: 'ram', dmg: 900, rate: .22, r: 0, d: KE('1차로를 역주행으로 쓸어버린다', 'Plows the fast lane the wrong way') },
+  { id: 'heli', t: 3, name: KE('참교육 헬기', 'Justice Chopper'), kind: 'missile', go: 'ball', dmg: 193, rate: 1.05, r: 0, n: 4, sp: 38, d: KE('도로 위로 날아가 쇠공 네 개를 떨군다', 'Drops four wrecking balls on the road') },
+  { id: 'laser', t: 3, name: KE('차선 절단 레이저', 'Lane Cutter Laser'), kind: 'laser', dmg: 110, rate: 9, r: 290, d: KE('끊기지 않는 관통 레이저', 'A nonstop piercing laser') },
+  { id: 'dump', t: 3, name: KE('폭주 덤프', 'Runaway Dumper'), kind: 'ram', dmg: 720, rate: .22, r: 0, d: KE('1차로를 역주행으로 쓸어버린다', 'Plows the fast lane the wrong way') },
   { id: 'drone', t: 3, name: KE('자폭 드론 편대', 'Kamikaze Drones'), kind: 'drone', dmg: 260, rate: .7, r: 0, n: 5, sp: 42, d: KE('드론 다섯 대가 내리꽂힌다', 'Five drones dive in') },
 
-  { id: 'sat', t: 4, name: KE('천벌 위성포', 'Satellite Smite'), kind: 'strike', dmg: 3400, rate: .5, r: 0, sp: 92, d: KE('하늘에서 빛기둥이 떨어진다', 'A pillar of light from space') },
-  { id: 'nuke', t: 4, name: KE('탄도 유도탄', 'Ballistic Missile'), kind: 'missile', dmg: 5200, rate: .34, r: 0, n: 1, sp: 145, d: KE('한 발이면 구간이 정리된다', 'One shot clears the wave') },
+  { id: 'sat', t: 4, name: KE('천벌 위성포', 'Satellite Smite'), kind: 'strike', dmg: 4800, rate: .5, r: 0, sp: 92, d: KE('하늘에서 빛기둥이 떨어진다', 'A pillar of light from space') },
+  { id: 'nuke', t: 4, name: KE('탄도 유도탄', 'Ballistic Missile'), kind: 'missile', dmg: 3500, rate: .34, r: 0, n: 1, sp: 145, d: KE('한 발이면 구간이 정리된다', 'One shot clears the wave') },
   { id: 'lord', t: 4, name: KE('타이어 대군주', 'Tire Overlord'), kind: 'missile', go: 'tire', dmg: 420, rate: .7, r: 0, n: 14, sp: 40, d: KE('불타는 타이어 열네 개가 튀어 다닌다', 'Fourteen flaming tires go wild') }
 ];
 const U = Object.fromEntries(UNITS.map(u => [u.id, u]));

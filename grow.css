@@ -179,5 +179,8 @@ html[lang=en] #dock #bar #pack b{font-size:18px;white-space:nowrap}html[lang=en]
 html[lang=en] #tBest{white-space:normal;font-size:13px;line-height:1.15;padding-block:6px;border-radius:14px}html[lang=en] #nSilo b{font-size:16px}html[lang=en] #nSilo em{font-size:13px}html[lang=en] #wave{white-space:nowrap;font-size:16px}
 html[lang=en] #info #iN{font-size:14px;line-height:1.05;white-space:normal;overflow:visible}html[lang=en] #info #iU{font-size:14px;letter-spacing:-.4px}html[lang=en] #info #iU *{font-size:14px}html[lang=en] #mgr .mi b{font-size:13px;white-space:normal;line-height:1.05}html[lang=en] #mCnt{white-space:nowrap;font-size:13px}html[lang=en] #mP{font-size:14px;white-space:nowrap}
 html[lang=en] #pick .o .pk b,html[lang=en] #pick .o .cd b{font-size:13.5px;line-height:1.08;white-space:normal}html[lang=en] #pick .cs{font-size:11px!important}
-html[lang=en] #dock #info .rg{display:none}html[lang=en] #dock #info #iU b{font-size:14px}#pause #langP{grid-column:1/-1}
+html[lang=en] #dock #info .rg{display:none}html[lang=en] #dock #info #iU b{font-size:14px}
 #tBest{white-space:normal;font-size:14px;line-height:1.15;padding-block:6px;border-radius:14px}#dock #info .rg~.rg{display:none}
+body:has(#prep:not([hidden])) #toast:not(.low){translate:0 14px}
+@media(orientation:portrait) and (max-height:640px){#dock #amo{bottom:calc(var(--safeB) + 214px);scale:.82;transform-origin:100% 100%}#dock #spdB{top:calc(var(--safeT) + 218px)}}
+@media(orientation:portrait) and (max-height:640px){#dock #amo{bottom:calc(var(--safeB) + 176px)}#dock #spdB{height:38px;min-height:0;top:calc(var(--safeT) + 222px)}}@media(max-width:350px){html[lang=en] #dock #bar #pack b{font-size:14px;letter-spacing:-.4px}}
