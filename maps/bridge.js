@@ -14,14 +14,14 @@ addMap(() => {
   const isle = (x, z, K, cx, cz, rx, rz) => { const a = Math.atan2(z - cz, x - cx), r = 1 + (K.noise(Math.cos(a) * 1.7 + cx, Math.sin(a) * 1.7 + cz) - .5) * .22; return (r - Math.hypot((x - cx) / rx, (z - cz) / rz)) * Math.min(rx, rz); }; // 섬 물가에서 안쪽으로 들어온 거리
   const STACK = [[-47, 4, 6, 7, 11], [-55, -8, 4, 4, 7], [52, 30, 7, 6, 10], [60, 6, 4, 5, 14], [-36, -4, 2.2, 2.4, 5], [46, -14, 3, 3, 8]]; // 먼 바위섬 [x, z, 반지름, 반지름, 높이]
   return {
-    key: 'bridge', name: '바다 대교', desc: '아침 바다 위를 높이 건너 등대 섬을 지나는 길', twist: '부서진 차는 바다로 풍덩! 코인 +15%', good: '다리 위가 시원하게 뚫렸다. 뱃고동까지 울려 준다', tone: ['#ffc9a0', '#2f86b8', '#f0573f'], coin: 1.15, hp: .82, ease: .8, bhp: .85, relief: true,
+    key: 'bridge', name: KE('바다 대교', 'Ocean Bridge'), desc: KE('아침 바다 위를 높이 건너 등대 섬을 지나는 길', 'High above the morning sea, past the lighthouse island'), twist: KE('부서진 차는 바다로 풍덩! 코인 +15%', 'Wrecks splash into the sea! Coins +15%'), good: KE('다리 위가 시원하게 뚫렸다. 뱃고동까지 울려 준다', 'The bridge is wide open. Even the ships are honking'), tone: ['#ffc9a0', '#2f86b8', '#f0573f'], coin: 1.15, hp: .82, ease: .8, bhp: .85, relief: true,
     way: [[-19, 56, 0, 13], [-19, 38, 12, 14], [.5, 24, 0, 18.4], [20, 10, 11, 15.6], [20, -10, 11, 15.2], [.5, -18, 0, 17.6], [-19, -26, 10, 16], [-19, -44, 9.5, 18], [6, -44, 10, 19], [6, -68, 0, 19]],
     bridges: [{ type: 'cable', from: on(L1, 4, 0), to: on(L1, 40, 0), h: 19, towers: [.25, .75], step: 2.15, shadow: false, col: { tower: '#f2583e', edge: '#fff3e2', cable: '#fffaf0' } }, { type: 'arch', over: true, rise: 11, shadow: false, from: on(L2, 8, 0), to: on(L2, 34, 0), col: { arch: '#2f8fd8', edge: '#fff3e2', cable: '#ffffff' } }],
     water: { y: 0, deep: '#2a6fae', mid: '#3fa3c9', shallow: '#93e0d2', foam: '#fff4e2', reach: 1.3 },
     cells: { list: LIST }, open: [11, 18], fill: 3.2, cut: 1.6,
     env: { sky: '#ffd9bd', fog: '#ffd6bf', fogN: 40, fogF: 210, hs: '#ffe2d6', hg: '#9a8fc4', hi: .6, sun: '#ffd9a6', si: .68, sp: [50, 46, 30] },
-    road: { base: '#646072', wall: '#fff1df', top: '#f2583e', rail: '#ffffff', post: '#8fa6bd' }, pad: { base: '#7f86a0', top: '#fff0da', a: '#f2583e', b: '#ffffff', arm: '#f2583e', brace: '#fff3e2' }, gate: { name: '갈매기 터널', bg: '#1f6fa5', col: '#e6cdb8', arch: '#f2583e' },
-    signs: [[-34, '1차로는 추월차로', '추월 후 2차로로'], [-7, '바다 대교', '1차로 비우기']],
+    road: { base: '#646072', wall: '#fff1df', top: '#f2583e', rail: '#ffffff', post: '#8fa6bd' }, pad: { base: '#7f86a0', top: '#fff0da', a: '#f2583e', b: '#ffffff', arm: '#f2583e', brace: '#fff3e2' }, gate: { name: KE('갈매기 터널', 'SEAGULL TUNNEL'), bg: '#1f6fa5', col: '#e6cdb8', arch: '#f2583e' },
+    signs: [[-34, KE('1차로는 추월차로', 'KEEP RIGHT EXCEPT TO PASS'), KE('추월 후 2차로로', 'THEN MOVE RIGHT')], [-7, KE('바다 대교', 'Ocean Bridge'), KE('1차로 비우기', 'KEEP LANE 1 CLEAR')]],
     strata: { cols: ['#d8a98f', '#b98678', '#edc6a4', '#a37580', '#cf9a86'], h: 1.7, from: .3, wave: .8 },
     height(x, z, q, K) {
       const n = (K.noise(x * .17, z * .17) - .5) * 4, n2 = K.fbm(x * .06, z * .06, 3); let h = -8;

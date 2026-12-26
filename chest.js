@@ -16,7 +16,7 @@ const Chest = (() => {
   let e = null, cur = null; const q = c => e.querySelector(c);
   function dom() {
     if (e) return; e = document.createElement('div'); e.className = 'modal'; e.id = 'chest'; e.hidden = true;
-    e.innerHTML = '<div class="chS"></div><button class="chT" type="button" aria-label="보물상자 두드려서 열기"></button><p class="chH" role="status"></p><div class="chP" aria-hidden="true"><i></i><i></i><i></i></div><div class="chR" role="group" aria-label="보물 셋 중 하나 고르기"></div><div class="chF"></div>';
+    e.innerHTML = `<div class="chS"></div><button class="chT" type="button" aria-label="${KE('보물상자 두드려서 열기', 'Tap to open the chest')}"></button><p class="chH" role="status"></p><div class="chP" aria-hidden="true"><i></i><i></i><i></i></div><div class="chR" role="group" aria-label="${KE('보물 셋 중 하나 고르기', 'Pick one of three treasures')}"></div><div class="chF"></div>`;
     $('title').parentNode.appendChild(e);
     e.addEventListener('pointerdown', m => { if (cur) cur.press(m); }); q('.chT').addEventListener('click', m => { if (cur && !m.detail) cur.tap(); }); // 화면 읽기 도구·키보드
     q('.chR').addEventListener('click', m => { const b = m.target.closest('button'); if (cur && b) cur.choose(+b.dataset.i, !m.detail); }); e.addEventListener('contextmenu', m => m.preventDefault());
@@ -74,7 +74,7 @@ const Chest = (() => {
     function pips(n) { [...q('.chP').children].forEach((p, i) => p.classList.toggle('on', i < n)); }
     // 끝: 정리하고 보상을 한 번만 넘긴다
     function finish(i) { if (over) return; over = true; clearInterval(wd); clearTimeout(safety); if (cur === me) cur = null; if (s && !s.dead) s.close(); own.forEach(o => { try { o.dispose(); } catch (x) { /* 이미 정리됨 */ } }); e.hidden = true; e.className = 'modal'; row.innerHTML = ''; cb(i < 0 ? 0 : i); }
-    const arm = () => { st = 'pick'; readyAt = performance.now(); q('.chT').hidden = true; e.classList.add('pick'); btn.forEach(b => b.disabled = false); put('하나만 고르자'); if (document.activeElement === q('.chT') || document.activeElement === document.body) btn[0].focus({ preventScroll: true }); };
+    const arm = () => { st = 'pick'; readyAt = performance.now(); q('.chT').hidden = true; e.classList.add('pick'); btn.forEach(b => b.disabled = false); put(KE('하나만 고르자', 'Pick just one')); if (document.activeElement === q('.chT') || document.activeElement === document.body) btn[0].focus({ preventScroll: true }); };
     function flat() { if (over || e.classList.contains('flat')) return; if (s && !s.dead) s.close(); s = null; if (chosen >= 0) return finish(chosen); e.classList.add('flat'); arm(); readyAt = 0; }
     // 상자를 두드리던 손이 그대로 상품을 고르지 않게, 상품이 자리 잡은 뒤 잠깐 손을 뗀 다음부터 받는다
     function press() { const n = performance.now(); if (st === 'pick') { pressOk = n - lastPress > 260 && n - readyAt > 120 || n - readyAt > 3000; lastPress = n; return; } lastPress = n; tap(); }
@@ -124,7 +124,7 @@ const Chest = (() => {
       // 1. 쿵 떨어진다
       const top = 11; alt = top; Snd.cast(0); s.tween(.4, k => { if (st === 'drop') alt = top * (1 - k); }, k => k * k).then(() => { alt = 0; sq.v = -9; rz.v = 2.2; ld.v = -5; lk.v = 9; s.shake(1 + grade * .15); puff(DN, 2.1, 6.5); s.burst(new V3(0, .3, 1.6), { n: 14, color: ['#ffdf9a', S.li], v: 6, up: 5, d: .6, size: .13, kind: 'spark' }); Snd.boom(1.1 + grade * .4); Snd.slap(); buzz(45); st = 'tap'; lvl = .16; glowT = .3; put(CHEST[grade].name); q('.chP').classList.add('in'); });
       // 2. 두드릴수록 세게
-      function jolt() { n++; gap = .13; idle = 0; lvl = .3 + n * .25; glowT = .34 + n * .28; rattle = .3; const d = n % 2 ? 1 : -1; rz.v += d * (2.6 + n * 1.5); rx.v -= 1.4 + n * .8; sq.v -= 5 + n * 1.6; hop.v = 2.6 + n * 1.3; ld.v -= 3 + n * 2.6; lk.v += d * (9 + n * 5); push += .045; s.shake(.42 + n * .2); s.burst(up(), { n: 10 + n * 9, color: [S.li, S.l2, '#ffffff'], v: 5 + n * 1.6, up: 4, d: .7, size: .14 }); puff(5, 2.1, 3); Snd.slap(); Snd.reel(n * 2); Snd.hit(); buzz(14 + n * 12); pips(n); put(['', '한 번 더', '열린다!', ''][n] || ''); if (n === 2) Snd.charge(); if (n >= 3) fling(); }
+      function jolt() { n++; gap = .13; idle = 0; lvl = .3 + n * .25; glowT = .34 + n * .28; rattle = .3; const d = n % 2 ? 1 : -1; rz.v += d * (2.6 + n * 1.5); rx.v -= 1.4 + n * .8; sq.v -= 5 + n * 1.6; hop.v = 2.6 + n * 1.3; ld.v -= 3 + n * 2.6; lk.v += d * (9 + n * 5); push += .045; s.shake(.42 + n * .2); s.burst(up(), { n: 10 + n * 9, color: [S.li, S.l2, '#ffffff'], v: 5 + n * 1.6, up: 4, d: .7, size: .14 }); puff(5, 2.1, 3); Snd.slap(); Snd.reel(n * 2); Snd.hit(); buzz(14 + n * 12); pips(n); put(['', KE('한 번 더', 'One more'), KE('열린다!', `It's opening!`), ''][n] || ''); if (n === 2) Snd.charge(); if (n >= 3) fling(); }
       function tapS() { if (st === 'drop' || gap > 0) { buf = Math.min(3 - n, buf + 1); idle = 0; } else jolt(); }
       // 3. 웅크렸다가 터진다
       async function fling() {
@@ -142,7 +142,7 @@ const Chest = (() => {
       function update(dt, t) {
         const d = Math.min(dt, .034), ease = 1 - Math.exp(-d * (phase ? 7 : 9)); push *= Math.exp(-d * (st === 'open' || phase ? 5 : .4)); for (const k in cs) cs[k] += (ct[k] - cs[k]) * ease;
         const DD = cs.D * (1 - push - glow * .02); s.look.set(cs.x, cs.ly, 0); s.base.set(cs.x, cs.ly + Math.sin(cs.el) * DD, Math.cos(cs.el) * DD); qc.aspect = s.w / s.h; qc.position.copy(s.base); qc.lookAt(s.look); qc.updateProjectionMatrix(); qc.updateMatrixWorld(); qc.getWorldDirection(fw);
-        if (gap > 0) gap -= d; if (st === 'tap') { if (buf && gap <= 0) { buf--; jolt(); } else if (n < 3 && (idle += d) > 1.2) jolt(); if (st === 'tap' && n === 0 && idle > .5) put('두드려서 열자'); }
+        if (gap > 0) gap -= d; if (st === 'tap') { if (buf && gap <= 0) { buf--; jolt(); } else if (n < 3 && (idle += d) > 1.2) jolt(); if (st === 'tap' && n === 0 && idle > .5) put(KE('두드려서 열자', 'Tap to open')); }
         // 흔들림: 빛이 셀수록 자주 덜컹
         if (st === 'tap' && !reduce) { rattle -= d; if (rattle < -.42 + lvl * .3) rattle = .22; if (rattle > 0) { rz.v += rnd(-1, 1) * 26 * lvl * d * 6; ld.v -= Math.random() * 34 * lvl * d * 4; lk.v += rnd(-1, 1) * 150 * lvl * d; } }
         for (let i = 0; i < 2; i++) for (const o of [rz, rx, sq, ld, lk]) o.step(d / 2); if (st === 'tap' && ld.x < -.2) { ld.x = -.2; ld.v *= -.4; } if (ld.x > 0) { ld.x = 0; ld.v *= -.3; } if (st === 'tap') ld.to = -.045 * n - .02; hop.v -= 26 * d; hop.y = Math.max(0, hop.y + hop.v * d); if (!hop.y && hop.v < 0) hop.v = 0;

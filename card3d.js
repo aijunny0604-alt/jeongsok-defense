@@ -56,7 +56,7 @@ const Card3D = (() => {
 
 const Big = (() => { // 카드 크게 보기: 손패를 꾹 누르거나 .mini[data-c]를 누르면 열린다
   const e = $('big'); let back = 'play', on = false, s = null, sc = null, ft = 0, at = 0, prev = null, moved = 0, sx = 0, sy = 0;
-  e.innerHTML = '<div class="bgs"></div><div class="bgv"></div><div class="bgi"></div><button class="bgx" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>';
+  e.innerHTML = `<div class="bgs"></div><div class="bgv"></div><div class="bgi"></div><button class="bgx" aria-label="${KE('닫기', 'Close')}"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`;
   const [host, view, info, xb] = e.children;
   const stopStage = () => { if (sc) sc.userData.dispose(); sc = null; if (s) s.close(); s = null; };
   function close() { if (!on) return; on = false; if (G.mode === 'big') G.mode = back; Snd.flip(); e.classList.add('out'); clearTimeout(ft); ft = setTimeout(() => { stopStage(); e.hidden = true; e.classList.remove('out'); }, reduce ? 0 : 170); if (prev && prev.isConnected) prev.focus({ preventScroll: true }); prev = null; }
@@ -68,7 +68,7 @@ const Big = (() => { // 카드 크게 보기: 손패를 꾹 누르거나 .mini[d
   document.addEventListener('click', m => { const c = m.target.closest('.mini[data-c]'); if (c && !e.contains(c)) show(unck(c.dataset.c)); });
   function text(c) {
     const u = U[c.id], T = TIERS[u.t], h = c.holo | 0, q = squadOf(c.id), S = SQUAD[q], pc = n => Math.round(SQB(n) * 100) + '%', dm = CardStat.base(c); e.style.setProperty('--c', T.col);
-    info.innerHTML = `<div class="bgt"><i class="t">${T.name}</i>${h ? `<i class="f${h}">${FIN[h].name}</i>` : ''}<i>덱 힘 ${u.t + 1}</i></div><h2 class="n${h}">${u.name}</h2><p>${u.d}</p><div class="bgn"><span>공격<b${dm.length > 6 ? ' class="s"' : ''}>${dm}</b></span><span>연사<b>${u.rate}</b></span><span>사거리<b>${u.r || '무한'}</b></span><span>보유<b>${Vault.count(c)}장</b></span></div>${S ? `<div class="bgq" style="--q:${S.col}"><b>${S.name}</b><span>2종 +${pc(2)} · 3종 +${pc(3)} · 5종 +${pc(5)}</span></div>` : ''}`;
+    info.innerHTML = `<div class="bgt"><i class="t">${T.name}</i>${h ? `<i class="f${h}">${FIN[h].name}</i>` : ''}<i>${KE(`덱 힘 ${u.t + 1}`, `Cost ${u.t + 1}`)}</i></div><h2 class="n${h}">${u.name}</h2><p>${u.d}</p><div class="bgn"><span>${KE('공격', 'ATK')}<b${dm.length > 6 ? ' class="s"' : ''}>${dm}</b></span><span>${KE('연사', 'Rate')}<b>${u.rate}</b></span><span>${KE('사거리', 'Range')}<b>${u.r || KE('무한', '∞')}</b></span><span>${KE('보유', 'Owned')}<b>${KE(`${Vault.count(c)}장`, `${Vault.count(c)}`)}</b></span></div>${S ? `<div class="bgq" style="--q:${S.col}"><b>${S.name}</b><span>${KE(`2종 +${pc(2)} · 3종 +${pc(3)} · 5종 +${pc(5)}`, `2 types +${pc(2)} · 3 types +${pc(3)} · 5 types +${pc(5)}`)}</span></div>` : ''}`;
   }
   function show(c) {
     if (!c || !U[c.id]) return; clearTimeout(ft); stopStage(); e.classList.remove('out', 'flat', 'pop'); text(c); view.innerHTML = ''; if (!on) prev = document.activeElement; if (G.mode === 'play') { back = G.mode; G.mode = 'big'; } on = true; dn = false; e.hidden = false; at = performance.now(); Snd.flip(); buzz(12);

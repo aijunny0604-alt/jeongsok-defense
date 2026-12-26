@@ -15,11 +15,11 @@ const CardInfo = (() => {
     const L = G.units.filter(Boolean), k = hold.i + ck(c) + '|' + L.map(u => u.id + u.lv).join() + '|' + P('multi') + P('dmg') + P('spd'); if (k === key) return; const fresh = key.split('|')[0] !== k.split('|')[0]; key = k;
     const u = U[c.id], T = TIERS[u.t], h = c.holo | 0, q = squadOf(c.id), S = SQUAD[q], now = squadCount(L)[q], n = squadCount([...L, c])[q], s = CardStat.of({ id: c.id, holo: h, lv: 1 }, SQB(n)), b0 = u.dmg * (u.n || 1) * FIN[h].x, more = (a, b, f) => a > b * 1.004 ? f(a - b) : '', // 카드에 찍힌 값 그대로 크게, 지금 붙은 보너스는 이름 옆에 +로
       pc = v => Math.round(SQB(v) * 100) + '%';
-    const same = L.filter(o => o.id === c.id).sort((a, b) => b.lv - a.lv), m = same.find(o => o.lv < LMAX), tip = m ? `합치면 Lv.${m.lv + 1}` : same.length ? '이미 최대 레벨' : '';
-    const sq = SQB(n) ? `${S.name}${tip ? '' : ' ' + n + '종'} +${pc(n)}` : tip ? S.name : `2종이면 +${pc(2)}`;
+    const same = L.filter(o => o.id === c.id).sort((a, b) => b.lv - a.lv), m = same.find(o => o.lv < LMAX), tip = m ? KE(`합치면 Lv.${m.lv + 1}`, `→ Lv.${m.lv + 1}`) : same.length ? KE('이미 최대 레벨', 'Already max level') : '';
+    const sq = SQB(n) ? `${S.name}${tip ? '' : ' ' + KE(n + '종', 'x' + n)} +${pc(n)}` : tip ? S.name : KE(`2종이면 +${pc(2)}`, `2 types: +${pc(2)}`);
     box.style.setProperty('--c', T.col); box.style.setProperty('--q', S.col);
     const st = (k, v, up) => `<span>${k} <b>${v}</b>${up ? `<em>+${up}</em>` : ''}</span>`;
-    box.innerHTML = `<button class="ciA" aria-label="${finName(c)} 크게 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M14.500 14.500L21 21M10 7.500v5M7.500 10h5"/></svg></button><div class="ciT"><p><b class="ciN">${u.name}</b><i class="${tip ? 'm' : 'q'}">${tip || sq}</i></p><p class="ciR">${st('공격', CardStat.base(c), more(s.atk, b0, CardStat.num))}${reachTag(c.id)}${roleTag(c.id)}</p></div><button class="ciC" aria-label="카드를 코인 ${cashV(c)}으로 바꾸기"><small>팔기</small>+${cashV(c)}</button>`;
+    box.innerHTML = `<button class="ciA" aria-label="${KE(`${finName(c)} 크게 보기`, `View ${finName(c)}`)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M14.500 14.500L21 21M10 7.500v5M7.500 10h5"/></svg></button><div class="ciT"><p><b class="ciN">${u.name}</b><i class="${tip ? 'm' : 'q'}">${tip || sq}</i></p><p class="ciR">${st(KE('공격', 'ATK'), CardStat.base(c), more(s.atk, b0, CardStat.num))}${reachTag(c.id)}${roleTag(c.id)}</p></div><button class="ciC" aria-label="${KE(`카드를 코인 ${cashV(c)}으로 바꾸기`, `Trade card for ${cashV(c)} coins`)}"><small>${KE('팔기', 'Sell')}</small>+${cashV(c)}</button>`;
     if (fresh) { pop$(box, 'in'); at = performance.now(); }
   }
   // 판을 끌면 카드를 끄는 것과 같고, 그림을 누르면 전체 화면으로 크게 본다
@@ -70,7 +70,7 @@ const Deal = (() => {
     if (E.length > 1) at(t, () => Snd.riffle()); E.forEach((c, i) => at(t + i * .05, () => c.classList.add('fan'))); t += .28 + E.length * .05;
     cards.forEach((c, i) => { const q = U[c.id].t; if (q > 2) { at(t, () => { E[i].classList.add('hot'); Snd.charge(); }); t += .5; } at(t, () => { E[i].classList.add('up'); Snd.flip(); if (q > 1) Snd.summon(q); if (c.holo) Snd.clear(); buzz(q > 2 ? [20, 30, 60] : 6); }); t += q > 2 ? .4 : .13; });
     t += pack ? .75 : .8; E.forEach((c, i) => at(t + i * .07, () => { const r = $('hand').getBoundingClientRect(), k = c.getBoundingClientRect(); c.style.setProperty('--tx', r.left + r.width / 2 - (k.left + k.width / 2) + 'px'); c.style.setProperty('--ty', r.top + r.height / 2 - (k.top + k.height / 2) + 'px'); c.classList.add('in'); at(.24, land); }));
-    at(t + E.length * .07 + .4, () => { while (L.length) land(); clear(); g = null; if (pack && !load('taught')) toast('카드를 도로 옆 빈자리로 끌어 소환하자', 4000); if (Q.length) open(Q.splice(0, 5)); });
+    at(t + E.length * .07 + .4, () => { while (L.length) land(); clear(); g = null; if (pack && !load('taught')) toast(KE('카드를 도로 옆 빈자리로 끌어 소환하자', 'Drag a card to an empty spot by the road'), 4000); if (Q.length) open(Q.splice(0, 5)); });
   }
   return { pack: c => open(c, 1), gift(c) { if (g && G === g) { Q.push(c); return; } Q.length = 0; open([c]); }, finish, get busy() { return !!g && G === g; }, get left() { return g && G === g ? L.length : 0; } };
 })();

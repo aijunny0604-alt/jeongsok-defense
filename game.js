@@ -15,40 +15,40 @@ const mod = (v, m) => ((v % m) + m) % m;
 
 const BAL = { hp: 120, g: 1.32, l: .2, boss: 12, lm: 1.5, pk: .7, tail: 1.05, dr: .9, db: .15, db0: 1, dc: 4, rec: 1.7, heal: 8 }; // 난이도: 기본 체력, 구간당 배율, 선형 증가, 보스 배율, 무기 레벨당 피해 배율
 const BAD = {
-  sedan: { kind: 'sedan', n: '크루즈 80 고정맨', d: '앞이 텅 비어도 80을 지킨다', col: '#d8433b', hp: 1, v: 60, w: 1, k: 10, say: ['규정속도인데요?', '크루즈 걸어놨는데', '1차로가 편해요'] },
-  compact: { kind: 'compact', n: '초보 방패', d: '초보니까 1차로에서 천천히', col: '#ffb3c7', hp: .7, v: 66, w: 1, k: 7, say: ['초보인데 어쩌라고', '차선 변경 무서워요'] },
-  truck: { kind: 'truck', n: '1차로 화물차', d: '느린데 꼭 1차로를 탄다', col: '#2c6fbb', hp: 2.7, v: 44, w: 2, k: 7, say: ['나도 바빠', '짐 실었으니 이해해', '화물차는 1차로 못 가?'] },
-  block: { kind: 'sedan', n: '양보 거부러', d: '추월하면 속도를 올린다', col: '#7d2ea8', hp: 1.4, v: 58, w: 3, k: 6, say: ['어딜 추월해', '못 지나가', '양보는 없다'] },
-  van: { kind: 'van', n: '느긋한 승합차', d: '뒤에 열 대가 있어도 모른다', col: '#e8a33a', hp: 1.6, v: 54, w: 3, k: 6, say: ['뒤에 차 있었어?', '알아서 비켜 가겠지'] },
-  bus: { kind: 'bus', n: '1차로 관광버스', d: '노래 틀고 1차로 정속 주행', col: '#d9447f', hp: 2.6, v: 52, w: 4, k: 6, say: ['승객 태웠잖아', '관광 중입니다', '버스가 먼저지'] },
-  brake: { kind: 'suv', n: '이유 없는 브레이크', d: '아무 일 없는데 밟는다', col: '#4c8c4a', hp: 1.6, v: 62, w: 5, k: 6, say: ['그냥 밟아봤어', '뒤차가 붙길래'] },
-  camper: { kind: 'camper', n: '캠핑카', d: '풍경 보러 1차로에 나왔다', col: '#e9dfc6', hp: 2.2, v: 48, w: 6, k: 5, say: ['경치 좋다~', '급하면 어제 오지'] },
-  race: { kind: 'truck', n: '화물차 추월쇼', d: '나란히 1·2차로 봉쇄', col: '#c9502c', hp: 2.3, v: 47, w: 7, k: 5, say: ['거의 다 추월했어', '5분이면 돼'] },
-  kick: { kind: 'kick', pm: 1, n: '킥라니', d: '차로 무시, 역주행까지', col: '#19b38a', hp: .5, v: 52, w: 2, k: 8, say: ['어? 고속도로였어?', '내비가 이리 가래요', '둘이 타면 반값~'] },
-  gold: { kind: 'truck', n: '보물 트럭', d: '부수면 보물상자가 나온다', col: '#ffc62b', hp: 2.4, v: 56, w: 999, k: 0, say: ['내 금은 못 준다', '1차로가 제일 안전해'] },
-  bike: { kind: 'bike', pm: 1, n: '자라니', d: '아무 차로나 자전거로 횡단', col: '#f0c419', hp: .8, v: 40, w: 3, k: 6, say: ['자전거도 차다!', '평속 유지 중', '비켜요 지나갑니다'] }
+  sedan: { kind: 'sedan', n: KE('크루즈 80 고정맨', 'Cruise-at-80 Guy'), d: KE('앞이 텅 비어도 80을 지킨다', 'Empty road ahead, still doing 80'), col: '#d8433b', hp: 1, v: 60, w: 1, k: 10, say: [KE('규정속도인데요?', 'This IS the speed limit!'), KE('크루즈 걸어놨는데', `I'm on cruise control`), KE('1차로가 편해요', 'The fast lane is comfy')] },
+  compact: { kind: 'compact', n: KE('초보 방패', 'New Driver Shield'), d: KE('초보니까 1차로에서 천천히', 'New driver, so slow in the fast lane'), col: '#ffb3c7', hp: .7, v: 66, w: 1, k: 7, say: [KE('초보인데 어쩌라고', `I'm new, deal with it`), KE('차선 변경 무서워요', 'Changing lanes is scary')] },
+  truck: { kind: 'truck', n: KE('1차로 화물차', 'Fast Lane Truck'), d: KE('느린데 꼭 1차로를 탄다', 'Slow, but loves the fast lane'), col: '#2c6fbb', hp: 2.7, v: 44, w: 2, k: 7, say: [KE('나도 바빠', `I'm busy too`), KE('짐 실었으니 이해해', `I've got cargo, be nice`), KE('화물차는 1차로 못 가?', `Trucks can't use the fast lane?`)] },
+  block: { kind: 'sedan', n: KE('양보 거부러', `Won't Let You Pass`), d: KE('추월하면 속도를 올린다', 'Speeds up when you overtake'), col: '#7d2ea8', hp: 1.4, v: 58, w: 3, k: 6, say: [KE('어딜 추월해', `You're not passing me`), KE('못 지나가', 'No way through'), KE('양보는 없다', `I don't yield`)] },
+  van: { kind: 'van', n: KE('느긋한 승합차', 'Chill Minivan'), d: KE('뒤에 열 대가 있어도 모른다', 'Ten cars behind, zero clue'), col: '#e8a33a', hp: 1.6, v: 54, w: 3, k: 6, say: [KE('뒤에 차 있었어?', 'There were cars behind me?'), KE('알아서 비켜 가겠지', `They'll find a way around`)] },
+  bus: { kind: 'bus', n: KE('1차로 관광버스', 'Fast Lane Tour Bus'), d: KE('노래 틀고 1차로 정속 주행', 'Party on board, crawling in the fast lane'), col: '#d9447f', hp: 2.6, v: 52, w: 4, k: 6, say: [KE('승객 태웠잖아', 'I have passengers!'), KE('관광 중입니다', `We're sightseeing`), KE('버스가 먼저지', 'Buses go first')] },
+  brake: { kind: 'suv', n: KE('이유 없는 브레이크', 'Random Braker'), d: KE('아무 일 없는데 밟는다', 'Brakes for absolutely nothing'), col: '#4c8c4a', hp: 1.6, v: 62, w: 5, k: 6, say: [KE('그냥 밟아봤어', 'Just felt like braking'), KE('뒤차가 붙길래', 'You were too close')] },
+  camper: { kind: 'camper', n: KE('캠핑카', 'Camper Van'), d: KE('풍경 보러 1차로에 나왔다', 'In the fast lane for the view'), col: '#e9dfc6', hp: 2.2, v: 48, w: 6, k: 5, say: [KE('경치 좋다~', 'What a view~'), KE('급하면 어제 오지', `In a hurry? Should've left yesterday`)] },
+  race: { kind: 'truck', n: KE('화물차 추월쇼', 'Truck Drag Race'), d: KE('나란히 1·2차로 봉쇄', 'Side by side, blocking both lanes'), col: '#c9502c', hp: 2.3, v: 47, w: 7, k: 5, say: [KE('거의 다 추월했어', 'Almost past him'), KE('5분이면 돼', 'Just five more minutes')] },
+  kick: { kind: 'kick', pm: 1, n: KE('킥라니', 'Scooter Menace'), d: KE('차로 무시, 역주행까지', 'Ignores lanes, even wrong-way'), col: '#19b38a', hp: .5, v: 52, w: 2, k: 8, say: [KE('어? 고속도로였어?', 'Wait, this is a highway?'), KE('내비가 이리 가래요', 'GPS said go this way'), KE('둘이 타면 반값~', 'Two riders, half price~')] },
+  gold: { kind: 'truck', n: KE('보물 트럭', 'Treasure Truck'), d: KE('부수면 보물상자가 나온다', 'Smash it for a treasure chest'), col: '#ffc62b', hp: 2.4, v: 56, w: 999, k: 0, say: [KE('내 금은 못 준다', `You can't have my gold`), KE('1차로가 제일 안전해', 'The fast lane is safest')] },
+  bike: { kind: 'bike', pm: 1, n: KE('자라니', 'Bike Menace'), d: KE('아무 차로나 자전거로 횡단', 'Crosses any lane on a bicycle'), col: '#f0c419', hp: .8, v: 40, w: 3, k: 6, say: [KE('자전거도 차다!', 'A bike is a vehicle!'), KE('평속 유지 중', 'Keeping my pace'), KE('비켜요 지나갑니다', 'Coming through!')] }
 };
 const BOSS = [
-  { kind: 'cruise', n: '크루즈 고정 대마왕', col: '#c22f2f', v: 40, say: ['80이면 충분해', '난 잘못 없어'] },
-  { kind: 'tour', n: '1차로 관광버스 군단장', col: '#b0367c', v: 36, say: ['한 곡 더!', '비켜 갈 생각 없다'] },
-  { kind: 'judge', n: '규정속도 재판관', col: '#3f4e9c', v: 42, say: ['내 속도가 곧 기준이다', '너희가 과속이야'] },
-  { kind: 'ghost', n: '1차로 지박령', col: '#5d7a7a', v: 30, say: ['여긴 내 자리야', '30년째 1차로'] },
-  { kind: 'king', n: '정속대마왕', col: '#7a1f1f', v: 34, say: ['1차로는 내 것이다', '전 국민 정속!'] }
+  { kind: 'cruise', n: KE('크루즈 고정 대마왕', 'Cruise Control Overlord'), col: '#c22f2f', v: 40, say: [KE('80이면 충분해', '80 is plenty'), KE('난 잘못 없어', 'I did nothing wrong')] },
+  { kind: 'tour', n: KE('1차로 관광버스 군단장', 'Tour Bus Commander'), col: '#b0367c', v: 36, say: [KE('한 곡 더!', 'One more song!'), KE('비켜 갈 생각 없다', 'Not moving over')] },
+  { kind: 'judge', n: KE('규정속도 재판관', 'Speed Limit Judge'), col: '#3f4e9c', v: 42, say: [KE('내 속도가 곧 기준이다', 'My speed is the law'), KE('너희가 과속이야', `You're all speeding`)] },
+  { kind: 'ghost', n: KE('1차로 지박령', 'Fast Lane Ghost'), col: '#5d7a7a', v: 30, say: [KE('여긴 내 자리야', 'This is my spot'), KE('30년째 1차로', '30 years in the fast lane')] },
+  { kind: 'king', n: KE('정속대마왕', 'Lane Hog King'), col: '#7a1f1f', v: 34, say: [KE('1차로는 내 것이다', 'The fast lane is mine'), KE('전 국민 정속!', 'Everyone, slow down!')] }
 ];
 const PERKS = [
-  { id: 'multi', n: '탄두 추가', d: '모든 유도탄·드론이 1발씩 더 나간다', max: 4 },
-  { id: 'aoe', n: '대폭발', d: '폭발 반경 30% 증가', max: 4 },
-  { id: 'dmg', n: '참교육 강화', d: '모든 피해 30% 증가', max: 9 },
-  { id: 'spd', n: '연사 개조', d: '공격 속도 22% 증가', max: 6 },
-  { id: 'crit', n: '급소 타격', d: '치명타 확률 12%p 증가', max: 5 },
-  { id: 'chain', n: '연료통 유폭', d: '부서진 차가 폭발해 옆 정속충까지 친다', max: 3 },
-  { id: 'gold', n: '코인 보너스', d: '얻는 코인 30% 증가', max: 4 },
-  { id: 'cheap', n: '예산 절감', d: '카드팩 값 15% 감소', max: 3 },
-  { id: 'tap', n: '손가락 유도탄', d: '직접 쏘는 유도탄이 1발 늘고 더 강해진다', max: 3 },
-  { id: 'luck', n: '금손', d: '카드팩에서 좋은 카드가 더 잘 나온다', max: 5 },
-  { id: 'rage', n: '국민 분노', d: '참교육이 50% 빨리 찬다', max: 3 },
-  { id: 'cap', n: '길 트기', d: '교통 흐름을 30 회복한다', max: 9 },
-  { id: 'cool', n: '긴급 출동', d: '싱크홀 대기시간 20% 감소', max: 3 }
+  { id: 'multi', n: KE('탄두 추가', 'Extra Warhead'), d: KE('모든 유도탄·드론이 1발씩 더 나간다', 'All missiles and drones fire 1 more'), max: 4 },
+  { id: 'aoe', n: KE('대폭발', 'Big Bang'), d: KE('폭발 반경 30% 증가', 'Blast radius +30%'), max: 4 },
+  { id: 'dmg', n: KE('참교육 강화', 'Justice Boost'), d: KE('모든 피해 30% 증가', 'All damage +30%'), max: 9 },
+  { id: 'spd', n: KE('연사 개조', 'Rapid Fire Kit'), d: KE('공격 속도 22% 증가', 'Fire rate +22%'), max: 6 },
+  { id: 'crit', n: KE('급소 타격', 'Weak Spot'), d: KE('치명타 확률 12%p 증가', 'Crit chance +12%'), max: 5 },
+  { id: 'chain', n: KE('연료통 유폭', 'Fuel Tank Blast'), d: KE('부서진 차가 폭발해 옆 정속충까지 친다', 'Wrecks explode and hit nearby lane hogs'), max: 3 },
+  { id: 'gold', n: KE('코인 보너스', 'Coin Bonus'), d: KE('얻는 코인 30% 증가', 'Earn 30% more coins'), max: 4 },
+  { id: 'cheap', n: KE('예산 절감', 'Budget Cut'), d: KE('카드팩 값 15% 감소', 'Card packs cost 15% less'), max: 3 },
+  { id: 'tap', n: KE('손가락 유도탄', 'Finger Missile'), d: KE('직접 쏘는 유도탄이 1발 늘고 더 강해진다', 'Your own missiles: +1 shot and stronger'), max: 3 },
+  { id: 'luck', n: KE('금손', 'Golden Hands'), d: KE('카드팩에서 좋은 카드가 더 잘 나온다', 'Better cards from packs'), max: 5 },
+  { id: 'rage', n: KE('국민 분노', 'Public Outrage'), d: KE('참교육이 50% 빨리 찬다', 'Justice charges 50% faster'), max: 3 },
+  { id: 'cap', n: KE('길 트기', 'Clear the Way'), d: KE('교통 흐름을 30 회복한다', 'Restores 30 traffic flow'), max: 9 },
+  { id: 'cool', n: KE('긴급 출동', 'Quick Response'), d: KE('싱크홀 대기시간 20% 감소', 'Sinkhole cooldown -20%'), max: 3 }
 ];
 
 /* ---------- 2) 상태 ---------- */
@@ -88,7 +88,7 @@ function addBad(type, o = {}) {
     bad: true, type, boss: !!o.boss, name: b.n, kind: b.kind, col: b.col, len, w, s: o.s ?? IN, lane: o.lane || 0, off: o.off ?? (o.lane || 0) * LANE, from: o.lane || 0,
     v: b.v + 30, v0: b.v * (MAP.slow || 1) * (Grow.has('fast') ? 1.18 : 1) * rnd(.94, 1.06), base: b.v, T: .35, acc: 70, hp: hp * (G.rush ? G.rush.hp : 1), max: hp * (G.rush ? G.rush.hp : 1), flash: 0, mark: 0, burn: 0, burnD: 0, say: null, block: 0, brkT: rnd(2, 5), brk: 0, lc: 99, ph: rnd(9), sayT: rnd(1, 6), says: b.say
   };
-  if (b.pm) { c.pm = 1; c.acc = 160; if (!o.s && wv > 3 && Math.random() < .4) { c.rev = 1; c.s = LEN + 20; c.v = c.v0 = -(b.v + 14); c.name = '역주행 ' + b.n; c.says = ['반대로 가면 빨라!', '다들 왜 거꾸로 와?', '길이 없으면 만든다']; } c.off = rnd(60); c.offT = c.off; }
+  if (b.pm) { c.pm = 1; c.acc = 160; if (!o.s && wv > 3 && Math.random() < .4) { c.rev = 1; c.s = LEN + 20; c.v = c.v0 = -(b.v + 14); c.name = KE('역주행 ', 'Wrong-way ') + b.n; c.says = [KE('반대로 가면 빨라!', `It's faster the other way!`), KE('다들 왜 거꾸로 와?', `Why's everyone going backwards?`), KE('길이 없으면 만든다', `No road? I'll make one`)]; } c.off = rnd(60); c.offT = c.off; }
   G.cars.push(c); return c;
 }
 
@@ -129,7 +129,7 @@ function drive(dt) {
       c.stuck = slowed ? c.stuck + dt : Math.max(0, c.stuck - dt * 2);
       if (c.stuck > 1.6 && Math.random() < dt * (.12 + c.aggr * .3)) { // 막히면 경적과 상향등
         c.honk = .5; Snd.honk(G.demo ? 0 : .7 + c.aggr * .5); G.rage = Math.min(100, G.rage + .12);
-        if (Math.random() < .28 && G.cars.filter(o => o.say && !o.bad).length < 3) say(c, pick(['앞이 텅 비었잖아!', '비켜 좀!', '1차로는 추월차로!', '왜 안 비켜', '아오 진짜', '빵빵!!']));
+        if (Math.random() < .28 && G.cars.filter(o => o.say && !o.bad).length < 3) say(c, pick([KE('앞이 텅 비었잖아!', `It's EMPTY up there!`), KE('비켜 좀!', 'MOVE OVER!'), KE('1차로는 추월차로!', 'Fast lane is for PASSING!'), KE('왜 안 비켜', `Why won't you move?!`), KE('아오 진짜', 'Oh come ON'), KE('빵빵!!', 'HONK HONK!!')]));
       }
       if (think && (c.lc -= .12) <= 0) changeLane(c, A);
     }
@@ -160,7 +160,7 @@ function changeLane(c, A) {
   if (bestL < 0) return;
   const cut = c.aggr > .45 && c.stuck > .8;
   c.from = c.lane; c.lane = bestL; c.lc = 1.6 - c.aggr; c.cut = cut ? .9 : 0;
-  if (cut) { G.cuts++; Snd.skid(); if (Math.random() < .45) { const p = pos(c.s, c.off); text(p.x, p.y, '칼치기!', 14, '#ffd21f', 26); } }
+  if (cut) { G.cuts++; Snd.skid(); if (Math.random() < .45) { const p = pos(c.s, c.off); text(p.x, p.y, KE('칼치기!', 'WEAVE!'), 14, '#ffd21f', 26); } }
 }
 function ride(c, dt) { // 킥라니·자라니: 차로 개념이 없다. 역주행이면 차선 위를 타고 차 사이로 파고든다
   if ((c.lc -= dt) < 0 || c.lc > 90) { c.lc = rnd(.7, 2.2); c.offT = c.rev ? pick([15, 45, 15, 45, 0]) : rnd(-4, 64); if (Math.random() < .25) say(c, pick(c.says)); }
@@ -186,7 +186,7 @@ function analyse() { // 정속충마다 뒤에 몇 대가 갇혔는지, 도로 �
 /* ---------- 4) 웨이브 ---------- */
 const stageOf = w => w > 20 ? 2 : w > 10 ? 1 : 0, openCell = i => i >= STAGE[G.stage][0] && i < STAGE[G.stage][1], freeCells = () => G.units.map((u, i) => u || !openCell(i) ? -1 : i).filter(i => i >= 0);
 function setStage(n, now) { G.stage = n; World.stage(n, now); }
-function grow(n) { setStage(n); const [a, b] = STAGE[n]; banner('도로 확장!', '무기 자리 ' + (b - a) + '개', '#7dffb0', 2.6); Snd.clear(); buzz([20, 40, 60]); CELLS.forEach((c, i) => { if (openCell(i) && (i < STAGE[n - 1][0] || i >= STAGE[n - 1][1])) later(.3 + (i % 8) * .07, () => { FX.ring.push({ x: c.x, y: c.y, r: 6, R: 46, t: 0, d: .5, w: 5, c: '#ffe14d' }); for (let k = 0; k < 6; k++) part('dust', c.x, c.y, rnd(-60, 60), rnd(-60, 60), .6, 40, 0, 4, 20); }); }); }
+function grow(n) { setStage(n); const [a, b] = STAGE[n]; banner(KE('도로 확장!', 'ROAD EXPANDED!'), KE('무기 자리 ', 'New weapon spots: ') + (b - a) + KE('개', ''), '#7dffb0', 2.6); Snd.clear(); buzz([20, 40, 60]); CELLS.forEach((c, i) => { if (openCell(i) && (i < STAGE[n - 1][0] || i >= STAGE[n - 1][1])) later(.3 + (i % 8) * .07, () => { FX.ring.push({ x: c.x, y: c.y, r: 6, R: 46, t: 0, d: .5, w: 5, c: '#ffe14d' }); for (let k = 0; k < 6; k++) part('dust', c.x, c.y, rnd(-60, 60), rnd(-60, 60), .6, 40, 0, 4, 20); }); }); }
 const buzz = p => { try { if (Native.haptic) { if (!G.demo) Native.haptic(p); } else if (!G.demo && navigator.vibrate && !(navigator.userActivation && !navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { /* 진동 미지원 */ } };
 /* 정비 시간: 구간을 치우면 PREP초 쉰다. 그동안 교통 흐름은 천천히 찬다. 단추(action.js #prep)로 바로 시작할 수 있다 */
 const PREP = 9, prep = () => !!G && !G.demo && G.mode !== 'cine' && !G.show && !!G.cleared && G.waveT > 0 && G.waveT < 1e6;
@@ -198,20 +198,20 @@ function nextWave() {
   if (Grow.has('big')) for (const k of ['truck', 'bus', 'van']) if (BAD[k]) pool.push(...Array(Math.ceil(pool.length * .3)).fill(k));
   const n = Math.round(Math.min(20, 7 + Math.floor(w * .5)) * (Grow.has('crowd') ? 1.3 : 1)); G.queue = [];
   for (let i = 0; i < n - (boss || fin ? 5 : 0); i++) G.queue.push(pick(pool));
-  for (const k in BAD) if (BAD[k].w === w) { G.queue.splice(1, 0, k); vms('신종 : ' + BAD[k].n + ' — ' + BAD[k].d); G.seen[k] = 1; break; }
-  if (w % (MAP.gold || 3) === 0 && !G.demo) { G.queue.splice(Math.floor(G.queue.length / 2), 0, 'gold'); vms('보물 트럭 출현! 부수면 상자가 나온다'); }
-  if (w % 7 === 0) { G.queue.push('kick', 'kick', 'bike', 'kick', 'kick', 'bike', 'kick'); vms('킥라니 떼 출몰!'); }
+  for (const k in BAD) if (BAD[k].w === w) { G.queue.splice(1, 0, k); vms(KE('신종 : ', 'New: ') + BAD[k].n + ' — ' + BAD[k].d); G.seen[k] = 1; break; }
+  if (w % (MAP.gold || 3) === 0 && !G.demo) { G.queue.splice(Math.floor(G.queue.length / 2), 0, 'gold'); vms(KE('보물 트럭 출현! 부수면 상자가 나온다', 'Treasure Truck! Smash it for a chest')); }
+  if (w % 7 === 0) { G.queue.push('kick', 'kick', 'bike', 'kick', 'kick', 'bike', 'kick'); vms(KE('킥라니 떼 출몰!', 'Scooter swarm!')); }
   if (boss) {
-    const i = (w / 5 - 1) % BOSS.length; G.queue.splice(2, 0, 'boss' + i); banner(BOSS[i].n, '1차로 점거 중', '#ff4a4a', 2.4); Snd.boss(); vms('경고 : ' + BOSS[i].n + ' 1차로 점거'); trauma(.5);
-  } else if (fin) { G.queue.splice(2, 0, 'final' + Stage.fin()); vms('마지막 구간 : ' + (Stage.duo() && !G.finI ? '보스 둘이 차례로 온다' : Stage.boss() + ' 등장')); Snd.boss(); trauma(.4); } else banner(w + '구간', '1차로 정속충 접근', '#ffffff', 1.3);
-  if (w === 1 && Grow.help() < 1) later(1.5, () => toast('순찰대가 지원 왔다! 정속충 체력 -' + Math.round((1 - Grow.help()) * 100) + '%', 3600));
-  G.spGap = 8 / n; G.spT = .4; G.waveT = boss || fin ? 50 : 32; if (w === 1 && !G.demo && !load('tapped')) later(5, () => toast('유도 미사일 단추를 누르면 알아서 조준해 쏜다', 4500)); ui();
+    const i = (w / 5 - 1) % BOSS.length; G.queue.splice(2, 0, 'boss' + i); banner(BOSS[i].n, KE('1차로 점거 중', 'Blocking the fast lane'), '#ff4a4a', 2.4); Snd.boss(); vms(KE('경고 : ', 'WARNING: ') + BOSS[i].n + KE(' 1차로 점거', ' took the fast lane')); trauma(.5);
+  } else if (fin) { G.queue.splice(2, 0, 'final' + Stage.fin()); vms(KE('마지막 구간 : ', 'Final wave: ') + (Stage.duo() && !G.finI ? KE('보스 둘이 차례로 온다', 'two bosses, one after another') : Stage.boss() + KE(' 등장', ' appears'))); Snd.boss(); trauma(.4); } else banner(waveN(w), KE('1차로 정속충 접근', 'Lane hogs incoming'), '#ffffff', 1.3);
+  if (w === 1 && Grow.help() < 1) later(1.5, () => toast(KE('순찰대가 지원 왔다! 정속충 체력 -', 'Backup patrol is here! Lane hog health -') + Math.round((1 - Grow.help()) * 100) + '%', 3600));
+  G.spGap = 8 / n; G.spT = .4; G.waveT = boss || fin ? 50 : 32; if (w === 1 && !G.demo && !load('tapped')) later(5, () => toast(KE('유도 미사일 단추를 누르면 알아서 조준해 쏜다', 'Tap the missile button. It aims by itself'), 4500)); ui();
 }
 function spawn(lane = 0) {
   const k = G.queue.shift(); if (!k) return;
   if (k.startsWith('final')) { if (!G.finI || G.finT === undefined) G.finT = G.t; Boss.spawn(+k.slice(5), Stage.tired(), Stage.tag()); return; }
   if (k.startsWith('boss')) { const c = addBad('boss', { boss: BOSS[+k[4]] }); say(c, c.says[0]); focus(c, 1.35, 1.1); return; }
-  if (BAD[k].pm) { const c = addBad(k); if (c.rev) { say(c, c.says[0]); if (!(G.revT > G.t)) { G.revT = G.t + 12; vms('역주행 ' + BAD[k].n + ' 출현!'); Snd.siren(.7); } } return; }
+  if (BAD[k].pm) { const c = addBad(k); if (c.rev) { say(c, c.says[0]); if (!(G.revT > G.t)) { G.revT = G.t + 12; vms(KE('역주행 ', 'Wrong-way ') + BAD[k].n + KE(' 출현!', ' spotted!')); Snd.siren(.7); } } return; }
   if (k === 'race') { const a = addBad(k), b = addBad(k, { s: IN + 6, lane: 1 }); b.v0 = a.v0; return; }
   const c = addBad(k, lane ? { lane } : {}); if (Math.random() < .4) say(c, !G.demo && Goal.lv() && Math.random() < .3 ? Grow.fear() : pick(c.says));
 }
@@ -222,8 +222,8 @@ function tick(dt) {
   // 정비하느라 손을 대고 있으면 시간이 멈춘다
   if (!(prep() && (hold.c || G.sel >= 0 || Deal.busy || Mgr.open || Board.on || DeckP.on || Cast.on || Pick.has('perk')))) G.waveT -= dt; let alive = 0; for (const c of G.cars) { if (c.s > OUT || (c.rev && c.s < IN)) { c.dead = true; if (c.bad) escape(c); continue; } if (c.bad) alive++; } G.jam = alive; if (G.wave && !G.demo && !G.show) energy(dt);
   if (G.wave && !G.cleared && !G.queue.length && !alive) {
-    G.cleared = true; G.life = Math.min(100, G.life + BAL.heal); G.waveT = G.demo ? 4 : PREP; if (!G.demo && !G.spTip && G.wave > 2 && !freeCells().length) { const m = misplaced(); if (m) { G.spTip = 1; later(2.2, () => toast(m.u.name + ' : 빛나는 자리로 끌어 옮기면 ' + m.s.n, 4200)); } } if (!G.demo) { Vault.prog('waves', 1); if (G.rush) later(.5, () => { if (G.rush) Rush.end(); }); } const r = Math.round((30 + G.wave * 7) * (1 + P('gold') * .3) * (MAP.coin || 1) * Grow.gold()); G.gold += r; Grow.wave(); Snd.clear(); if (G.wave % 3 === 0) ticket(1);
-    const sv = Math.max(1, Math.round((110 - G.low) * .3 * G.cars.filter(c => !c.bad).length / 10)); G.saved += sv; if (!G.demo) { G.toast = 0; $('toast').hidden = true; drawDeck(); } G.rep = { a: Math.round(G.low), b: 110, sv, r, t: 0, d: 1.7 }; for (const c of G.cars) if (!c.bad) { c.boost = 4; if (Math.random() < .22) say(c, pick(['오늘은 일찍 들어간다!', '길이 이렇게 넓었어?', '뚫리니까 살겠네', '1차로 비우니까 되네!', '고맙습니다!!', '기름값도 아꼈다'])); } Snd.vroom(); later(.25, () => Snd.vroom()); FX.ent.push({ k: 'wave', t: 0 });
+    G.cleared = true; G.life = Math.min(100, G.life + BAL.heal); G.waveT = G.demo ? 4 : PREP; if (!G.demo && !G.spTip && G.wave > 2 && !freeCells().length) { const m = misplaced(); if (m) { G.spTip = 1; later(2.2, () => toast(m.u.name + KE(' : 빛나는 자리로 끌어 옮기면 ', ': drag it to the glowing spot for ') + m.s.n, 4200)); } } if (!G.demo) { Vault.prog('waves', 1); if (G.rush) later(.5, () => { if (G.rush) Rush.end(); }); } const r = Math.round((30 + G.wave * 7) * (1 + P('gold') * .3) * (MAP.coin || 1) * Grow.gold()); G.gold += r; Grow.wave(); Snd.clear(); if (G.wave % 3 === 0) ticket(1);
+    const sv = Math.max(1, Math.round((110 - G.low) * .3 * G.cars.filter(c => !c.bad).length / 10)); G.saved += sv; if (!G.demo) { G.toast = 0; $('toast').hidden = true; drawDeck(); } G.rep = { a: Math.round(G.low), b: 110, sv, r, t: 0, d: 1.7 }; for (const c of G.cars) if (!c.bad) { c.boost = 4; if (Math.random() < .22) say(c, pick([KE('오늘은 일찍 들어간다!', 'Home early tonight!'), KE('길이 이렇게 넓었어?', 'Was this road always so wide?'), KE('뚫리니까 살겠네', 'Finally, I can breathe'), KE('1차로 비우니까 되네!', 'See? Clear the fast lane, it works!'), KE('고맙습니다!!', 'Thank you!!'), KE('기름값도 아꼈다', 'Saved gas, too')])); } Snd.vroom(); later(.25, () => Snd.vroom()); FX.ent.push({ k: 'wave', t: 0 });
   }
   if (G.waveT <= 0 && (G.boss || G.queue.some(k => k.startsWith('final'))) && !G.demo && !G.won && G.wave >= MAP.goal) G.waveT = .5; // 최종 보스가 살아 있거나 아직 올 보스가 있으면 다음 구간으로 넘어가지 않는다
   if (G.waveT <= 0 && !G.demo && !G.show && G.wave && !G.cleared && (G.late = (G.late || 0) + dt) < 45) G.waveT = .01; // 앞 구간을 다 치워야 다음 구간이 온다(45초까지 기다린다)
@@ -245,11 +245,11 @@ function energy(dt) { // 교통 흐름 = 에너지. 정속충이 길을 막는 �
   let d = 0; for (const c of G.cars) if (c.bad && !c.dead && c.s > 0) d += c.bk ? BAL.db0 / G.boss.parts.length : (c.pm ? .5 : 1) * BAL.dr + Math.min(6, c.block || 0) * BAL.db;
   d = Math.min(BAL.dc * (G.rush ? 1.5 : 1), d * Math.min(1, G.wave / 5) * (MAP.ease || 1) * (G.rush ? 2 : 1)) * Grow.guard() * ((G.sq[2] | 0) > 2 ? .88 : 1) * (G.life < 35 ? .55 : 1); if (d && G.life < 35) G.rage = Math.min(100, G.rage + dt * 2.5); // 위기: 천천히 줄고 참교육이 빨리 찬다. 역전할 틈
   G.life = d ? Math.max(0, G.life - d * dt) : Math.min(100, G.life + BAL.rec * (prep() ? .42 : 1) * dt); G.bleed = d; G.low1 = Math.min(G.low1 ?? 100, G.life);
-  if (G.life < 30 && !G.warn) { G.warn = 1; toast('길이 마비된다! 서두르자', 1800); Snd.deny(); buzz([40, 40, 40]); } else if (G.life > 50) G.warn = 0;
+  if (G.life < 30 && !G.warn) { G.warn = 1; toast(KE('길이 마비된다! 서두르자', 'Traffic is failing! Hurry'), 1800); Snd.deny(); buzz([40, 40, 40]); } else if (G.life > 50) G.warn = 0;
 }
 const entry = l => { let m = 1e9; for (const c of G.cars) if (inLane(c, l)) m = Math.min(m, c.s - c.len / 2 - IN); return m; };
 function escape(c) { // 터널로 빠져나간 정속충은 다음 구간까지 막는다
-  const d = c.bk ? Boss.fled(c) : c.boss ? 40 : c.rev ? 7 : c.len > 45 ? 6 : 4; if (G.demo || G.show) return; G.life = Math.max(0, G.life - d); G.esc++; G.combo = 0; Snd.deny(); trauma(c.boss ? .8 : .22); const p = pos(c.rev ? 120 : LEN - 40, 0); text(p.x, p.y, '도주! 흐름 -' + d, 19, '#ff6a5c', 40); vms(c.name + ' 도주. 다음 구간도 막힌다');
+  const d = c.bk ? Boss.fled(c) : c.boss ? 40 : c.rev ? 7 : c.len > 45 ? 6 : 4; if (G.demo || G.show) return; G.life = Math.max(0, G.life - d); G.esc++; G.combo = 0; Snd.deny(); trauma(c.boss ? .8 : .22); const p = pos(c.rev ? 120 : LEN - 40, 0); text(p.x, p.y, KE('도주! 흐름 -', 'ESCAPED! Flow -') + d, 19, '#ff6a5c', 40); vms(c.name + KE(' 도주. 다음 구간도 막힌다', ' got away. Next wave gets jammed too'));
 }
 // 깜짝 카드: 전에는 뽑기권이었다. 뽑기방(mini.js)은 숨겨 두었고, 같은 확률로 카드가 바로 손에 들어온다
 function ticket(n) { if (G.demo) return; while (n-- > 0) { let q = rnd(100), t = 0; const r = [0, 52, 34, 12, 2]; while (t < 4 && (q -= r[t]) > 0) t++; const c = { id: pick(UNITS.filter(u => u.t === t)).id, holo: rollFin() }; c.fresh = collect(c); Deal.gift(c); } }
@@ -299,20 +299,20 @@ function kill(c, cr) {
     explode(p.x, p.y, c.boss ? 2.6 : c.len > 45 ? 1.45 : 1.1); debris(p.x, p.y, c.col, c.boss ? 26 : big ? 14 : 10, ax, ay); Fx.burst(p.x, p.y, 16 + p.h, ax, ay, big ? 1.7 : 1.1, '#ffd27a'); if (big) Fx.shock(p.x, p.y, c.boss ? 210 : 125, '#ffe0a8');
     if (!G.demo) { trauma(cr ? .42 : .26); if (!big && G.t - (G.bz || -9) > .12) { G.bz = G.t; buzz(12); } } else trauma(.3);
   if (wk) FX.wreck.push({ st: big ? .6 : .42, sv: 0, c, x: p.x, y: p.y, a: p.a, vx: rnd(-130, 130), vy: rnd(-170, 40), z: 4 + p.h, vz: rnd(300, 470), rx: 0, rz: 0, wx: rnd(-9, 9), wy: rnd(-6, 6), wz: rnd(-9, 9), ...(() => { const o = overboard(p, c.off); return o.vx === undefined ? { vx: rnd(-70, 70) + ax * 150, vy: rnd(-70, 40) + ay * 150 } : o; })() }); } });
-  driver(p.x, p.y, c.pm); if (!c.boss && (cr || Math.random() < .4)) text(p.x + rnd(-14, 14), p.y, pick(c.len > 45 ? ['콰광!', '와장창!', '콰콰쾅!'] : ['쾅!', '퍽!', '빠직!', '펑!']), c.len > 45 ? 32 : 26, cr ? '#ffe14d' : '#fff', 58, 'w');
+  driver(p.x, p.y, c.pm); if (!c.boss && (cr || Math.random() < .4)) text(p.x + rnd(-14, 14), p.y, pick(c.len > 45 ? [KE('콰광!', 'KABOOM!'), KE('와장창!', 'CRASH!'), KE('콰콰쾅!', 'KA-KABOOM!')] : [KE('쾅!', 'BOOM!'), KE('퍽!', 'POW!'), KE('빠직!', 'CRUNCH!'), KE('펑!', 'BANG!')]), c.len > 45 ? 32 : 26, cr ? '#ffe14d' : '#fff', 58, 'w');
   if (!c.boss && !G.demo && G.t > cam.nextC && (c.len > 45 || G.combo % 10 === 9 || cr) && !busy()) { cam.nextC = G.t + 7; cam.lines = 1; trauma(.35); Snd.boom(1.7); } // 가끔 큰 한 방. 줌은 보스에게만 쓴다
-  if (!G.demo) { if (c.boss) Vault.stat('boss', 1); if (c.type === 'gold') { const q = Math.random() + Math.min(.25, G.wave * .008); G.chests.push(q > .95 ? 2 : q > .6 ? 1 : 0); text(p.x, p.y, '보물상자 획득!', 26, '#ffd21f', 90); coins(p.x, p.y, 14); Snd.clear(); buzz([20, 30, 60]); } }
+  if (!G.demo) { if (c.boss) Vault.stat('boss', 1); if (c.type === 'gold') { const q = Math.random() + Math.min(.25, G.wave * .008); G.chests.push(q > .95 ? 2 : q > .6 ? 1 : 0); text(p.x, p.y, KE('보물상자 획득!', 'CHEST GET!'), 26, '#ffd21f', 90); coins(p.x, p.y, 14); Snd.clear(); buzz([20, 30, 60]); } }
   if (P('chain')) for (const o of near(p.x, p.y, 62)) if (o !== c) hurt(o, c.max * .16 * P('chain'), 1);
   // 뿌리를 뽑으면 갇혀 있던 차들이 한꺼번에 튀어 나간다
   if (c.block > 1) {
-    let n = 0; for (const o of G.cars) if (!o.bad && o.lane < 2 && c.s > o.s && c.s - o.s < 70 + c.block * 52) { o.boost = 3.2; o.stuck = 0; if (n < 2 && Math.random() < .7) say(o, pick(['뚫렸다!!', '감사합니다!', '속이 다 시원하네', '이거지!', Grow.thanks()])); n++; }
-    G.freed += c.block; if (c.boss) text(p.x, p.y + 62, c.block + '대 해방!', 26, '#7dffb0', 0); else text(p.x, p.y, c.block + '대 해방!', 26, '#7dffb0', 60); Snd.vroom(); G.gold += c.block; G.saved += Math.ceil(c.block / 3);
+    let n = 0; for (const o of G.cars) if (!o.bad && o.lane < 2 && c.s > o.s && c.s - o.s < 70 + c.block * 52) { o.boost = 3.2; o.stuck = 0; if (n < 2 && Math.random() < .7) say(o, pick([KE('뚫렸다!!', `IT'S OPEN!!`), KE('감사합니다!', 'Thank you!'), KE('속이 다 시원하네', 'So refreshing'), KE('이거지!', 'YES!'), Grow.thanks()])); n++; }
+    G.freed += c.block; if (c.boss) text(p.x, p.y + 62, c.block + KE('대 해방!', 'TOTAL FREEDOM!'), 26, '#7dffb0', 0); else text(p.x, p.y, c.block + KE('대 해방!', 'TOTAL FREEDOM!'), 26, '#7dffb0', 60); Snd.vroom(); G.gold += c.block; G.saved += Math.ceil(c.block / 3);
     FX.ent.push({ k: 'rush', s: c.s, t: 0 });
   }
-  if (c.boss) { ticket(2); slow(.22, 1.1); focus({ x: p.x, y: p.y }, 1.6, 1.3); cam.lines = 1.4; halt(.2); trauma(1); text(p.x, p.y, '참교육!!', 46, '#ffe14d', 90, 'w'); flash('#fff', .55); banner('참교육 완료', c.name + ' 제거', '#ffe14d', 2); Object.assign(G.banner, { t: -.5, low: 1 }); Snd.boom(3); Snd.duck(1.4); for (let i = 1; i < 7; i++) later(i * .13, () => explode(p.x + rnd(-45, 45), p.y + rnd(-40, 40), 1.5)); }
+  if (c.boss) { ticket(2); slow(.22, 1.1); focus({ x: p.x, y: p.y }, 1.6, 1.3); cam.lines = 1.4; halt(.2); trauma(1); text(p.x, p.y, KE('참교육!!', 'JUSTICE!!'), 46, '#ffe14d', 90, 'w'); flash('#fff', .55); banner(KE('참교육 완료', 'JUSTICE SERVED'), c.name + KE(' 제거', ' destroyed'), '#ffe14d', 2); Object.assign(G.banner, { t: -.5, low: 1 }); Snd.boom(3); Snd.duck(1.4); for (let i = 1; i < 7; i++) later(i * .13, () => explode(p.x + rnd(-45, 45), p.y + rnd(-40, 40), 1.5)); }
   else { punch(p.x, p.y, .03); halt(big ? .07 : .045, big ? .12 : .28); }
-  const m = { 10: '연쇄 참교육', 20: '도로 위의 심판자', 35: '정속충 대청소', 60: '고속도로의 신' }[G.combo];
-  if (m) { if (G.combo > 10) ticket(1); banner(m, G.combo + '연쇄', '#ffd21f', 1.2); G.fever = 6; Snd.siren(1); }
+  const m = { 10: KE('연쇄 참교육', 'Justice Chain'), 20: KE('도로 위의 심판자', 'Judge of the Road'), 35: KE('정속충 대청소', 'Lane Hog Cleanup'), 60: KE('고속도로의 신', 'God of the Highway') }[G.combo];
+  if (m) { if (G.combo > 10) ticket(1); banner(m, G.combo + KE('연쇄', 'COMBO'), '#ffd21f', 1.2); G.fever = 6; Snd.siren(1); }
 }
 const near = (x, y, r) => G.cars.filter(c => { if (!c.bad || c.dead) return false; const p = pos(c.s, c.off); return Math.hypot(p.x - x, p.y - y) < r + c.w * .5; });
 function blast(x, y, r, d, size) { HIT = { x, y }; for (const c of near(x, y, r)) { c.v *= .55; hurt(c, d); } HIT = null; explode(x, y, Boss.near(x, y) ? size * .5 : size); }
@@ -323,7 +323,7 @@ function target(u, r) {
 }
 const KICK = { bullet: .32, laser: .3, flame: .3, beam: .4, flash: .8, wave: 1.1, lob: 1.3, missile: 1.2, hook: 1.2, chain: 1, rail: 2.1, saw: 1.4, ram: 1.1, drone: .9, strike: 1.9 };
 /* 명당: 맵마다 정해진 몇 자리는 보너스가 붙는다. 무엇을 어디에 세울지가 첫 번째 고민거리다 */
-const SPOT = [{ n: '피해 +80%', s: '피해', col: '#ff5a3c', dmg: 1.8 }, { n: '연사 +60%', s: '연사', col: '#ffd21f', rate: 1.6 }, { n: '사거리 +50%', s: '사거리', col: '#46c8ff', r: 1.5 }];
+const SPOT = [{ n: KE('피해 +80%', 'Damage +80%'), s: KE('피해', 'DMG'), col: '#ff5a3c', dmg: 1.8 }, { n: KE('연사 +60%', 'Fire rate +60%'), s: KE('연사', 'Rate'), col: '#ffd21f', rate: 1.6 }, { n: KE('사거리 +50%', 'Range +50%'), s: KE('사거리', 'Range'), col: '#46c8ff', r: 1.5 }];
 let spK = '', spL = []; function spotOf(i) { // 단계마다 고루 나눠 둔다. 같은 맵이면 언제나 같은 자리
   const k = MAP.key + CELLS.length; if (k !== spK) { spK = k; spL = Array(CELLS.length).fill(-1); let h = 7; for (const c of k) h = Math.imul(h, 31) + c.charCodeAt(0) >>> 0; const rn = n => (h = Math.imul(h ^ h >>> 15, 2246822519) + 1013 >>> 0, h % n); let a = 0, j = rn(3); STAGE.forEach(([, b], g) => { const n = g ? 2 : 3, w = (b - a) / n; for (let q = 0; q < n && w >= 1; q++) spL[Math.min(b - 1, Math.floor(a + q * w + rn(Math.floor(w))))] = j++ % 3; a = Math.max(a, b); }); } return SPOT[spL[i]] || null;
 }
@@ -415,7 +415,7 @@ function entities(dt) {
       const a = rnd(TAU); part('white', e.x + Math.cos(a) * 95, e.y + Math.sin(a) * 95, -Math.cos(a) * 260, -Math.sin(a) * 260, .34, 14, 1, 8); trauma(.02);
       if (e.t > 2.3) { e.dead = 1; for (const c of near(e.x, e.y, 105)) hurt(c, pk() * c.max * (c.boss ? .06 : .75) * pw, 1); explode(e.x, e.y, 2.5); trauma(.8); flash('#c59bff', .35); }
     }
-    else if (e.k === 'fuse') { if (Math.random() < dt * 50) { const a = rnd(TAU); part('gold', e.x + Math.cos(a) * 70, e.y + Math.sin(a) * 70, -Math.cos(a) * 190, -Math.sin(a) * 190, .34, 12, 1, 30); } if (e.t > .78) { e.dead = 1; Snd.at(e.x, e.y); Snd.merge(); Snd.boom(.7); buzz([16, 30, 50]); joy(e.x, e.y, e.col, 26); text(e.x, e.y, '융합!', 30, e.col, 96, 'w'); } }
+    else if (e.k === 'fuse') { if (Math.random() < dt * 50) { const a = rnd(TAU); part('gold', e.x + Math.cos(a) * 70, e.y + Math.sin(a) * 70, -Math.cos(a) * 190, -Math.sin(a) * 190, .34, 12, 1, 30); } if (e.t > .78) { e.dead = 1; Snd.at(e.x, e.y); Snd.merge(); Snd.boom(.7); buzz([16, 30, 50]); joy(e.x, e.y, e.col, 26); text(e.x, e.y, KE('융합!', 'FUSION!'), 30, e.col, 96, 'w'); } }
     else if (e.k === 'jet') { const n = Math.floor((e.t - .55) / .055); if (e.t > .55 && n > e.n && n < 15) { e.n = n; const p = pos(e.s + (n - 7) * 34, rnd(-4, 34)); FX.ent.push({ k: 'bombhit', x: p.x, y: p.y, at: .26 }); } if (e.t > 1.9) e.dead = 1; }
     else if (e.k === 'bombhit') { if (e.t > e.at) { e.dead = 1; for (const c of near(e.x, e.y, 46)) hurt(c, pk() * c.max * (c.boss ? .02 : .36), 1); explode(e.x, e.y, 1.25); trauma(.24); } }
   }
@@ -434,13 +434,13 @@ const CDT = () => 20 * (1 - P('cool') * .2);
 const Cast = { on: false, s: null, x: 0, y: 0 }, castAt = (x, y) => { let b = 0, bd = 1e9; for (let s = 60; s < LEN - 40; s += 12) { const p = pos(s, 0), d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; b = s; } } return b; };
 const thick = () => { const b = bads().filter(c => c.s > 20); return b.length ? b.reduce((m, o) => { const q = b.filter(z => Math.abs(z.s - o.s) < 150).length; return q > m[1] ? [o, q] : m; }, [b[0], 0])[0].s : null; };
 function hole(s, hand) {
-  if (G.mode !== 'play') return false; if (G.cd > 0) { Snd.deny(); return false; } s ??= thick(); if (s === null) { Snd.deny(); toast('아직 때릴 정속충이 없다'); return false; }
-  G.cd = CDT(); const p = pos(s, 0); FX.ent.push({ k: 'hole', s, x: p.x, y: p.y, t: -.6, pw: hand ? 1.5 : 1 }); Snd.at(p.x, p.y); Snd.charge(); buzz([12, 40, 30]); if (hand) text(p.x, p.y, '싱크홀!', 28, '#d2a8ff', 80, 'w'); later(.6, () => { Snd.at(p.x, p.y); Snd.hole(); Fx.shock(p.x, p.y, 130, '#a45cff'); }); return true;
+  if (G.mode !== 'play') return false; if (G.cd > 0) { Snd.deny(); return false; } s ??= thick(); if (s === null) { Snd.deny(); toast(KE('아직 때릴 정속충이 없다', 'No lane hogs to hit yet')); return false; }
+  G.cd = CDT(); const p = pos(s, 0); FX.ent.push({ k: 'hole', s, x: p.x, y: p.y, t: -.6, pw: hand ? 1.5 : 1 }); Snd.at(p.x, p.y); Snd.charge(); buzz([12, 40, 30]); if (hand) text(p.x, p.y, KE('싱크홀!', 'SINKHOLE!'), 28, '#d2a8ff', 80, 'w'); later(.6, () => { Snd.at(p.x, p.y); Snd.hole(); Fx.shock(p.x, p.y, 130, '#a45cff'); }); return true;
 }
 function skill(k) {
   if (G.mode !== 'play') return; const b = bads().filter(c => c.s > 20);
   if (k === 'ult') {
-    if (G.rage < 100) return Snd.deny(); G.rage = 0; Grow.n('ult'); G.ult = 3.2; cam.lines = 1.6; flash('#ff5a2a', .5); buzz([40, 30, 40, 30, 200]); Snd.siren(1); Snd.charge(); Snd.duck(3); slow(.35, .7); cam.f = { x: World.view.tx * 10, y: World.view.tz * 10, z: 1.16, t: 3 }; banner('전 차로 참교육', '유도탄 전탄 발사', '#ff4a4a', 1.9); vms('긴급 : 전 차로 참교육 발령'); const n = 38 + P('multi') * 6;
+    if (G.rage < 100) return Snd.deny(); G.rage = 0; Grow.n('ult'); G.ult = 3.2; cam.lines = 1.6; flash('#ff5a2a', .5); buzz([40, 30, 40, 30, 200]); Snd.siren(1); Snd.charge(); Snd.duck(3); slow(.35, .7); cam.f = { x: World.view.tx * 10, y: World.view.tz * 10, z: 1.16, t: 3 }; banner(KE('전 차로 참교육', 'JUSTICE FOR ALL LANES'), KE('유도탄 전탄 발사', 'Full missile salvo'), '#ff4a4a', 1.9); vms(KE('긴급 : 전 차로 참교육 발령', 'EMERGENCY: justice on all lanes')); const n = 38 + P('multi') * 6;
     for (let i = 0; i < n; i++) later(.35 + i * .05, () => { missile(World.view.tx * 10 + rnd(-260, 260), World.view.tz * 10 + rnd(-370, 380), rnd(TAU), anyBad(), (30 + G.wave * 8) * power(), 46, 1.7, '#ff2f2f', { pct: .15, v: 480, z: 620, dz: -1, dive: 1 }); if (i % 3 === 0) Snd.launch(1); }); return;
   }
 hole();
@@ -449,7 +449,7 @@ hole();
 /* 카드, 소환, 강화, 융합 */
 const cost = () => Math.round((90 + G.packs * 10 + G.packs * G.packs * 3.2) * (1 - P('cheap') * .15) * Grow.cheap());   // 카드팩 값
 const odds = () => { const l = P('luck') * 2, o = [0, 19 + l * 2.6, 5 + l * 1.5, .9 + l * .42, .08 + l * .09]; o[0] = 100 - o[1] - o[2] - o[3] - o[4]; return o; };
-const LMAX = 10, HAND = 10, formOf = lv => lv >= 10 ? 3 : lv >= 6 ? 2 : lv >= 3 ? 1 : 0, lvMul = lv => Math.pow(BAL.lm, lv - 1), upCost = u => Math.round([20, 34, 64, 130, 280][U[u.id].t] * Math.pow(1.34, u.lv - 1)), FORM = ['', '1차 진화', '2차 진화', '최종 진화'];
+const LMAX = 10, HAND = 10, formOf = lv => lv >= 10 ? 3 : lv >= 6 ? 2 : lv >= 3 ? 1 : 0, lvMul = lv => Math.pow(BAL.lm, lv - 1), upCost = u => Math.round([20, 34, 64, 130, 280][U[u.id].t] * Math.pow(1.34, u.lv - 1)), FORM = ['', KE('1차 진화', 'Evolution 1'), KE('2차 진화', 'Evolution 2'), KE('최종 진화', 'Final Form')];
 function put(cell, id, o = {}) { // o: how 연출, holo, lv
   const p = cellXY(cell), t = U[id].t, lv = Math.max(o.lv || 1, !G.demo && Grow.of(id) ? Grow.of(id).lv : 1), fl = o.fz ? .78 : .4, D = G.demo || !o.how ? .3 : fl + .5 + t * .07, u = G.units[cell] = { id, cell, ...p, aim: -Math.PI / 2, av: 0, ch: 0, k: 0, kv: 0, sq: 0, load: 1, drop: D, dropD: D, how: G.demo ? 0 : o.how, smK: fl / D, cd: .5 + rnd(.4), fire: 0, pop: 0, holo: +o.holo || 0, lv, f: formOf(lv), evo: 0 };
   const c = TIERS[t].col; if (!o.how || G.demo) { FX.ring.push({ x: p.x, y: p.y, r: 8, R: 42 + t * 22, t: 0, d: .4, w: 5 + t * 2, c }); return u; }
@@ -459,7 +459,7 @@ function put(cell, id, o = {}) { // o: how 연출, holo, lv
     for (const q of G.units) if (q && q !== u && !(q.drop > 0) && Math.hypot(q.x - p.x, q.y - p.y) < 130) { q.kv += 15; q.pop = Math.max(q.pop, .1); } // 옆 무기들이 들썩한다
     for (let i = 0; i < 9 + t * 2 && FX.p.length < PMAX; i++) { const a = rnd(TAU), v = rnd(60, 170); FX.p.push({ db: 'chunk|' + pick(['#8b8f94', '#6d7278', '#b9bdc2']), x: p.x + Math.cos(a) * 20, y: p.y + Math.sin(a) * 20, z: 6 + cz(cell), vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rnd(150, 330), t: 0, d: rnd(.5, .85), a: rnd(TAU), b: rnd(TAU), va: rnd(-16, 16), s: rnd(.35, .75) }); }
     for (let i = 0; i < 9; i++) { const q = i / 9 * TAU; part('dust', p.x + Math.cos(q) * 22, p.y + Math.sin(q) * 22, Math.cos(q) * 170, Math.sin(q) * 170, .55, 34, 0, 4, 22); } spark(p.x, p.y, 12 + t * 7, c); if (t > 2) flash(c, .25);
-  }); later(fl + .05, () => { Snd.cast(t); }); if (t > 2) later(D + .12, () => { if (G.units[cell] === u) cut(id, u.f, TIERS[t].name + ' 소환', c); }); return u;
+  }); later(fl + .05, () => { Snd.cast(t); }); if (t > 2) later(D + .12, () => { if (G.units[cell] === u) cut(id, u.f, TIERS[t].name + KE(' 소환', ' Summoned'), c); }); return u;
 }
 function landed(u) { // 소환이 끝나 무기가 땅에 선 순간
   const t = U[u.id].t, c = TIERS[t].col; u.kv = u.how ? -20 - t * 2 : -9; u.pop = u.how ? .22 : 0; for (let i = 0; i < 9; i++) { const q = i / 9 * TAU; part('dust', u.x + Math.cos(q) * 18, u.y + Math.sin(q) * 18, Math.cos(q) * 110, Math.sin(q) * 110, .5, 36, 0, 4, 16); } if (G.demo) return;
@@ -471,7 +471,7 @@ function levelUp(u, free) { // 3·6·10레벨에서 겉모습이 바뀐다
   if (u.lv >= LMAX) return false; u.lv++; const nf = formOf(u.lv), c = TIERS[U[u.id].t].col; u.pop = .2; FX.ring.push({ x: u.x, y: u.y, r: 6, R: 46, t: 0, d: .4, w: 5, c: '#ffd21f' }); text(u.x, u.y, 'Lv.' + u.lv, 18, '#ffe14d', 58);
   if (nf > formOf(u.lv - 1)) { u.evo = 1.15; u.nf = nf; Snd.evolve(nf); if (nf > 2) { cut(u.id, nf, FORM[nf], '#ffd21f'); slow(.35, .9); } else { flash(c, .16); text(u.x, u.y, FORM[nf] + '!', 24, '#ffd21f', 84, 'w'); } } else { Snd.level(u.lv); buzz(14); for (let i = 0; i < 10; i++) spark(u.x, u.y, 1, '#ffd21f'); } return true;
 }
-function upgrade(i = G.sel) { const u = G.units[i]; if (G.mode !== 'play' || !u) return; if (u.lv >= LMAX) return toast('이미 최종 진화'); const c = upCost(u); if (G.gold < c) { Snd.deny(); return toast('코인 ' + c + ' 필요'); } G.gold -= c; G.sp = (G.sp || 0) + c; levelUp(u); ui(); }
+function upgrade(i = G.sel) { const u = G.units[i]; if (G.mode !== 'play' || !u) return; if (u.lv >= LMAX) return toast(KE('이미 최종 진화', 'Already in final form')); const c = upCost(u); if (G.gold < c) { Snd.deny(); return toast(KE('코인 ', 'Need ') + c + KE(' 필요', ' coins')); } G.gold -= c; G.sp = (G.sp || 0) + c; levelUp(u); ui(); }
 // 카드팩: 5장. 마지막 장은 희귀 이상 확정, 8팩 동안 레전드리가 없으면 확정, 4%는 홀로그램(피해 1.5배), 0.6%는 황금(2.2배)
 const PITY = 8, rollFin = () => { const x = Math.random(); return x < .006 ? 2 : x < .046 ? 1 : 0; }, drawTier = min => { let o = odds().map((v, t) => t < min ? 0 : v), x = rnd(o.reduce((a, b) => a + b)), t = 0; while (t < 4 && (x -= o[t]) > 0) t++; return t; };
 const card = (min = 0) => { const t = drawTier(min); return { id: pick(UNITS.filter(u => u.t === t)).id, holo: rollFin() }; };
@@ -486,7 +486,7 @@ const earn = v => { G.gold += v; G.sp = (G.sp || 0) - v; }; // 판 값. 이번 �
 function buyPack() { const c = cost(); if (G.gold < c) return null; G.gold -= c; G.sp = (G.sp || 0) + c; const a = rollPack(); mid(a); return a; }
 function playCard(c, cell) { // 빈자리: 소환 / 같은 무기: 강화 / 다른 무기: 제물 삼아 교체(레벨 절반 계승)
   const u = G.units[cell]; if (!u) return put(cell, c.id, { how: 1, holo: c.holo });
-  if (u.id === c.id) { if ((c.holo | 0) > u.holo) { u.holo = c.holo; Snd.clear(); } if (u.lv >= LMAX) { earn(cashV(c)); toast('최대 레벨. 코인으로 바꿨다'); return u; } u.feed = .5; u.feedH = c.holo; u.ch = 1; Snd.at(u.x, u.y); Snd.charge(); later(.46, () => { if (!levelUp(u, 1)) earn(cashV(c)); u.kv += 34; Snd.at(u.x, u.y); Snd.merge(); Snd.slap(); buzz([10, 20, 25]); joy(u.x, u.y, TIERS[U[u.id].t].col, 14); text(u.x, u.y, '합체!', 24, '#ffe14d', 84, 'w'); }); return u; }
+  if (u.id === c.id) { if ((c.holo | 0) > u.holo) { u.holo = c.holo; Snd.clear(); } if (u.lv >= LMAX) { earn(cashV(c)); toast(KE('최대 레벨. 코인으로 바꿨다', 'Max level. Traded for coins')); return u; } u.feed = .5; u.feedH = c.holo; u.ch = 1; Snd.at(u.x, u.y); Snd.charge(); later(.46, () => { if (!levelUp(u, 1)) earn(cashV(c)); u.kv += 34; Snd.at(u.x, u.y); Snd.merge(); Snd.slap(); buzz([10, 20, 25]); joy(u.x, u.y, TIERS[U[u.id].t].col, 14); text(u.x, u.y, KE('합체!', 'MERGED!'), 24, '#ffe14d', 84, 'w'); }); return u; }
   earn(sellV({ id: u.id })); beam(u.x, u.y, u.x, u.y - 1, 9, '#ff3b2e', .3); return put(cell, c.id, { how: 1, holo: c.holo, lv: Math.ceil(u.lv / 2) });
 }
 /* 합치기의 이완: 고리가 퍼지고 색종이가 튄다. 화면은 흔들지 않는다 */
@@ -500,7 +500,7 @@ function place(c) { // 알아서 놓기: 빈자리 → 같은 무기 강화 → 
   const pw = u => U[u.id].t * 3 + (u.lv || 1) + (u.holo | 0), lo = G.units.filter(u => u).sort((a, b) => pw(a) - pw(b))[0]; if (pw(lo) < t * 3 + 1) playCard(c, lo.cell); else earn(cashV(c));
 }
 /* 던지기: 카드를 도로에 떨어뜨리면 무기가 되는 대신 그 자리에서 한 번 터진다. 효과는 부대마다 다르다 */
-const TOSS = [{ n: '폭탄', d: '넓게 터진다', r: 84 }, { n: '감전', d: '멈추고 더 아프게 맞는다', r: 118 }, { n: '밀치기', d: '1차로 밖으로 쫓아낸다', r: 112 }];
+const TOSS = [{ n: KE('폭탄', 'Bomb'), d: KE('넓게 터진다', 'Wide explosion'), r: 84 }, { n: KE('감전', 'Shock'), d: KE('멈추고 더 아프게 맞는다', 'Stops them and makes hits hurt more'), r: 118 }, { n: KE('밀치기', 'Shove'), d: KE('1차로 밖으로 쫓아낸다', 'Kicks them out of the fast lane'), r: 112 }];
 const tossOf = c => { const q = Math.max(0, squadOf(c.id)), t = U[c.id].t, k = (1 + (c.holo | 0) * .25) / (1 + Math.max(0, G.wave - 3) * .07); return { q, ...TOSS[q], r: TOSS[q].r + t * 15, p: [[.5, .65, .85, 1.1, 1.5], [.12, .16, .22, .3, .4], [.2, .26, .34, .45, .6]][q][t] * k, sec: 1.8 + t * .5 }; };
 function toss(c, x, y) {
   const T = tossOf(c), t = U[c.id].t, col = SQUAD[T.q].col, pt = { x, y }; Snd.flip(); if (t > 1) Snd.charge(); buzz(10); Grow.n('toss'); FX.ent.push({ k: 'toss', c, x, y, t: 0, r: T.r, col, rot: rnd(TAU) }); if (!load('threw')) store('threw', 1);
@@ -511,11 +511,11 @@ function toss(c, x, y) {
       if (T.q === 2 && !big && !o.wide) { o.brk = .3; if (o.pm) { o.offT = 62; o.lc = 3; } else if (o.lane < 2) { o.from = o.lane; o.lane = 2; o.drift = 190; } o.v *= .6; }
       hurt(o, T.p * o.max * (big ? .1 : 1) * Grow.toss(), 1); }
     HIT = null; if (T.q === 0) explode(x, y, 1.5 + t * .3); else if (T.q === 1) { Snd.zap(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + rnd(.6); Fx.bolt(x, y, 8 + lz(x, y), x + Math.cos(a) * T.r * .8, y + Math.sin(a) * T.r * .8, 8 + lz(x, y), '#9fe8ff', .26); } } else { Snd.crash(); G.life = Math.min(100, G.life + 2 + t); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; part('dust', x + Math.cos(a) * 20, y + Math.sin(a) * 20, Math.cos(a) * 240, Math.sin(a) * 240, .5, 38, 0, 5, 20); } }
-    text(x, y, n ? T.n + '! ' + n + '대' : T.n + '!', 26 + t * 2, '#fff', 70, 'w');
+    text(x, y, n ? T.n + '! ' + n + KE('대', ' hit') : T.n + '!', 26 + t * 2, '#fff', 70, 'w');
   });
 }
 const TOSST = .4;
-function drawDeck() { if (!G.pile || !G.pile.length || G.hand.length >= HAND) return; const c = unck(G.pile.shift()); G.hand.push(c); Snd.flip(); toast('내 덱에서 ' + finName(c) + ' 도착'); }
+function drawDeck() { if (!G.pile || !G.pile.length || G.hand.length >= HAND) return; const c = unck(G.pile.shift()); G.hand.push(c); Snd.flip(); toast(KE('내 덱에서 ', 'From your deck: ') + finName(c) + KE(' 도착', '')); }
 const squadTick = () => { G.sq = squadCount(G.units); G.sqb = G.sq.map(SQB); };
 function toHand(c) { if (G.hand.length < HAND) { G.hand.push(c); return true; } place(c); return false; }
 function merge(id, to) { // 융합: 진화 전의 같은 무기 3개를 합쳐 한 등급 위로. 무엇이 될지는 띠(flow.js)에서 고른다. 홀로그램은 물려받는다
@@ -537,7 +537,7 @@ function splash(x, y, k = 1) { // 물에 떨어졌다: 물기둥, 물방울, 번
 function dust(c) { const p = pos(c.s, c.off); part('dust', p.x - Math.cos(p.a) * 18, p.y - Math.sin(p.a) * 18, 0, 0, .6, 26, 0, 4, 14); }
 function debris(x, y, col, n, ax = 0, ay = 0) { const z = 8 + lz(x, y); for (let i = 0; i < n && FX.p.length < PMAX; i++) { const a = rnd(TAU), v = rnd(50, 230); FX.p.push({ db: i % 4 === 0 ? 'tire' : 'chunk|' + (i % 3 ? col : '#c9d2d5'), x, y, z, vx: Math.cos(a) * v + ax * 130, vy: Math.sin(a) * v + ay * 130, vz: rnd(160, 460), t: 0, d: rnd(1, 1.9), a: rnd(TAU), b: rnd(TAU), va: rnd(-15, 15), s: rnd(.5, 1.3) }); } }
 function coins(x, y, n) { if (G.demo) return; for (let i = 0; i < n && FX.p.length < PMAX; i++) FX.p.push({ coin: 1, x, y, z: 14 + lz(x, y), vx: rnd(-60, 60), vy: rnd(-60, 60), vz: rnd(120, 260), t: -i * .025, d: .8 }); }
-function driver(x, y, sure) { if (sure || (Math.random() < .5 && FX.p.filter(p => p.man).length < 4)) FX.p.push({ man: 1, x, y, z: 60 + lz(x, y), vx: rnd(-26, 26), vy: rnd(-14, 14), vz: 40, t: 0, d: 2.4, txt: pick(['죄송합니다', '2차로 갈게요', '몰랐어요', '반성합니다', '비켜드릴걸']) }); }
+function driver(x, y, sure) { if (sure || (Math.random() < .5 && FX.p.filter(p => p.man).length < 4)) FX.p.push({ man: 1, x, y, z: 60 + lz(x, y), vx: rnd(-26, 26), vy: rnd(-14, 14), vz: 40, t: 0, d: 2.4, txt: pick([KE('죄송합니다', 'Sorry!'), KE('2차로 갈게요', `I'll move over`), KE('몰랐어요', `I didn't know`), KE('반성합니다', 'My bad'), KE('비켜드릴걸', `Should've moved over`)]) }); }
 function explode(x, y, z) {
   Snd.at(x, y); Snd.boom(z); Fx.boom(x, y, 14 + lz(x, y), z);
   if (!G.demo) { const k = Math.min(.5, .22 * z); cam.e = Math.min(1, cam.e + k); cam.hx += (x - cam.hx) * k * 1.4; cam.hy += (y - cam.hy) * k * 1.4; }
@@ -668,9 +668,9 @@ function draw() {
   scene3d(); Models.end(); const cs = World.ren.domElement.height / (2 * Math.tan(World.camera.fov * Math.PI / 360)); Parts.end(cs); Fx.screen(reduce ? 0 : cam.lines, cam.flash, cam.flashC); World.render(camT);
   const D = SC, FW = W + OX * 2, FH = H + OY * 2; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(D, 0, 0, D, OX * D, OY * D);
   // 정속충 표지, 체력, 말풍선
-  for (const c of G.cars) if (c.bad && !c.bk && !c.dead && c.s > 0 && c.s < LEN) { const p = at2(c.px, c.py, (c.boss ? 62 : c.len > 60 ? 44 : c.pm ? 36 : 30) + c.ph0), q = c.boss ? 15 : 7.5; const sg = sign80(c.rev ? '역' : c.pm ? '!' : '80'), z = q * 2.75; g.drawImage(sg, p.x - z / 2, p.y - z / 2, z, z); if (c.hp < c.max || c.boss) { const w = c.boss ? 92 : 28, y = p.y + q + 3; const bh = c.boss ? 7 : 3.4, v = Math.max(0, c.hp / c.max); g.fillStyle = 'rgba(16,18,24,.92)'; g.beginPath(); g.roundRect(p.x - w / 2 - 1.5, y - 1.5, w + 3, bh + 3, bh); g.fill(); if (v > .02) { g.fillStyle = c.boss ? '#ffb921' : '#ff3d2e'; g.beginPath(); g.roundRect(p.x - w / 2, y, w * v, bh, bh / 2); g.fill(); g.fillStyle = 'rgba(255,255,255,.38)'; g.fillRect(p.x - w / 2 + 1, y + bh * .15, Math.max(0, w * v - 2), bh * .28); } } }
+  for (const c of G.cars) if (c.bad && !c.bk && !c.dead && c.s > 0 && c.s < LEN) { const p = at2(c.px, c.py, (c.boss ? 62 : c.len > 60 ? 44 : c.pm ? 36 : 30) + c.ph0), q = c.boss ? 15 : 7.5; const sg = sign80(c.rev ? KE('역', 'WRONG') : c.pm ? '!' : '80'), z = q * 2.75; g.drawImage(sg, p.x - z / 2, p.y - z / 2, z, z); if (c.hp < c.max || c.boss) { const w = c.boss ? 92 : 28, y = p.y + q + 3; const bh = c.boss ? 7 : 3.4, v = Math.max(0, c.hp / c.max); g.fillStyle = 'rgba(16,18,24,.92)'; g.beginPath(); g.roundRect(p.x - w / 2 - 1.5, y - 1.5, w + 3, bh + 3, bh); g.fill(); if (v > .02) { g.fillStyle = c.boss ? '#ffb921' : '#ff3d2e'; g.beginPath(); g.roundRect(p.x - w / 2, y, w * v, bh, bh / 2); g.fill(); g.fillStyle = 'rgba(255,255,255,.38)'; g.fillRect(p.x - w / 2 + 1, y + bh * .15, Math.max(0, w * v - 2), bh * .28); } } }
   for (const c of G.cars) if (c.say && !c.dead && c.px !== undefined && c.s > 30 && c.s < LEN) { const p = at2(c.px, c.py, (c.boss ? 100 : c.bad ? 58 : 34) + c.ph0); label(p.x, p.y, c.say.txt, 12.5, c.bad ? '#fff' : '#14181a', c.bad ? '#b3221b' : 'rgba(255,255,255,.95)'); }
-  const wz = G.worst; if (wz && !wz.dead && wz.px !== undefined && wz.s > 0) { const p = at2(wz.px, wz.py, wz.ph0); label(p.x + 66, p.y + 4, '뒤에 ' + wz.block + '대 막힘', 14.5, '#fff', '#e02a20'); }
+  const wz = G.worst; if (wz && !wz.dead && wz.px !== undefined && wz.s > 0) { const p = at2(wz.px, wz.py, wz.ph0); label(p.x + 66, p.y + 4, KE('뒤에 ', '') + wz.block + KE('대 막힘', ' cars stuck behind'), 14.5, '#fff', '#e02a20'); }
   for (const p of FX.p) if (p.coin && p.t > 0) { let q = at2(p.x, p.y, p.z); const k = clamp((p.t - .32) / .45, 0, 1); q = { x: q.x + (W + OX - 90 - q.x) * k * k, y: q.y + (24 - OY - q.y) * k * k }; const w = 7.6 * Math.abs(Math.cos(p.t * 13)) + 1; g.drawImage(CP(), q.x - w, q.y - 7.6, w * 2, 15.2); }
     else if (p.man) { const q = at2(p.x, p.y, p.z), k = p.t / p.d; g.globalAlpha = Math.min(1, (1 - k) * 3); g.save(); g.translate(q.x, q.y); g.rotate(Math.sin(p.t * 3) * .16); const gr1 = g.createLinearGradient(-14, 0, 14, 0); gr1.addColorStop(0, '#fff'); gr1.addColorStop(1, '#c9ced0'); g.beginPath(); g.arc(0, -20, 14, Math.PI, 0); g.quadraticCurveTo(7, -24, 4.6, -20); g.quadraticCurveTo(0, -24, -4.6, -20); g.quadraticCurveTo(-9, -24, -14, -20); g.fillStyle = gr1; g.fill(); g.beginPath(); g.arc(0, -20, 5, Math.PI, 0); g.fillStyle = '#e5392f'; g.fill(); g.strokeStyle = '#eee'; g.lineWidth = .9; g.beginPath(); g.moveTo(-14, -20); g.lineTo(0, -3); g.lineTo(14, -20); g.stroke(); g.fillStyle = '#33567f'; g.beginPath(); g.roundRect(-3.5, 0, 7, 9, 2); g.fill(); g.beginPath(); g.arc(0, -3, 3.6, 0, TAU); g.fillStyle = '#f3cda5'; g.fill(); g.restore(); label(q.x, q.y + 19, p.txt, 11.5, '#fff'); g.globalAlpha = 1; }
   for (const t of FX.text) { const k = t.t / t.d; if (t.k) { // 피해 숫자와 의성어: 크게 튀어나왔다 제자리로 줄고, 옆으로 흩어지며 떨어진다
@@ -688,15 +688,15 @@ function draw() {
     const up = u.lv < LMAX && G.gold >= upCost(u) && !hold.c; if (u.lv < 2 && !up) continue; const p = at2(u.x, u.y + 24, cz(u.cell)), k = up ? .5 + .5 * Math.sin(G.t * 5 + u.cell) : 0; g.font = '9px ' + FONT; const s = u.lv >= LMAX ? 'MAX' : 'Lv.' + u.lv, tw = g.measureText(s).width, w = tw + (up ? 19 : 9), x = p.x - w / 2, y = p.y - 6.5; g.fillStyle = u.f > 2 ? '#ffd21f' : u.f || up ? '#14181a' : 'rgba(20,24,26,.75)'; g.beginPath(); g.roundRect(x, y, w, 12.5, 4);
     if (up) { g.lineJoin = 'round'; g.strokeStyle = '#ffb31f'; g.globalAlpha = .16 + .2 * k; g.lineWidth = 7; g.stroke(); g.lineWidth = 4; g.stroke(); g.globalAlpha = 1; } g.fill(); if (up) { g.strokeStyle = k > .5 ? '#fff0a0' : '#ffd21f'; g.lineWidth = 1.2; g.stroke(); }
     g.fillStyle = u.f > 2 ? '#14181a' : u.f || up ? '#ffd21f' : '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(s, x + 4.5, p.y); if (up) { const X = x + w - 8, Y = p.y - k * .9; g.lineCap = 'round'; g.lineWidth = 2; for (let q = 0; q < 2; q++) { g.strokeStyle = q ? '#ff9d1c' : '#fff0a0'; g.beginPath(); g.moveTo(X - 3, Y - .4 + q * 3.6); g.lineTo(X, Y - 3.2 + q * 3.6); g.lineTo(X + 3, Y - .4 + q * 3.6); g.stroke(); } g.lineCap = 'butt'; } }
-  Act.draw(g); Silo.tag(); if (Cast.on && Cast.s !== null) { const p = pos(Cast.s, 0), q = at2(p.x, p.y, 60 + p.h); g.save(); g.font = '17px ' + FONT; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#1a0a2c'; g.strokeText('놓으면 발동', q.x, q.y); g.fillStyle = '#e6d2ff'; g.fillText('놓으면 발동', q.x, q.y); g.restore(); }
-  if (hold.c && hold.over >= 0) { const u = G.units[hold.over], q = CELLS[hold.over], p = at2(q.x, q.y - 40, 40 + cz(hold.over)); const sp = spotOf(hold.over), no = sp && sp.r && !U[hold.c.id].r; if (sp) label(p.x, p.y - 21, no ? '사거리 무한이라 효과 없음' : '명당 ' + sp.n, 14, no ? '#c9d0d4' : sp.col); label(p.x, p.y, !u ? '소환' : u.id === hold.c.id ? (u.lv < LMAX ? '강화 Lv.' + (u.lv + 1) : '최대 레벨') : '제물로 교체', 17, !u ? '#7dffb0' : u.id === hold.c.id ? '#ffd21f' : '#ff8a7a'); }
+  Act.draw(g); Silo.tag(); if (Cast.on && Cast.s !== null) { const p = pos(Cast.s, 0), q = at2(p.x, p.y, 60 + p.h); g.save(); g.font = '17px ' + FONT; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#1a0a2c'; g.strokeText(KE('놓으면 발동', 'Drop to cast'), q.x, q.y); g.fillStyle = '#e6d2ff'; g.fillText(KE('놓으면 발동', 'Drop to cast'), q.x, q.y); g.restore(); }
+  if (hold.c && hold.over >= 0) { const u = G.units[hold.over], q = CELLS[hold.over], p = at2(q.x, q.y - 40, 40 + cz(hold.over)); const sp = spotOf(hold.over), no = sp && sp.r && !U[hold.c.id].r; if (sp) label(p.x, p.y - 21, no ? KE('사거리 무한이라 효과 없음', 'Infinite range, no effect here') : KE('명당 ', 'Power spot: ') + sp.n, 14, no ? '#c9d0d4' : sp.col); label(p.x, p.y, !u ? KE('소환', 'Summon') : u.id === hold.c.id ? (u.lv < LMAX ? KE('강화 Lv.', 'Upgrade Lv.') + (u.lv + 1) : KE('최대 레벨', 'Max level')) : KE('제물로 교체', 'Replace'), 17, !u ? '#7dffb0' : u.id === hold.c.id ? '#ffd21f' : '#ff8a7a'); }
   if (!G.demo && G.mode !== 'cine') for (let i = 0; i < CELLS.length; i++) { const sp = openCell(i) && spotOf(i); if (!sp || (G.units[i] && !hold.c) || i === hold.over) continue; const q = CELLS[i], p = at2(q.x, q.y, cz(i) + (G.units[i] ? 58 : 22)); label(p.x, p.y, sp.s, 11.5, sp.col); }
-  if (hold.c && hold.road) { const T = tossOf(hold.c), p = at2(hold.road.x, hold.road.y, 30), n = near(hold.road.x, hold.road.y, T.r).length; label(p.x, p.y - 30, '던지기 공격 : ' + T.n, 20, SQUAD[T.q].col); label(p.x, p.y - 8, (n ? n + '대가 맞는다' : T.d) + ' · 카드는 사라진다', 14, '#fff'); }
+  if (hold.c && hold.road) { const T = tossOf(hold.c), p = at2(hold.road.x, hold.road.y, 30), n = near(hold.road.x, hold.road.y, T.r).length; label(p.x, p.y - 30, KE('던지기 공격 : ', 'Throw attack: ') + T.n, 20, SQUAD[T.q].col); label(p.x, p.y - 8, (n ? n + KE('대가 맞는다', ' will be hit') : T.d) + KE(' · 카드는 사라진다', ' · uses up the card'), 14, '#fff'); }
   Boss.hud(g);
   const C = G.cut; if (C) { // 소환·진화 컷인: 사선 띠가 들어왔다 빠진다
     const i = Math.min(1, C.t / .16), o = clamp((C.t - C.d + .22) / .22, 0, 1), e = 1 - Math.pow(1 - i, 3), Y = lowH ? H * .4 : FH * .585 - OY, hh = Math.min(84, FW * .17); g.save(); g.translate(W / 2 + (1 - e) * FW - o * o * FW, Y); g.globalAlpha = 1 - o; g.rotate(-.09); const bw = FW * 1.5; g.drawImage(Fx.pic('band', C.c), -bw / 2 - C.t * 26, -hh * 1.5, bw, hh * 3); g.restore(); // 불꽃이 가장자리를 태우는 띠
     g.save(); g.globalAlpha = 1 - o; const wv = FW / 2, sz = hh * 3.1; g.drawImage(C.img, W / 2 - wv * .56 - sz / 2 - (1 - e) * FW * .8 + C.t * 9 - o * o * FW, Y - sz * .53, sz, sz); g.translate(W / 2 + wv * .3 + (1 - e) * FW * .8 - C.t * 9 + o * o * FW, Y - 6); g.rotate(-.05); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; let fs = 44; g.font = fs + 'px ' + FONT; fs = Math.min(44, fs * wv * 1.05 / g.measureText(C.name).width); g.font = fs * .62 + 'px ' + FONT; g.fillStyle = C.c; g.fillText(C.title, 0, -fs * .72); g.font = fs + 'px ' + FONT; g.lineWidth = fs * .2; g.strokeStyle = '#000'; g.strokeText(C.name, 0, fs * .3); g.fillStyle = '#fff'; g.fillText(C.name, 0, fs * .3); g.restore(); }
   const q9 = !C && G.rep; if (q9) { // 구간을 치운 뒤: 한 줄로 짧게. 막혔을 때 → 지금 속도, 받은 코인
-    const i = Math.min(1, q9.t / .15), o = clamp((q9.d - q9.t) / .25, 0, 1), k = 1 - Math.pow(1 - clamp((q9.t - .1) / .6, 0, 1), 3), v = Math.round(q9.a + (q9.b - q9.a) * k); g.save(); g.globalAlpha = i * o; g.translate(W / 2, (lowH ? 126 : 146) / KV - OY); g.scale(1 / KV, 1 / KV); g.fillStyle = 'rgba(10,20,16,.86)'; g.beginPath(); g.roundRect(-128, 0, 256, 36, 18); g.fill(); g.textBaseline = 'middle'; g.font = '17px ' + FONT; g.textAlign = 'left'; g.fillStyle = '#7dffb0'; g.fillText('뚫렸다!', -112, 19); g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(q9.a + ' → ' + v + 'km/h', 8, 19); g.textAlign = 'right'; g.fillStyle = '#ffd95a'; g.fillText('+' + q9.r, 114, 19); g.restore(); }
+    const i = Math.min(1, q9.t / .15), o = clamp((q9.d - q9.t) / .25, 0, 1), k = 1 - Math.pow(1 - clamp((q9.t - .1) / .6, 0, 1), 3), v = Math.round(q9.a + (q9.b - q9.a) * k); g.save(); g.globalAlpha = i * o; g.translate(W / 2, (lowH ? 126 : 146) / KV - OY); g.scale(1 / KV, 1 / KV); g.fillStyle = 'rgba(10,20,16,.86)'; g.beginPath(); g.roundRect(-128, 0, 256, 36, 18); g.fill(); g.textBaseline = 'middle'; g.font = '17px ' + FONT; g.textAlign = 'left'; g.fillStyle = '#7dffb0'; g.fillText(KE('뚫렸다!', `IT'S CLEAR!`), -112, 19); g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(q9.a + ' → ' + v + 'km/h', 8, 19); g.textAlign = 'right'; g.fillStyle = '#ffd95a'; g.fillText('+' + q9.r, 114, 19); g.restore(); }
   const b = !C && !q9 && G.banner; if (b && b.t > 0) { const i = Math.min(1, b.t / .14), o = Math.min(1, (b.d - b.t) / .2), z = 1 + (1 - i) * 1.6, Y = b.low && !lowH ? FH * .57 - OY : (lowH ? 134 : G.boss ? 280 : 206) / KV - OY; g.globalAlpha = i * o; const q = g.createLinearGradient(-OX, 0, W + OX, 0); q.addColorStop(0, 'rgba(10,14,16,0)'); q.addColorStop(.25, 'rgba(10,14,16,.82)'); q.addColorStop(.75, 'rgba(10,14,16,.82)'); q.addColorStop(1, 'rgba(10,14,16,0)'); g.fillStyle = q; g.fillRect(-OX, Y, FW, b.b ? 68 : 44); g.save(); g.translate(W / 2, Y + (b.b ? 25 : 23)); g.scale(z, z); let fs = b.b && b.d > 1.5 ? 36 : 27; g.font = fs + 'px ' + FONT; const mw = g.measureText(b.a).width; if (mw > 480) fs *= 480 / mw; g.font = fs + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = b.c; g.fillText(b.a, 0, 0); g.restore(); if (b.b) { g.font = '16px ' + FONT; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(b.b, W / 2, Y + 54); } g.globalAlpha = 1; }
 }

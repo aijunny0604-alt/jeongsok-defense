@@ -3,10 +3,10 @@
 addMap(() => {
   const { PI, C3, leafB, quads } = MapKit;
   const WALL = ['#ffe9cf', '#ff9c86', '#8adcc6', '#ffd978', '#8fbdf2', '#ffb9cf', '#cbb0f4', '#fff4e2', '#5fbcc4', '#ffc49a'], ROOF = ['#e8604c', '#3f7fc0', '#2f9d8c', '#f0953c', '#8a5aa0', '#d94f70'], FLAT = ['#4fb893', '#4fb893', '#b9aed0', '#6fc0a6'];
-  const WORD = ['언덕슈퍼', '달빛이발', '별세탁소', '고향분식', '꿈문방구', '노을사진', '정든빵집', '솔솔국수'];
+  const WORD = [KE('언덕슈퍼', 'HILL MART'), KE('달빛이발', 'MOON BARBER'), KE('별세탁소', 'STAR LAUNDRY'), KE('고향분식', 'HOME DINER'), KE('꿈문방구', 'DREAM TOYS'), KE('노을사진', 'SUNSET PHOTO'), KE('정든빵집', 'OLD BAKERY'), KE('솔솔국수', 'PINE NOODLES')];
   const R1 = { pier: true };
   return {
-    key: 'spiral', name: '언덕마을 나선길', desc: '노을 진 언덕 동네를 빙글 감아 오르는 길', twist: '지붕 위와 계단밭에 무기를 놓는다', tone: ['#f59a8c', '#8a6bb8', '#ffd978'], good: '언덕 꼭대기까지 뚫렸다. 창문마다 저녁 불이 켜졌다', hp: 1, ease: .74, bhp: .8, relief: true, night: 1, open: [11, 18],
+    key: 'spiral', name: KE('언덕마을 나선길', 'Hillside Spiral'), desc: KE('노을 진 언덕 동네를 빙글 감아 오르는 길', 'A road winding up a sunset hill town'), twist: KE('지붕 위와 계단밭에 무기를 놓는다', 'Place weapons on rooftops and terraces'), tone: ['#f59a8c', '#8a6bb8', '#ffd978'], good: KE('언덕 꼭대기까지 뚫렸다. 창문마다 저녁 불이 켜졌다', 'Open all the way to the top. Every window is glowing'), hp: 1, ease: .74, bhp: .8, relief: true, night: 1, open: [11, 18],
     way: [[19, 46, 0, 0], [19, 10, 10], [-19, 10, 10], [-19, 34, 10], [1, 34, 10], [1, -10, 10], [-19, -10, 9.4], [-19, -29, 9.4], [17, -29, 10], [17, -49]],
     prof: [[0, 0], [[9, 10], 2.2], [[-9, 10], 3], [[-9, 34], 6.4], [[1, 10], 10.2], [[-9, -10], 13], [[-9, -29], 17.6], [[7, -29], 19.4], [[17, -49], 22]], smooth: 4, walls: [{ to: 34, col: ['#ded2d6', '#d2c5cc'] }, { from: 34, to: 80, col: ['#f4d9b0', '#ebcda2'] }, { from: 108, to: 163, side: -1, col: ['#a9d4cc', '#9cc8c2'] }, { from: 163, to: 400, col: ['#cbb6e4', '#bfa8da'] }], fill: 1.6, cut: 2,
     bridges: [{ type: 'arch', n: 3, from: [-19, 24], to: [1, 23] }], over: { type: 'beam' }, bridgeCol: { deck: '#a58a94', edge: '#ffe3c4', girder: '#c98f7c', pier: '#e8b896', arch: '#e8a184', foot: '#b98a80' },
@@ -16,7 +16,7 @@ addMap(() => {
       [14.8, -18.6, 18.4, R1], [3.4, -38.8, 26.8, R1], [10.4, -8.4, 14.6, R1], [-24, 8.4, 7.7, R1], [-24.2, -28.6], [20.6, -19]] },
     env: { sky: '#c98aa8', fog: '#c08ab4', fogN: 46, fogF: 220, hs: '#e6deff', hg: '#8f7cba', hi: .62, sun: '#ffc296', si: .62, sp: [-54, 50, 34] },
     road: { base: '#4e4a62', wall: '#ffe3c4', top: '#ff8a6a', rail: '#ffe9d4', post: '#a8808a', heat: .36 }, pad: { base: '#b98a80', top: '#ffeed8', a: '#ff7a5a', b: '#7a5578', under: '#c49a90', leg: '#e0b8a0', foot: '#a88088' },
-    gate: { name: '달빛 터널', bg: '#5b4a8a', col: '#d9b0a4', arch: '#a8788a', light: '#ffe08a' }, signs: [[-30, '1차로는 추월차로', '추월 후 2차로로'], [-6, '정속주행 금지', '1차로 비우기']],
+    gate: { name: KE('달빛 터널', 'MOONLIGHT TUNNEL'), bg: '#5b4a8a', col: '#d9b0a4', arch: '#a8788a', light: '#ffe08a' }, signs: [[-30, KE('1차로는 추월차로', 'KEEP RIGHT EXCEPT TO PASS'), KE('추월 후 2차로로', 'THEN MOVE RIGHT')], [-6, KE('정속주행 금지', 'NO LANE HOGS'), KE('1차로 비우기', 'KEEP LANE 1 CLEAR')]],
     strata: { cols: ['#a596b4', '#988aa8', '#b6a6c2'], h: 1.1, wave: .25, from: .34 },
     height(x, z, q, K) {
       const n = (K.noise(x * .09 + 3, z * .09) - .5) * 5, v = z + n; let y = K.terrace((29 - v) * .32, 2.4, .16); const e = sstep(40, 54, Math.abs(x)); if (e) y = lerp(y, (29 - z) * .3 + n * .8, e);

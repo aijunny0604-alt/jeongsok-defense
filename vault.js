@@ -2,32 +2,32 @@
 /* 영구 저장: 카드 보관함, 덱, 금고 코인, 합성·판매, 일일 보상. 화면은 그리지 않는다(collection.js 담당).
    카드 한 장 = { id, holo } / holo: 0 기본, 1 홀로그램, 2 황금 / 보관 열쇠 = id + ['', '*', '#'][holo] */
 const KEY = 'jeongsok.v2.', MEM = {}, store = (k, v) => { const s = JSON.stringify(v); try { v === null ? localStorage.removeItem(KEY + k) : localStorage.setItem(KEY + k, s); delete MEM[k]; } catch (e) { MEM[k] = s; } }, load = k => { try { return JSON.parse(k in MEM ? MEM[k] : localStorage.getItem(KEY + k)); } catch (e) { return null; } }; // MEM: 저장이 막힌 환경에서는 화면을 닫을 때까지만 기억한다
-const FIN = [{ name: '기본', mark: '', x: 1, sell: 1 }, { name: '홀로그램', mark: '*', x: 1.5, sell: 3 }, { name: '황금', mark: '#', x: 2.2, sell: 9 }];
+const FIN = [{ name: KE('기본', 'Basic'), mark: '', x: 1, sell: 1 }, { name: KE('홀로그램', 'Holo'), mark: '*', x: 1.5, sell: 3 }, { name: KE('황금', 'Gold'), mark: '#', x: 2.2, sell: 9 }];
 const ck = c => c.id + FIN[c.holo | 0].mark, unck = k => ({ id: k.replace(/[*#]$/, ''), holo: k.endsWith('#') ? 2 : k.endsWith('*') ? 1 : 0 });
 const finName = c => (c.holo ? FIN[c.holo].name + ' ' : '') + U[c.id].name;
 
 // 부대: 서로 다른 무기를 2·3·5종 배치하면 그 부대 피해가 오른다
 const SQUAD = [
-  { key: 'sky', name: '폭격 부대', col: '#ff6a3d', ids: ['msl1', 'msl2', 'msl6', 'heli', 'drone', 'nuke'] },
-  { key: 'volt', name: '번개 부대', col: '#4fc4ff', ids: ['beam', 'cam', 'zap', 'rail', 'laser', 'sat'] },
-  { key: 'iron', name: '강철 부대', col: '#ffc62b', ids: ['horn', 'cone', 'cop', 'fire', 'tow', 'saw', 'dump', 'lord'] }
+  { key: 'sky', name: KE('폭격 부대', 'Bombers'), col: '#ff6a3d', ids: ['msl1', 'msl2', 'msl6', 'heli', 'drone', 'nuke'] },
+  { key: 'volt', name: KE('번개 부대', 'Volts'), col: '#4fc4ff', ids: ['beam', 'cam', 'zap', 'rail', 'laser', 'sat'] },
+  { key: 'iron', name: KE('강철 부대', 'Irons'), col: '#ffc62b', ids: ['horn', 'cone', 'cop', 'fire', 'tow', 'saw', 'dump', 'lord'] }
 ], SQB = n => n >= 5 ? .65 : n >= 3 ? .35 : n >= 2 ? .15 : 0, squadOf = id => SQUAD.findIndex(s => s.ids.includes(id));
 // 부대 특성: 3종과 5종에서 켜진다. 부대마다 싸우는 방식이 달라진다. 효과는 game.js 의 squadHit·hurt
-const SQT = [[['융단 폭격', '폭발 범위 +25%'], ['연쇄 폭발', '맞힌 자리에서 가끔 한 번 더 터진다']], [['감전', '맞은 차가 가끔 0.6초 멈춘다'], ['과전류', '맞은 차가 피해를 30% 더 받는다']], [['묵직한 압박', '맞은 차가 느려지고 교통 흐름 감소 -12%'], ['밀어내기', '맞은 차를 가끔 1차로 밖으로 쫓아낸다']]];
+const SQT = [[[KE('융단 폭격', 'Carpet Bombing'), KE('폭발 범위 +25%', 'Blast radius +25%')], [KE('연쇄 폭발', 'Chain Blast'), KE('맞힌 자리에서 가끔 한 번 더 터진다', 'Hits sometimes explode once more')]], [[KE('감전', 'Shock'), KE('맞은 차가 가끔 0.6초 멈춘다', 'Hit cars sometimes freeze for 0.6s')], [KE('과전류', 'Overload'), KE('맞은 차가 피해를 30% 더 받는다', 'Hit cars take 30% more damage')]], [[KE('묵직한 압박', 'Heavy Pressure'), KE('맞은 차가 느려지고 교통 흐름 감소 -12%', 'Hit cars slow down, flow loss -12%')], [KE('밀어내기', 'Push Out'), KE('맞은 차를 가끔 1차로 밖으로 쫓아낸다', 'Sometimes kicks hit cars out of the fast lane')]]];
 const squadCount = L => { const S = SQUAD.map(() => new Set()); for (const c of L) if (c) { const i = squadOf(c.id); if (i >= 0) S[i].add(c.id); } return S.map(s => s.size); };
 
 const Vault = (() => {
   const day = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-  const MISSION = [{ key: 'kills', name: '정속충 100대 부수기', need: 100, coin: 80 }, { key: 'packs', name: '카드팩 5개 뜯기', need: 5, coin: 80 }, { key: 'waves', name: '구간 10개 뚫기', need: 10, coin: 120 }];
-  const PACKS = [{ key: 'basic', name: '참교육 카드팩', price: 300, min: 1, d: '5장, 희귀 이상 1장 확정' }, { key: 'gold', name: '황금 카드팩', price: 2500, min: 3, d: '5장, 레전드리 이상 1장 확정', hot: 1 }];
+  const MISSION = [{ key: 'kills', name: KE('정속충 100대 부수기', 'Destroy 100 lane hogs'), need: 100, coin: 80 }, { key: 'packs', name: KE('카드팩 5개 뜯기', 'Open 5 card packs'), need: 5, coin: 80 }, { key: 'waves', name: KE('구간 10개 뚫기', 'Clear 10 waves'), need: 10, coin: 120 }];
+  const PACKS = [{ key: 'basic', name: KE('참교육 카드팩', 'Justice Card Pack'), price: 300, min: 1, d: KE('5장, 희귀 이상 1장 확정', '5 cards, 1 Rare or better') }, { key: 'gold', name: KE('황금 카드팩', 'Gold Card Pack'), price: 2500, min: 3, d: KE('5장, 레전드리 이상 1장 확정', '5 cards, 1 Legendary or better'), hot: 1 }];
   // 평생 퀘스트: 단계마다 보상을 받는다. at은 지금까지의 기록
   const QUEST = [
-    { key: 'kills', name: '정속충 소탕', unit: '대', at: () => best.total || 0, need: [100, 500, 2000, 10000], coin: [150, 400, 1000, 4000] },
-    { key: 'wave', name: '최고 구간 돌파', unit: '구간', at: () => best.wave || 0, need: [10, 20, 30, 40], coin: [200, 600, 1500, 4000] },
-    { key: 'dex', name: '카드 도감 채우기', unit: '종', at: () => Object.keys(dex).length, need: [10, 20, 40, 60], coin: [200, 500, 1500, 6000] },
-    { key: 'boss', name: '보스 참교육', unit: '명', at: () => v.s.boss || 0, need: [3, 15, 50, 150], coin: [150, 500, 1500, 4000] },
-    { key: 'chests', name: '보물상자 열기', unit: '개', at: () => v.s.chests || 0, need: [3, 15, 50, 150], coin: [150, 400, 1200, 3500] },
-    { key: 'forge', name: '카드 합성', unit: '번', at: () => v.s.forge || 0, need: [3, 15, 50, 150], coin: [150, 400, 1200, 3500] }
+    { key: 'kills', name: KE('정속충 소탕', 'Lane Hog Sweep'), unit: KE('대', ''), at: () => best.total || 0, need: [100, 500, 2000, 10000], coin: [150, 400, 1000, 4000] },
+    { key: 'wave', name: KE('최고 구간 돌파', 'Best Wave'), unit: KE('구간', ''), at: () => best.wave || 0, need: [10, 20, 30, 40], coin: [200, 600, 1500, 4000] },
+    { key: 'dex', name: KE('카드 도감 채우기', 'Fill the Album'), unit: KE('종', ' types'), at: () => Object.keys(dex).length, need: [10, 20, 40, 60], coin: [200, 500, 1500, 6000] },
+    { key: 'boss', name: KE('보스 참교육', 'Boss Justice'), unit: KE('명', ''), at: () => v.s.boss || 0, need: [3, 15, 50, 150], coin: [150, 500, 1500, 4000] },
+    { key: 'chests', name: KE('보물상자 열기', 'Open Chests'), unit: KE('개', ''), at: () => v.s.chests || 0, need: [3, 15, 50, 150], coin: [150, 400, 1200, 3500] },
+    { key: 'forge', name: KE('카드 합성', 'Card Fusion'), unit: KE('번', ''), at: () => v.s.forge || 0, need: [3, 15, 50, 150], coin: [150, 400, 1200, 3500] }
   ];
   const DECK = 8, SELL = [5, 15, 60, 250, 1000];
   let cards = load('album') || {}, dex = load('dex'), v = { coin: 0, decks: [[], [], []], at: 0, day: '', free: 0, m: {}, got: {}, s: {}, q: {}, total: 0 }; { const o = load('vault') || {}; for (const k in o) if (o[k] !== null && (!(k in v) || (typeof o[k] === typeof v[k] && Array.isArray(o[k]) === Array.isArray(v[k])))) v[k] = o[k]; v.decks = [0, 1, 2].map(i => Array.isArray(v.decks[i]) ? v.decks[i].filter(q => typeof q === 'string' && U[unck(q).id]) : []); v.at = v.decks[v.at] ? v.at : 0; }
@@ -57,7 +57,7 @@ const Vault = (() => {
   // 덱: 최대 8장, 등급만큼 힘이 든다(일반 1 ~ 신화 5). 한도는 최고 기록이 오르면 커진다
   const cap = () => 14 + Math.min(12, Math.floor((best.wave || 0) / 3)), costOf = L => L.reduce((a, k) => a + U[unck(k).id].t + 1, 0);
   const deck = (i = v.at) => v.decks[i].filter(k => count(k) > 0);
-  function why(L, k) { if (L.length >= DECK) return '덱은 8장까지다'; if (costOf(L) + U[unck(k).id].t + 1 > cap()) return '덱 힘이 모자라다. 최고 기록을 올리면 늘어난다'; if ((need(L)[k] || 0) >= count(k)) return '가진 장수를 다 넣었다'; return ''; }
+  function why(L, k) { if (L.length >= DECK) return KE('덱은 8장까지다', 'A deck holds up to 8 cards'); if (costOf(L) + U[unck(k).id].t + 1 > cap()) return KE('덱 힘이 모자라다. 최고 기록을 올리면 늘어난다', 'Not enough deck cost. Beat your best wave to raise it'); if ((need(L)[k] || 0) >= count(k)) return KE('가진 장수를 다 넣었다', `You've added every copy you own`); return ''; }
   const setDeck = (i, L) => { v.decks[i] = L; save(); }, useDeck = i => { v.at = i; save(); };
   // 추천 덱: 가진 카드로만, 한도 안에서 자동으로 짠다
   function recommend(kind) { // 'sky' | 'volt' | 'iron' | 'mix'
@@ -67,14 +67,14 @@ const Vault = (() => {
     else for (let t = 0; t < 3; t++) { const k = own.find(q => U[unck(q).id].t === t && !ids().has(unck(q).id)); if (k && fits(k)) L.push(k); }
     for (const k of own) if (!ids().has(unck(k).id) && fits(k)) L.push(k); return L;
   }
-  const RECO = [...SQUAD.map(s => ({ key: s.key, name: s.name, col: s.col })), { key: 'mix', name: '골고루', col: '#7dffb0' }];
+  const RECO = [...SQUAD.map(s => ({ key: s.key, name: s.name, col: s.col })), { key: 'mix', name: KE('골고루', 'Balanced'), col: '#7dffb0' }];
   // 한 판이 끝나면 금고로 들어오는 코인
   // 판이 끝나면 남은 전투 코인의 25%도 넘어온다(한 구간에 5까지). 안 쓰고 모으는 게 무기를 사는 것보다 이득이 되지 않게 한도를 둔다. g.rest는 이번에 넘어온 양
   const REST = .25, RESTMAX = 5;
   function bank(g) { const c = Math.max(g.carried | 0, Math.min(Math.round((+g.gold || 0) * REST), g.wave * RESTMAX)), b = Math.max(0, Math.round(g.wave * 10 + g.kills * .6 + Math.max(0, g.wave - 10) * 8) - (g.banked | 0)); g.rest = c - (g.carried | 0); g.carried = c; g.banked = (g.banked | 0) + b; if (b + g.rest > 0) coin(b + g.rest); return b + g.rest; }
   function buy(key, free) { const p = PACKS.find(q => q.key === key); if (!p) return null; roll(); if (free) { if (!v.free) return null; v.free = 0; } else { if (v.coin < p.price) return null; v.coin -= p.price; } const a = [0, 0, 0, 0, p.min].map(m => card(m)).sort((x, y) => U[x.id].t - U[y.id].t); for (const c of a) c.fresh = add(c); prog('packs', 1); return a; }
   // 한 통: 팩 10개. 한 팩씩 꺼내 뜯는다. 낱개로 살 때보다 싸고, 통 안에 레전드리 이상 1장이 꼭 들어 있다
-  const BOX = { name: '참교육 카드팩 한 통', price: 2700, n: 10 };
+  const BOX = { name: KE('참교육 카드팩 한 통', 'Justice 10-Pack Box'), price: 2700, n: 10 };
   function buyBox() { if (v.coin < BOX.price) return null; v.coin -= BOX.price; const hit = Math.floor(rnd(BOX.n)), P = []; for (let i = 0; i < BOX.n; i++) { const a = [0, 0, 0, 0, i === hit ? 3 : 1].map(m => card(m)).sort((x, y) => U[x.id].t - U[y.id].t); for (const c of a) c.fresh = add(c); P.push(a); } prog('packs', BOX.n); return P; }
   // 유리 진열장: 날마다 바뀌는 낱장 4장. 같은 날은 누구나 같은 카드
   function singles() { let s = [...day()].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); const r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; const had = []; return [1, 2, 2, 3].map((t, i) => { const L = UNITS.filter(u => u.t === t && !had.includes(u.id)), c = { id: L[Math.floor(r() * L.length)].id, holo: r() < .3 ? 1 : 0 }; had.push(c.id); return { ...c, i, price: [0, 120, 480, 2400][t] * (c.holo ? 3 : 1), sold: !!(v.sold && v.sold[day() + i]) }; }); }

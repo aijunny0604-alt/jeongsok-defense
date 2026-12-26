@@ -5,7 +5,7 @@ addMap(() => {
   const chan = [[-3, 96], [-4, 52], [-2, 30], [0, 14], [1, 4]], wide = z => 6.6 + sstep(12, 20, z) * 3.6 + sstep(27, 46, z) * 7; // 개울 가운데 줄과 골짜기 반너비
   const c0 = o => { const R = san.plan.R; let n = 0; for (let i = R.i0; i < R.i1; i += 8) if (Math.hypot(R.P[i].x - o.x, R.P[i].z - o.z) < 16.5) n++; return n * 8 * R.L / R.n; }; // 사거리 165 안에 드는 길 길이
   const san = {
-    key: 'san', name: '산골 고속도로', desc: '골짜기를 건너 단풍 든 산을 넘는 길', twist: '가운데 자리는 길 양쪽을 다 쏜다', unlock: 0, hp: .9, ease: .6, bhp: .65, tone: ['#7cc24a', '#eaa648', '#4cb8dc'], len: 1700, relief: true,
+    key: 'san', name: KE('산골 고속도로', 'Mountain Highway'), desc: KE('골짜기를 건너 단풍 든 산을 넘는 길', 'Across the valley and over the autumn hills'), twist: KE('가운데 자리는 길 양쪽을 다 쏜다', 'Middle spots shoot both sides of the road'), unlock: 0, hp: .9, ease: .6, bhp: .65, tone: ['#7cc24a', '#eaa648', '#4cb8dc'], len: 1700, relief: true,
     path(L, A) { const H = PI / 2; L(-17, 100, -17, 32); A(-5, 32, 12, 2 * H, 3 * H); L(-5, 20, 5, 20); A(5, 8, 12, H, -H); L(5, -4, -5, -4); A(-5, -16, 12, H, 3 * H); L(-5, -28, 5, -28); A(5, -40, 12, H, 0); L(17, -40, 17, -100); }, // 좌우로 두 번 꺾은 뒤 터널로 나간다
     prof: [[[-17, 60], 11], [[-17, 36], 11], [[-6, 20], 12], [[6, 20], 12], [[17, 8], 15], [[4, -4], 19], [[-6, -4], 19.6], [[-17, -16], 22.5], [[-4, -28], 26.4], [[6, -28], 26.8], [[17, -42], 28], [[17, -64], 29]],
     bridges: [{ type: 'cable', h: 9, towers: [.5], step: 2.5, shadow: false, from: [-12, 22.6], to: [9.4, 19.4], col: { tower: '#ffb52e', cable: '#ffffff', deck: '#b7b4aa', edge: '#efe9dc', girder: '#8d897f', pier: '#d6d0c2', foot: '#a9a396' } }], water: { y: 0, deep: '#2a93c4', mid: '#4cb8dc', shallow: '#8fe0ea' },

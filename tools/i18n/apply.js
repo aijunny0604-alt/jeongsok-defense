@@ -1,0 +1,1 @@
+const {files,run,R,fs}=require('./lib');const D=JSON.parse(fs.readFileSync('dict.json'));let n=0;for(const f of files){const p=R+'/'+f,s=fs.readFileSync(p,'utf8');const o=run(s,k=>{const e=D[k];if(e===undefined)console.log('없음',f,k.slice(0,60));if(e==null)return null;n++;return e});if(o!==s)fs.writeFileSync(p,o)}console.log('바꾼 곳',n);

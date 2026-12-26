@@ -130,13 +130,13 @@ const World = (() => {
   function mesh(b, mat = std(), cast = true) { const m = new THREE.Mesh(b.geo(), mat); m.castShadow = cast; m.receiveShadow = true; root.add(m); return m; }
 
   function road() {
-    const r = { base: '#5b5f6e', wear: 'rgba(20,20,22,.17)', line: '#f4f4ee', yel: '#f5b916', wall: '#c6c4bb', top: '#e8b417', rail: '#d9dee0', post: '#8f979a', heat: .34, ...MAP.road }, gt = { name: '정속 터널', bg: '#7b7466', col: '#bdb8ab', arch: '#8d877a', light: '#ffc36b', ...MAP.gate };
+    const r = { base: '#5b5f6e', wear: 'rgba(20,20,22,.17)', line: '#f4f4ee', yel: '#f5b916', wall: '#c6c4bb', top: '#e8b417', rail: '#d9dee0', post: '#8f979a', heat: .34, ...MAP.road }, gt = { name: KE('정속 터널', 'SLOWPOKE TUNNEL'), bg: '#7b7466', col: '#bdb8ab', arch: '#8d877a', light: '#ffc36b', ...MAP.gate };
     const HW = 5.9, asphalt = tex(512, 2048, (c, w, h) => {
       const X = o => (o + HW) / (HW * 2) * w; c.fillStyle = r.base; c.fillRect(0, 0, w, h); grain(c, w, h, 14000, .05); if (r.skin) r.skin(c, w, h, X);
       for (const o of [-3, 0, 3]) { c.fillStyle = r.wear; c.fillRect(X(o - .95), 0, 26, h); c.fillRect(X(o + .35), 0, 26, h); }
       for (let i = 0; i < 9; i++) { c.strokeStyle = 'rgba(25,25,27,.5)'; c.lineWidth = 3; c.beginPath(); let x = Math.random() * w, y = Math.random() * h; c.moveTo(x, y); for (let j = 0; j < 6; j++) c.lineTo(x += Math.random() * 40 - 20, y += 30); c.stroke(); }
       c.fillStyle = r.line; c.fillRect(X(4.62), 0, 8, h); c.fillStyle = r.yel; c.fillRect(X(-4.72), 0, 9, h); c.fillStyle = r.line; for (const o of [-1.5, 1.5]) for (let i = 0; i < 4; i++) c.fillRect(X(o) - 4, i * h / 4, 8, h / 7);
-      c.textAlign = 'center'; c.textBaseline = 'middle'; const T = (t, o, y, s) => { c.save(); c.translate(X(o), y); c.scale(1, 2.3); c.font = s + 'px "Black Han Sans","Noto Sans KR",sans-serif'; c.fillText(t, 0, 0); c.restore(); }; T('추월', -3, 430, 48); T('차로', -3, 560, 48); T('1', -3, 285, 58); T('2', 0, 285, 58); T('3', 3, 285, 58);
+      c.textAlign = 'center'; c.textBaseline = 'middle'; const T = (t, o, y, s) => { c.save(); c.translate(X(o), y); c.scale(1, 2.3); c.font = s + 'px "Black Han Sans","Noto Sans KR",sans-serif'; c.fillText(t, 0, 0); c.restore(); }; T(KE('추월', 'PASS'), -3, 430, 48); T(KE('차로', 'ONLY'), -3, 560, 48); T('1', -3, 285, 58); T('2', 0, 285, 58); T('3', 3, 285, 58);
     });
     const mat = toon({ map: asphalt, roughness: .82 }); ribbon(-HW, HW, .06, -S0, Math.min(PATH.L - S0 - 1, PORTAL + 60), mat);
     const conc = std({ roughness: .9 }); mesh(wall(-HW - .25, -.4, 1, -S0, PORTAL + 1, r.wall, 2, .5), conc); mesh(wall(-HW - .25, 1, 1.12, -S0, PORTAL + 1, r.top, 2, .3), r.glow ? lit() : conc, false);
@@ -152,7 +152,7 @@ const World = (() => {
     const q = roadAt(PORTAL), sh = new THREE.Shape(); sh.moveTo(-17, -1); sh.lineTo(17, -1); sh.lineTo(15, 11); sh.quadraticCurveTo(0, 15, -15, 11); const ho = new THREE.Path(); ho.moveTo(-6.6, -.9); ho.lineTo(-6.6, 3.2); ho.absarc(0, 3.2, 6.6, Math.PI, 0, true); ho.lineTo(6.6, -.9); sh.holes.push(ho);
     const pg = new THREE.Group(); pg.position.set(q.x, q.y, q.z); pg.rotation.y = -Math.atan2(q.dz, q.dx) - Math.PI / 2; const tb = new Build(); tb.add(new THREE.ExtrudeGeometry(sh, { depth: 3, bevelEnabled: false, curveSegments: 24 }), gt.col, 0, 0, -3); tb.add(new THREE.TorusGeometry(6.9, .35, 8, 30, Math.PI), gt.arch, 0, 3.2, .1);
     const f = new THREE.Mesh(tb.geo(), conc); f.castShadow = f.receiveShadow = true; pg.add(f); const lb = new Build().add(new THREE.PlaneGeometry(13.2, 11), '#0b0d10', 0, 4.5, -.7); for (let i = 0; i < 5; i++) lb.box((i - 2) * 2.2, 7.9 - Math.abs(i - 2) * .75, -.5, .4, .16, 1, gt.light); if (gt.neon) lb.add(new THREE.TorusGeometry(7.4, .16, 6, 40, Math.PI), gt.neon, 0, 3.2, .3); pg.add(new THREE.Mesh(lb.geo(), lit())); sign(pg, 12, 2.3, 0, 11.4, .15, gt.name, gt.bg, 0); root.add(pg);
-    for (const [w, t, s] of MAP.signs || [[PORTAL - 9, '1차로는 추월차로', '추월 후 2차로로'], [-6, '정속주행 금지', '1차로 비우기']]) gantry(w < -20 ? PORTAL + w + 20 : w, t, s);
+    for (const [w, t, s] of MAP.signs || [[PORTAL - 9, KE('1차로는 추월차로', 'KEEP RIGHT EXCEPT TO PASS'), KE('추월 후 2차로로', 'THEN MOVE RIGHT')], [-6, KE('정속주행 금지', 'NO LANE HOGS'), KE('1차로 비우기', 'KEEP LANE 1 CLEAR')]]) gantry(w < -20 ? PORTAL + w + 20 : w, t, s);
     // 구간 속도 띠
     const hm = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: r.heat, depthWrite: false }); heat = ribbon(-4.6, 1.5, .1, 0, LEN / 10, hm, LEN / 10 / 72); heat.receiveShadow = false; heat.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(heat.geometry.attributes.position.count * 4), 4)); hm.needsUpdate = true;
   }

@@ -45,7 +45,7 @@ const Post = (() => {
       Q.t.value = d.texture; Q.p.value.set(24 / w, 24 / h); pass(ren, mU, c); Q.t.value = b.texture; Q.p.value.set(7 / w, 7 / h);
        C.t.value = tex; C.s.value = a.texture; C.g.value = b.texture; C.h.value = c.texture; C.T.value = t % 1000; C.hit.value = 0; C.asp.value = w / h; pass(ren, mC, null);
       ren.shadowMap.autoUpdate = su; ren.shadowMap.needsUpdate = sn; ren.autoClear = ac;
-    } catch (e) { console.warn('화면 마감 끔', e); ok = false; ren.setRenderTarget(null); }
+    } catch (e) { console.warn(KE('화면 마감 끔', 'Screen finish off'), e); ok = false; ren.setRenderTarget(null); }
   }
   return { run, MOOD, get on() { return on && ok !== false; }, set on(v) { on = v; } };
 })();

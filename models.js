@@ -1,45 +1,45 @@
 // 무기 도감 데이터와 그림. 모델 파일 없이 전부 코드로 조립한다.
 const TIERS = [
-  { name: '일반', col: '#dfe7e2' }, { name: '희귀', col: '#4fb0ff' }, { name: '유니크', col: '#c07bff' },
-  { name: '레전드리', col: '#ffb921' }, { name: '신화', col: '#ff4a4a' }
+  { name: KE('일반', 'Common'), col: '#dfe7e2' }, { name: KE('희귀', 'Rare'), col: '#4fb0ff' }, { name: KE('유니크', 'Epic'), col: '#c07bff' },
+  { name: KE('레전드리', 'Legendary'), col: '#ffb921' }, { name: KE('신화', 'Mythic'), col: '#ff4a4a' }
 ];
 // kind: 공격 방식, r: 사거리(0은 전체), rate: 초당 공격 횟수, n: 발사 수, sp: 폭발 반경
 const UNITS = [
-  { id: 'horn', t: 0, name: '분노의 경적', kind: 'wave', dmg: 8, rate: 1, r: 165, sp: 66, d: '음파로 주변 차를 한꺼번에 친다' },
-  { id: 'beam', t: 0, name: '상향등', kind: 'beam', dmg: 5.5, rate: 3.4, r: 185, d: '눈뽕 광선을 연사한다' },
-  { id: 'cone', t: 0, name: '라바콘 투척기', kind: 'lob', dmg: 14, rate: .95, r: 205, sp: 36, d: '포물선으로 던져 터뜨린다' },
-  { id: 'msl1', t: 0, name: '꼬마 유도탄', kind: 'missile', dmg: 17, rate: .8, r: 0, n: 1, sp: 24, d: '어디든 쫓아가는 유도탄' },
+  { id: 'horn', t: 0, name: KE('분노의 경적', 'Rage Horn'), kind: 'wave', dmg: 8, rate: 1, r: 165, sp: 66, d: KE('음파로 주변 차를 한꺼번에 친다', 'Blasts all nearby cars with sound') },
+  { id: 'beam', t: 0, name: KE('상향등', 'High Beams'), kind: 'beam', dmg: 5.5, rate: 3.4, r: 185, d: KE('눈뽕 광선을 연사한다', 'Rapid blinding light rays') },
+  { id: 'cone', t: 0, name: KE('라바콘 투척기', 'Cone Launcher'), kind: 'lob', dmg: 14, rate: .95, r: 205, sp: 36, d: KE('포물선으로 던져 터뜨린다', 'Lobs traffic cones that explode') },
+  { id: 'msl1', t: 0, name: KE('꼬마 유도탄', 'Mini Missile'), kind: 'missile', dmg: 17, rate: .8, r: 0, n: 1, sp: 24, d: KE('어디든 쫓아가는 유도탄', 'A missile that chases anyone anywhere') },
 
-  { id: 'cop', t: 1, name: '암행순찰차', kind: 'bullet', dmg: 10, rate: 6.5, r: 215, d: '사이렌 켜고 기관포 난사' },
-  { id: 'msl2', t: 1, name: '부메랑 표지판', kind: 'missile', go: 'disc', dmg: 30, rate: .9, r: 0, n: 2, sp: 28, d: '빙글 날아가 두 번 썰고 돌아온다' },
-  { id: 'cam', t: 1, name: '단속 카메라', kind: 'flash', dmg: 24, rate: .85, r: 225, sp: 88, d: '찍힌 차는 피해를 30% 더 받는다' },
-  { id: 'fire', t: 1, name: '화염 머플러', kind: 'flame', dmg: 7, rate: 9, r: 150, d: '불을 뿜고 계속 태운다' },
+  { id: 'cop', t: 1, name: KE('암행순찰차', 'Undercover Cop'), kind: 'bullet', dmg: 10, rate: 6.5, r: 215, d: KE('사이렌 켜고 기관포 난사', 'Sirens on, cannon blazing') },
+  { id: 'msl2', t: 1, name: KE('부메랑 표지판', 'Boomerang Sign'), kind: 'missile', go: 'disc', dmg: 30, rate: .9, r: 0, n: 2, sp: 28, d: KE('빙글 날아가 두 번 썰고 돌아온다', 'Spins out, cuts twice, comes back') },
+  { id: 'cam', t: 1, name: KE('단속 카메라', 'Speed Camera'), kind: 'flash', dmg: 24, rate: .85, r: 225, sp: 88, d: KE('찍힌 차는 피해를 30% 더 받는다', 'Marked cars take 30% more damage') },
+  { id: 'fire', t: 1, name: KE('화염 머플러', 'Flame Muffler'), kind: 'flame', dmg: 7, rate: 9, r: 150, d: KE('불을 뿜고 계속 태운다', 'Breathes fire and keeps burning') },
 
-  { id: 'tow', t: 2, name: '분노의 레커차', kind: 'hook', dmg: 250, rate: .8, r: 235, sp: 40, d: '낚아채서 하늘로 던져 버린다' },
-  { id: 'msl6', t: 2, name: '폭죽 다연장', kind: 'missile', go: 'star', dmg: 46, rate: .62, r: 0, n: 6, sp: 32, d: '폭죽 여섯 발이 머리 위에서 터진다' },
-  { id: 'zap', t: 2, name: '번개 단속기', kind: 'chain', dmg: 72, rate: 1.3, r: 235, n: 6, d: '번개가 여섯 대를 타고 튄다' },
-  { id: 'rail', t: 2, name: '레일건', kind: 'rail', dmg: 210, rate: .75, r: 380, d: '일직선 전부 관통' },
-  { id: 'saw', t: 2, name: '전기톱 바퀴', kind: 'saw', dmg: 58, rate: .4, r: 0, d: '1차로를 거꾸로 달리며 썬다' },
+  { id: 'tow', t: 2, name: KE('분노의 레커차', 'Angry Tow Truck'), kind: 'hook', dmg: 250, rate: .8, r: 235, sp: 40, d: KE('낚아채서 하늘로 던져 버린다', 'Hooks cars and tosses them sky-high') },
+  { id: 'msl6', t: 2, name: KE('폭죽 다연장', 'Firework Battery'), kind: 'missile', go: 'star', dmg: 46, rate: .62, r: 0, n: 6, sp: 32, d: KE('폭죽 여섯 발이 머리 위에서 터진다', 'Six fireworks burst overhead') },
+  { id: 'zap', t: 2, name: KE('번개 단속기', 'Lightning Cop'), kind: 'chain', dmg: 72, rate: 1.3, r: 235, n: 6, d: KE('번개가 여섯 대를 타고 튄다', 'Lightning jumps across six cars') },
+  { id: 'rail', t: 2, name: KE('레일건', 'Railgun'), kind: 'rail', dmg: 210, rate: .75, r: 380, d: KE('일직선 전부 관통', 'Pierces everything in a line') },
+  { id: 'saw', t: 2, name: KE('전기톱 바퀴', 'Buzzsaw Wheel'), kind: 'saw', dmg: 58, rate: .4, r: 0, d: KE('1차로를 거꾸로 달리며 썬다', 'Saws backwards down the fast lane') },
 
-  { id: 'heli', t: 3, name: '참교육 헬기', kind: 'missile', go: 'ball', dmg: 175, rate: 1.05, r: 0, n: 4, sp: 38, d: '도로 위로 날아가 쇠공 네 개를 떨군다' },
-  { id: 'laser', t: 3, name: '차선 절단 레이저', kind: 'laser', dmg: 85, rate: 9, r: 290, d: '끊기지 않는 관통 레이저' },
-  { id: 'dump', t: 3, name: '폭주 덤프', kind: 'ram', dmg: 900, rate: .22, r: 0, d: '1차로를 역주행으로 쓸어버린다' },
-  { id: 'drone', t: 3, name: '자폭 드론 편대', kind: 'drone', dmg: 260, rate: .7, r: 0, n: 5, sp: 42, d: '드론 다섯 대가 내리꽂힌다' },
+  { id: 'heli', t: 3, name: KE('참교육 헬기', 'Justice Chopper'), kind: 'missile', go: 'ball', dmg: 175, rate: 1.05, r: 0, n: 4, sp: 38, d: KE('도로 위로 날아가 쇠공 네 개를 떨군다', 'Drops four wrecking balls on the road') },
+  { id: 'laser', t: 3, name: KE('차선 절단 레이저', 'Lane Cutter Laser'), kind: 'laser', dmg: 85, rate: 9, r: 290, d: KE('끊기지 않는 관통 레이저', 'A nonstop piercing laser') },
+  { id: 'dump', t: 3, name: KE('폭주 덤프', 'Runaway Dumper'), kind: 'ram', dmg: 900, rate: .22, r: 0, d: KE('1차로를 역주행으로 쓸어버린다', 'Plows the fast lane the wrong way') },
+  { id: 'drone', t: 3, name: KE('자폭 드론 편대', 'Kamikaze Drones'), kind: 'drone', dmg: 260, rate: .7, r: 0, n: 5, sp: 42, d: KE('드론 다섯 대가 내리꽂힌다', 'Five drones dive in') },
 
-  { id: 'sat', t: 4, name: '천벌 위성포', kind: 'strike', dmg: 3400, rate: .5, r: 0, sp: 92, d: '하늘에서 빛기둥이 떨어진다' },
-  { id: 'nuke', t: 4, name: '탄도 유도탄', kind: 'missile', dmg: 5200, rate: .34, r: 0, n: 1, sp: 145, d: '한 발이면 구간이 정리된다' },
-  { id: 'lord', t: 4, name: '타이어 대군주', kind: 'missile', go: 'tire', dmg: 420, rate: .7, r: 0, n: 14, sp: 40, d: '불타는 타이어 열네 개가 튀어 다닌다' }
+  { id: 'sat', t: 4, name: KE('천벌 위성포', 'Satellite Smite'), kind: 'strike', dmg: 3400, rate: .5, r: 0, sp: 92, d: KE('하늘에서 빛기둥이 떨어진다', 'A pillar of light from space') },
+  { id: 'nuke', t: 4, name: KE('탄도 유도탄', 'Ballistic Missile'), kind: 'missile', dmg: 5200, rate: .34, r: 0, n: 1, sp: 145, d: KE('한 발이면 구간이 정리된다', 'One shot clears the wave') },
+  { id: 'lord', t: 4, name: KE('타이어 대군주', 'Tire Overlord'), kind: 'missile', go: 'tire', dmg: 420, rate: .7, r: 0, n: 14, sp: 40, d: KE('불타는 타이어 열네 개가 튀어 다닌다', 'Fourteen flaming tires go wild') }
 ];
 const U = Object.fromEntries(UNITS.map(u => [u.id, u]));
 /* 무기 성향: 저마다 잘 잡는 상대가 있다. fit(무기, 차)이 참이면 피해가 x배. hurt(game.js)가 쓴다 */
 const ROLE = {
-  crowd: { s: '무리', n: '무리 청소', d: '작은 차', x: 1.3, c: '#7dffb0', fit: c => !c.pm && !c.boss && !c.bk && c.len <= 45 }, heavy: { s: '대형', n: '대형차 사냥', d: '트럭·버스', x: 1.5, c: '#ffb36a', fit: c => !c.boss && !c.bk && c.len > 45 },
-  boss: { s: '보스', n: '보스 사냥', d: '보스', x: 1.45, c: '#ff7a6a', fit: c => !!(c.boss || c.bk) }, fast: { s: '추격', n: '추격', d: '킥보드·오토바이·역주행', x: 1.7, c: '#5cc8ff', fit: c => !!(c.pm || c.rev) },
-  open: { s: '선제', n: '선제공격', d: '갓 들어온 차', x: 1.45, c: '#ffe14d', fit: c => c.s < LEN * .33 }, last: { s: '마무리', n: '마무리', d: '체력 40% 아래', x: 1.6, c: '#c08bff', fit: c => c.hp < c.max * .4 } };
+  crowd: { s: KE('무리', 'Crowd'), n: KE('무리 청소', 'Crowd Control'), d: KE('작은 차', 'small cars'), x: 1.3, c: '#7dffb0', fit: c => !c.pm && !c.boss && !c.bk && c.len <= 45 }, heavy: { s: KE('대형', 'Big'), n: KE('대형차 사냥', 'Truck Buster'), d: KE('트럭·버스', 'trucks & buses'), x: 1.5, c: '#ffb36a', fit: c => !c.boss && !c.bk && c.len > 45 },
+  boss: { s: KE('보스', 'Boss'), n: KE('보스 사냥', 'Boss Hunter'), d: KE('보스', 'Boss'), x: 1.45, c: '#ff7a6a', fit: c => !!(c.boss || c.bk) }, fast: { s: KE('추격', 'Chase'), n: KE('추격', 'Chase'), d: KE('킥보드·오토바이·역주행', 'scooters, bikes & wrong-way'), x: 1.7, c: '#5cc8ff', fit: c => !!(c.pm || c.rev) },
+  open: { s: KE('선제', 'First'), n: KE('선제공격', 'First Strike'), d: KE('갓 들어온 차', 'cars that just entered'), x: 1.45, c: '#ffe14d', fit: c => c.s < LEN * .33 }, last: { s: KE('마무리', 'Finish'), n: KE('마무리', 'Finish'), d: KE('체력 40% 아래', 'cars under 40% health'), x: 1.6, c: '#c08bff', fit: c => c.hp < c.max * .4 } };
 const ROLES = { horn: 'crowd', beam: 'fast', cone: 'heavy', msl1: 'open', cop: 'fast', msl2: 'crowd', cam: 'open', fire: 'heavy', tow: 'heavy', msl6: 'crowd', zap: 'crowd', rail: 'boss', saw: 'last', heli: 'boss', laser: 'last', dump: 'heavy', drone: 'fast', sat: 'boss', nuke: 'crowd', lord: 'crowd' };
-const roleOf = id => ROLE[ROLES[id]], roleTag = id => (q => `<em class="rg" style="--g:${q.c}">${q.n}</em>`)(roleOf(id)), roleTxt = id => (q => `${q.d}에게 피해 +${Math.round((q.x - 1) * 100)}%`)(roleOf(id));
+const roleOf = id => ROLE[ROLES[id]], roleTag = id => (q => `<em class="rg" style="--g:${q.c}">${q.n}</em>`)(roleOf(id)), roleTxt = id => (q => KE(`${q.d}에게 피해 +${Math.round((q.x - 1) * 100)}%`, `+${Math.round((q.x - 1) * 100)}% damage to ${q.d}`))(roleOf(id));
 // 사거리 종류: 카드·정보 띠·무기 목록에 같은 색과 이름으로 나온다
-const REACH = [{ n: '근접', c: '#ff7a4d' }, { n: '중거리', c: '#ffd21f' }, { n: '원거리', c: '#5cc8ff' }, { n: '맵 전체', c: '#7dffb0' }], reachOf = id => REACH[!U[id].r ? 3 : U[id].r < 190 ? 0 : U[id].r < 240 ? 1 : 2], reachTag = id => (q => `<em class="rg" style="--g:${q.c}">${q.n}</em>`)(reachOf(id));
+const REACH = [{ n: KE('근접', 'Close'), c: '#ff7a4d' }, { n: KE('중거리', 'Mid'), c: '#ffd21f' }, { n: KE('원거리', 'Far'), c: '#5cc8ff' }, { n: KE('맵 전체', 'Whole map'), c: '#7dffb0' }], reachOf = id => REACH[!U[id].r ? 3 : U[id].r < 190 ? 0 : U[id].r < 240 ? 1 : 2], reachTag = id => (q => `<em class="rg" style="--g:${q.c}">${q.n}</em>`)(reachOf(id));
 
 
 // 차량 크기 [길이, 폭] (논리 단위)

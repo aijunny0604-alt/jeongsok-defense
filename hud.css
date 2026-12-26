@@ -107,7 +107,7 @@ button:disabled{filter:saturate(.3) brightness(.7)}
 .modal,#shopM{word-break:keep-all;overflow-wrap:anywhere}#cards span,#motion p,#oLine,#mzN span{text-wrap:balance}
 #tBest{white-space:nowrap;font-size:clamp(13px,3.9vw,17px);padding-inline:10px}#title .alt#start{min-height:52px;font:22px var(--h)}#title .go#cont{min-height:64px;font:28px var(--h)}
 .aim #dock #ult.ready{pointer-events:none;opacity:.22;animation:none}
-#top .track{margin-left:38px;overflow:visible}#top .track::before{content:"민심";position:absolute;left:-38px;top:50%;translate:0 -50%;font:15px/1 var(--h);text-shadow:0 1px 3px #000,0 0 3px #000}#life{border-radius:99px}
+#top .track{margin-left:38px;overflow:visible}#top .track::before{content:"Mood";position:absolute;left:-38px;top:50%;translate:0 -50%;font:15px/1 var(--h);text-shadow:0 1px 3px #000,0 0 3px #000}#life{border-radius:99px}
 @media(max-width:400px){#dock #room{padding:0 9px}#dock #room svg{margin-right:2px}#left{gap:4px}#left #dps{padding-inline:8px}}@media(max-width:374px){#dock #room svg{display:none}}
 @media(orientation:landscape) and (max-height:560px){#hand{justify-content:flex-start;height:calc(100dvh - 96px)}#shS:not(.sum)>div{max-width:780px;grid-template-columns:1fr 1fr;align-items:start}#shS:not(.sum) h2,#shS:not(.sum) .go{grid-column:1/-1}}
 #top .track{position:relative}#dock #ult.ready{scale:.88}
@@ -117,7 +117,7 @@ button:disabled{filter:saturate(.3) brightness(.7)}
 #turn{display:none}@media(orientation:landscape) and (max-height:559px) and (pointer:coarse){#turn{position:fixed;inset:0;z-index:999;display:grid;place-content:center;justify-items:center;gap:18px;background:#0b1410;color:#ffe9a8;font:28px var(--h)}#turn i{width:46px;height:78px;border:5px solid #ffd21f;border-radius:11px;animation:turn 1.6s infinite}}
 @keyframes turn{0%,20%{rotate:90deg}60%,100%{rotate:0deg}}.calm #turn i{animation:none}
 /* 교통 흐름(에너지)과 실시간 평균 속도계 */
-#top .track{height:14px;margin-left:74px;margin-top:9px}#top .track::before{content:"교통 흐름";left:-74px;font-size:16px}#life.bleed{animation:bleed .5s infinite alternate}@keyframes bleed{to{filter:brightness(1.5) saturate(1.3)}}.calm #life.bleed{animation:none}
+#top .track{height:14px;margin-left:74px;margin-top:9px}#top .track::before{content:"FLOW";left:-74px;font-size:16px}#life.bleed{animation:bleed .5s infinite alternate}@keyframes bleed{to{filter:brightness(1.5) saturate(1.3)}}.calm #life.bleed{animation:none}
 #flow{display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 6px;background:#0d1613e6!important;color:#5df59b;font-size:20px;line-height:1.15}#flow[data-lv="1"]{color:#ffd21f}#flow[data-lv="2"]{color:#ff6a58}#flow svg{width:36px;height:22px;fill:none;stroke-width:4.500;stroke-linecap:round}#flow .a0{stroke:#fff3}#flow .a1{stroke:currentColor;stroke-dasharray:calc(var(--v,1)*100) 200;transition:stroke-dasharray .25s}#flow .nd{stroke:#fff;stroke-width:3;transform-origin:22px 23px;transform:rotate(calc((var(--v,1) - .5)*180deg));transition:transform .25s}#flow i{font:13px var(--h);color:#fffc}
 /* 손패 카드를 코인으로 */
 #dock #cash{position:fixed;left:12px;bottom:calc(var(--safeB) + 12px);width:var(--aw,84px);height:var(--ah,74px);padding:4px;border-radius:18px;font:15px/1.25 var(--h);white-space:pre-line;color:#3a2200;background:var(--gold);border:1.5px solid var(--rim2);box-shadow:0 4px 0 #0a0f0d,0 8px 14px #0007;z-index:6}
@@ -132,3 +132,6 @@ button:disabled{filter:saturate(.3) brightness(.7)}
 @media(orientation:landscape) and (max-height:560px){#mgr{width:330px}}
 #mgr{max-height:min(56dvh,560px)}
 #oRest{font:14px var(--h);font-style:normal;color:#ffe28a}#oRest[hidden]{display:none}
+
+html[lang=ko] #top .track::before{content:"민심"}
+html[lang=ko] #top .track::before{content:"교통 흐름"}
