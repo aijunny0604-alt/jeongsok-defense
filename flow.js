@@ -11,11 +11,11 @@ const Pick = (() => {
   function push(o) { if (cur && !cur.T && o.T) { q.unshift(cur); cur = null; busy = 0; } q.push(o); q.sort((a, b) => !a.T - !b.T); if (!cur) next(); } // 시간이 있는 것 먼저. 융합은 기다려 준다
   function next() {
     cur = q.shift() || null; el.classList.remove('out'); if (!cur) { el.hidden = true; return; } if (cur.ok && !cur.ok()) return next(); cur.t = cur.T; el.hidden = false; el.style.setProperty('--c', cur.col); el.style.setProperty('--p', 1); el.setAttribute('aria-label', cur.t0);
-    el.innerHTML = `<header><b>${cur.t0}</b>${cur.t1 || ''}</header><div class="o">${cur.o.map(o => `<button style="--k:${o.c || '#fff'}"><b>${o.n}</b><span>${o.d}</span></button>`).join('')}</div><i${cur.T ? '' : ' hidden'}></i>`;
-    [...el.querySelectorAll('button')].forEach((b, i) => { b.onclick = () => choose(i); }); Snd.flip();
+    el.innerHTML = `<header>${cur.pre || ''}<b>${cur.t0}</b>${cur.t1 || ''}${cur.no ? '<button class="no">나중에</button>' : ''}</header><div class="o">${cur.o.map(o => o.html ? `<button class="cd" style="--k:${o.c || '#fff'}">${o.html}</button>` : `<button style="--k:${o.c || '#fff'}"><b>${o.n}</b><span>${o.d}</span></button>`).join('')}</div><i${cur.T ? '' : ' hidden'}></i>`;
+    [...el.querySelectorAll('.o button')].forEach((b, i) => { b.onclick = () => choose(i); }); { const b = el.querySelector('.no'); if (b) b.onclick = () => { cur.no(); Snd.click(); next(); }; } Snd.flip();
   }
   function choose(i, auto) {
-    if (!cur || busy || G.mode !== 'play') return; const c = cur; if (c.ok && !c.ok()) return next(); busy = 1; el.querySelectorAll('button')[i].classList.add('hit'); el.classList.add('out'); if (!auto) { Snd.slap(); buzz(16); }
+    if (!cur || busy || G.mode !== 'play') return; const c = cur; if (c.ok && !c.ok()) return next(); busy = 1; el.querySelectorAll('.o button')[i].classList.add('hit'); el.classList.add('out'); if (!auto) { Snd.slap(); buzz(16); }
     c.cb(i); const g = G; setTimeout(() => { busy = 0; if (g !== G || cur !== c) return; next(); }, 330);
   }
   function tick(dt) { if (g0 !== G) { g0 = G; reset(); } if (!cur || busy) return; if (cur.ok && !cur.ok()) return next(); if (!cur.T) return; cur.t -= dt; el.style.setProperty('--p', Math.max(0, cur.t / cur.T)); if (cur.t <= 0) choose(0, 1); }
@@ -53,10 +53,16 @@ const Flow = {
       G.chT = 0; const g = G.chests.shift(), L = lootOffers(g), o = (G.life < 55 && L.find(q => q.key === 'heal')) || L.find(q => q.key === 'card') || L.find(q => q.key === 'up') || L[0]; Vault.stat('chests', 1); LOOT[o.key].use(o.v); Snd.coin(); toast(CHEST[g].name + ' : ' + o.name + ', ' + o.text, 2600); mid(); ui(); }
     if ((G.fzT = (G.fzT || 0) - dt) < 0) { G.fzT = .4; if (!Pick.has('fuse')) { const id = Flow.fusable(); if (id) Flow.fuse(id); } }
   },
-  fusable() { const n = {}; for (const u of G.units) if (u && u.lv < 3 && u.drop <= 0 && !(u.evo > 0) && U[u.id].t < 4 && (n[u.id] = (n[u.id] || 0) + 1) >= 3) return u.id; return null; },
+  /* 융합 미리 보기: 이 무기로 바꾸면 도로 위 전체 화력이 몇 % 오르내리나, 부대는 어떻게 되나 */
+  peek(id, to) {
+    const A = G.units.filter(u => u && !(u.drop > 0)), use = A.filter(u => u.id === id && u.lv < 3).slice(0, 3), sum = Board.sum;
+    const at = (use.find(u => spotOf(u.cell)) || use[0]).cell, w = Grow.of(to), nu = { id: to, cell: at, f: 0, holo: Math.max(...use.map(u => u.holo | 0)), lv: Math.max(...use.map(u => u.lv), w ? w.lv : 1), ...cellXY(at) }, B = A.filter(u => !use.includes(u)).concat(nu), q = squadOf(to), n0 = squadCount(A)[q], n1 = squadCount(B)[q];
+    return { pc: Math.round((sum(B) / Math.max(1, sum(A)) - 1) * 100), q, n0, n1, sp: spotOf(at) };
+  },
+  fusable() { const n = {}, no = G.fzNo || {}; for (const u of G.units) if (u && !(no[u.id] >= G.wave) && u.lv < 3 && u.drop <= 0 && !(u.evo > 0) && U[u.id].t < 4 && (n[u.id] = (n[u.id] || 0) + 1) >= 3) return u.id; return null; },
   fuse(id) {
     const L = UNITS.filter(u => u.t === U[id].t + 1).sort(() => Math.random() - .5).slice(0, 2), S = u => SQUAD[squadOf(u.id)]; Snd.latch();
-    Pick.push({ k: 'fuse', T: 0, t0: '융합', t1: U[id].name + ' 3대로', col: FCOL[U[id].t + 1], ok: () => G.units.filter(u => u && u.id === id && u.lv < 3).length >= 3, o: L.map(u => ({ n: u.name, d: `${TIERS[u.t].name} · ${S(u) ? S(u).name : ''}`, c: FCOL[u.t] })), cb: i => { merge(id, L[i].id); if (G.cleared) mid(); } });
+    Pick.push({ k: 'fuse', T: 0, t0: '융합', t1: '3장 → 1장', col: FCOL[U[id].t + 1], ok: () => G.units.filter(u => u && u.id === id && u.lv < 3).length >= 3, no: () => { (G.fzNo ||= {})[id] = G.wave; }, pre: `<span class="mt">${face({ id, holo: 0 }).repeat(3)}</span>`, o: L.map(u => { const p = Flow.peek(id, u.id), s = S(u); return { n: u.name, c: FCOL[u.t], html: `<span class="cf">${face({ id: u.id, holo: 0 })}</span><span class="ct"><b>${u.name}</b><span class="cr">${reachTag(u.id)}${TIERS[u.t].name}</span><span class="cp ${p.pc >= 0 ? 'up' : 'dn'}">전체 화력 <i>${p.pc >= 0 ? '▲' : '▼'}${Math.abs(p.pc)}%</i></span><span class="cs" style="color:${s.col}">${s.name} ${p.n0 === p.n1 ? p.n1 : p.n0 + '→' + p.n1}종${SQB(p.n1) ? ' +' + Math.round(SQB(p.n1) * 100) + '%' : ''}</span></span>` }; }), cb: i => { merge(id, L[i].id); if (G.cleared) mid(); } });
   }
 };
 

@@ -31,6 +31,8 @@ const UNITS = [
   { id: 'lord', t: 4, name: '타이어 대군주', kind: 'missile', go: 'tire', dmg: 420, rate: .7, r: 0, n: 14, sp: 40, d: '불타는 타이어 열네 개가 튀어 다닌다' }
 ];
 const U = Object.fromEntries(UNITS.map(u => [u.id, u]));
+// 사거리 종류: 카드·정보 띠·무기 목록에 같은 색과 이름으로 나온다
+const REACH = [{ n: '근접', c: '#ff7a4d' }, { n: '중거리', c: '#ffd21f' }, { n: '원거리', c: '#5cc8ff' }, { n: '맵 전체', c: '#7dffb0' }], reachOf = id => REACH[!U[id].r ? 3 : U[id].r < 190 ? 0 : U[id].r < 240 ? 1 : 2], reachTag = id => (q => `<em class="rg" style="--g:${q.c}">${q.n}</em>`)(reachOf(id));
 
 
 // 차량 크기 [길이, 폭] (논리 단위)

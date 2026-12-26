@@ -5,7 +5,7 @@ const CHEST = [{ name: '나무 상자', col: '#c98a4b' }, { name: '은 상자', 
 const LOOT = {
   coin: { n: '코인 뭉치', w: 5, d: v => '코인 +' + v, v: g => Math.round((90 + G.wave * 22) * (1 + g * .7)), use: v => { G.gold += v; } },
   safe: { n: '금고 코인', w: 3, d: v => '금고에 +' + v, v: g => 40 + g * 60 + G.wave * 4, use: v => Vault.addCoin(v) },
-  tick: { n: '뽑기권', w: 4, d: v => v + '장', v: g => 1 + g, use: v => ticket(v) },
+  tick: { n: '깜짝 카드', w: 4, d: v => v + '장', v: g => 1 + g, use: v => ticket(v) },
   card: { n: '빛나는 카드', w: 4, d: v => TIERS[U[v.id].t].name + ' ' + finName(v), v: g => { const c = card(g + 1); if (!c.holo && Math.random() < .3 + g * .2) c.holo = 1; return c; }, use: v => { collect(v); toHand(v); } },
   ice: { n: '빙판 폭탄', w: 3, d: v => v + '초 동안 정속충이 반속', v: g => 14 + g * 6, use: v => { G.ice = v; } },
   rush: { n: '연사 부스터', w: 3, d: v => v + '초 동안 연사 1.5배', v: g => 25 + g * 10, use: v => { G.boost = v; } },

@@ -110,7 +110,7 @@ const Show3 = (() => {
   }
   const st3 = () => api ? api.st() : '';
   const tierHue = k => { const m = X.tm, n = k > .86 ? 4 : k > .62 ? 3 : k > .4 ? 2 : k > .18 ? 1 : 0; return Math.min(m, n); };
-  function rip(d) { if (st3() !== 'tear' || goal >= 1) return; if (ph === 'drop') ph = 'tear'; hint.hidden = true; goal = Math.min(1, goal + d); if (goal > .87) goal = 1; Snd.rip(); }
+  function rip(d) { if (st3() !== 'tear' || goal >= 1 || X.show) return; if (ph === 'drop') ph = 'tear'; hint.hidden = true; goal = Math.min(1, goal + d); if (goal > .87) goal = 1; Snd.rip(); }
   function opened(fast) { // 띠가 끊기며 봉지가 터진다
     goal = cut = 1; PackKit.peel(1, dir); hint.hidden = true; ph = 'busy'; build(true); const hue = HUE[X.tm], P = X.pp, m = V.set(0, PackKit.YT, .3).clone(); X.tilt.localToWorld(m); s.group.attach(X.strip); const S = X.strip, o = S.position.clone(), r = S.rotation.clone(); s.tween(.8, k => { S.position.set(o.x + dir * 4.6 * k, o.y + 3.4 * k - 8 * k * k, o.z + 3 * k); S.rotation.set(r.x + k * 5, r.y + dir * k * 4, r.z - dir * k * 5); if (k >= 1) S.visible = false; }, Ease.lin);
     Snd.foil(); Snd.slap(); Snd.boom(X.tm > 2 ? 1.3 : .8); buzz(35); s.stop(fast ? .03 : .07); s.shake(.55); flash(hue, .5); ring(m, 3.6, .5, hue); s.burst(m, { n: 50, color: [TIERS[X.tm].col, '#ffffff'], v: 8, up: 5, d: .8, size: .15 }); scrap(m, 34, api.hot ? ['#ffd95a', '#fff2b0', '#c98f1e'] : ['#dfe8f0', '#ffffff', '#7fb4ff'], 5, 9, 1.4); mood(hue, .75, .8); X.lk = 1.8;
@@ -159,7 +159,17 @@ const Show3 = (() => {
   }
   over.addEventListener('click', e => { const b = e.target.closest('.pkc'); if (b && C && performance.now() - shownAt > 650) { Big.show(C[+b.dataset.k]); if (s && s.dead) api.lost(); } });
 
-  function openAll() { // 한 번에: 뜯고 펼치고 차례로 뒤집는다. 1.2초 안에 끝난다
+  /* 한 번에 열기: 카메라가 낮은 각도로 봉지 입구에 파고들고(긴장), 반대쪽으로 훑으며 단숨에 찢은 뒤, 확 물러나며 터진다(이완). 다시 누르면 건너뛴다 */
+  function openAll() {
+    if (all) return; if (st3() !== 'tear' || X.show || reduce) return allNow(); X.show = 1; hint.hidden = true; if (ph === 'drop') ph = 'tear'; const y0 = s.look.y, up = PackKit.YT * .62, go = () => alive() && !all;
+    run(async () => {
+      Snd.charge(); buzz([10, 40, 10]); await s.tween(.3, k => { if (!go()) return; X.zm = k * .55; tx = -dir * .85 * k; ty = .75 * k; X.pp.sq = .1 * k; s.look.y = y0 + up * k * .8; }, Ease.io); if (!go()) return;
+      let n = 0; await s.tween(.52, k => { if (!go()) return; const q = k < .35 ? k * .45 : .16 + Math.pow((k - .35) / .65, 1.7) * .79; goal = Math.max(goal, q); cut = Math.max(cut, q * .98); X.zm = .55 + .45 * k; tx = dir * (-.85 + 1.7 * k); ty = .75 - .35 * k; if (k * 7 > n) { n++; Snd.rip(); buzz(9); X.pulse = 1; tipAt(V); s.burst(V, { n: 7, color: [TIERS[tierHue(q)].col, '#ffffff'], v: 6, up: 4, d: .5, size: .12, kind: 'spark' }); scrap(V, 5, api.hot ? ['#ffd95a', '#fff2b0'] : ['#e6eef6', '#7fb4ff', '#ffffff'], 4, 7, .3); } }, Ease.lin); if (!go()) return;
+      await s.tween(.13, k => { X.zm = 1 + .1 * k; X.pp.sq = -.12 * k; X.pulse = 1; }, Ease.out); if (!go()) return; X.zm = -.22; s.look.y = y0; allNow(); s.shake(.5); s.wait(.35).then(() => { if (alive()) X.zm = 0; });
+    });
+  }
+  function allNow() { // 뜯고 펼치고 차례로 뒤집는다. 1.2초 안에 끝난다
+    if (X.show) X.zm = Math.min(0, X.zm || 0);
     all = true; hurry = true; want = 0; const tear = st3() === 'tear', from = i; untitle(); hint.hidden = true; s.slow(1, 0); build(true); api.finish(true); shelf(); if (tear) { opened(true); for (const h of H) { const y = h.p.y; h.n++; s.tween(.16, k => { h.p.y = y + 2.4 * k; }, Ease.out); } }
     for (const m of X.slots) m.visible = false; run(async () => { ph = 'all'; if (tear) await s.wait(.13); const rest = H.filter(h => h.f > .01).sort((a, b) => a.o - b.o); for (const h of H) { h.at = 'end'; h.tl = h.tr = 0; h.tw = 0; stow(h); mv(h, .3, Ease.back, .8); } Snd.flip(); await s.wait(.2); let n = 0; for (const h of rest) { const hero = h.k === best; if (hero && h.t > 1) { h.hue.copy(HUE[h.t]); mood(HUE[h.t], .3, .6, 0, .6, 3); if (h.t > 2) Snd.charge(); await s.tween(.2, k => { h.gl = k; h.tr = .03 * k; h.p.z = .1 + k * .7; }, Ease.lin); h.tr = 0; } const f = h.f; s.tween(.17, k => { h.f = f * (1 - k); if (!hero) h.p.z = .1 + Math.sin(k * Math.PI) * 1.2; }, Ease.in).then(() => { if (!alive()) return; slam(h, true); h.p.z = .1; if (!h.t) h.gl = 0; }); Snd.flip(); await s.wait(hero ? .18 : .065); n++; } if (from > 4 || !n) await s.wait(.05); finish(true); });
   }
@@ -176,7 +186,7 @@ const Show3 = (() => {
     X.slots.forEach((m, k) => { if (!m.visible) return; const q = lay.slot(k), a = ph === 'end' || st3() !== 'cards' ? 0 : k < i ? 0 : k === i ? .5 + .2 * Math.sin(t * 5) : .24; const z = s.base.z / lay.D; m.position.set(q.x * z, s.look.y + (q.y - s.look.y) * z, 0); m.scale.set(lay.ss * 2.7 * z, lay.ss * 3.78 * z, 1); m.material.opacity += (a - m.material.opacity) * e; });
     if (!stamp.hidden && H[i]) { const h = H[i], k = h.p.s; V.set(h.p.x - 1.28 * k, h.p.y + 1.72 * k, h.p.z); const a = s.project(V); stamp.style.left = a.x + 'px'; stamp.style.top = a.y + 'px'; }
     const g = fx.tg, f = 1 - Math.exp(-(real || dt) * 7), u = K.bg.uniforms; for (const k of ['G', 'R', 'P', 'D', 'v']) fx[k] += (g[k] - fx[k]) * f; fx.S = (fx.S + dt * fx.v * 1.6) % 1000; u.uT.value = t; u.uS.value = fx.S; u.uG.value = fx.G; u.uR.value = fx.R; u.uP.value = fx.P; u.uD.value = fx.D; u.uV.value = Math.min(4, fx.v); u.uCol.value.lerp(Z.copy(fx.hue).convertLinearToSRGB(), f); fx.f = Math.max(0, fx.f - (real || dt) * 2.6); X.fl.visible = fx.f > .01; K.fl.uniforms.uK.value = fx.f * fx.f * 1.3;
-    { const d = lay.D * (1 - (ph === 'busy' && fx.D > .1 ? fx.D * .07 : ph === 'shown' && H[i] && H[i].t > 2 ? .055 : 0)); s.base.z += (d - s.base.z) * (1 - Math.exp(-dt * 5)); } if (ph === 'shown' && auto && (auto -= dt) <= 0) { auto = 0; next(); }
+    { const d = lay.D * (1 - .44 * (X.zm || 0) - (ph === 'busy' && fx.D > .1 ? fx.D * .07 : ph === 'shown' && H[i] && H[i].t > 2 ? .055 : 0)); s.base.z += (d - s.base.z) * (1 - Math.exp(-dt * (X.zm ? 11 : 5))); } if (ph === 'shown' && auto && (auto -= dt) <= 0) { auto = 0; next(); }
   }
   const tipAt = (v, e) => { X.tilt.updateWorldMatrix(true, false); return X.tilt.localToWorld(v.set(e ? e * PackKit.PW * .46 : dir * (-PackKit.PW / 2 + PackKit.PW * cut), PackKit.YT, .35)); };
 
@@ -208,7 +218,8 @@ const Pack = (() => {
   let L = [], art = null, after = null, back = 'play', i = 0, cut = 0, px = null, st = '', lock = 0, d3 = false, guard = 0, wd = 0;
   const EDGE = Array.from({ length: 29 }, (_, k) => [k / 28 * 100, 9.4 + (k % 2 ? .7 : -.5) + Math.random() * .9]), poly = a => 'polygon(' + a.map(p => p[0].toFixed(1) + '% ' + p[1].toFixed(2) + '%').join() + ')';
   $('foil').querySelector('i').style.clipPath = poly([...EDGE, [100, 100], [0, 100]]); $('foil').querySelector('u').style.clipPath = poly([[0, 0], [100, 0], ...[...EDGE].reverse()]);
-  function buy() { if (G.mode !== 'play' || G.demo) return; if (G.hand.length > HAND - 5) { Snd.deny(); return toast('손패를 먼저 쓰자. 5장까지만 들고 살 수 있다'); } if (G.gold < cost()) { Snd.deny(); return toast('코인 ' + cost() + ' 필요'); } show(buyPack()); }
+  function buy() { // 전투 중에는 화면을 옮기지 않고 단추 위에서 바로 뜯는다(Deal, cardinfo.js). 크게 뜯는 화면은 상점에서만
+    if (G.mode !== 'play' || G.demo) return; if (Deal.busy) Deal.finish(); if (G.hand.length > HAND - 5) { Snd.deny(); return toast('손패를 먼저 쓰자. 5장까지만 들고 살 수 있다'); } if (G.gold < cost()) { Snd.deny(); return toast('코인 ' + cost() + ' 필요'); } Deal.pack(buyPack()); ui(); }
   // 어디서든 카드 5장을 뜯는 화면으로 보여 준다. done(cards)은 닫힐 때 한 번 불린다(없으면 손패로 간다)
   function show(cards, o = {}) { L = cards; after = o.done || null; back = o.mode || 'play'; art = o.art || null; start(o.hot); }
   const hotOf = h => h ?? L.some(c => U[c.id].t > 2);
