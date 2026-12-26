@@ -55,7 +55,7 @@ const PERKS = [
 let G, best = { wave: 0, kills: 0, total: 0, ...(() => { try { return JSON.parse(localStorage.getItem('jeongsok.v2.best')); } catch (e) { return null; } })() }, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hook = f => Object.assign([], { push: (...a) => a.forEach(f) }); // 고리와 광선은 쌓지 않고 바로 Fx로 넘긴다
 const FX = { p: [], ring: hook(r => Fx.ring(r)), beam: hook(b => Fx.beam(b)), text: [], wreck: [], crush: [], decal: [], ent: [] };
-const cam = { st: 0, sv: 0, sx: 0, sz: 0, sr: 0, tr: 0, kx: 0, ky: 0, pz: 0, f: null, slow: 1, slowT: 0, stop: 0, flash: 0, flashC: '#fff', bars: 0, e: 0, hx: 0, hy: 0, lines: 0, nextC: 0 };
+const cam = { tr: 0, kx: 0, ky: 0, f: null, slow: 1, slowT: 0, stop: 0, flash: 0, flashC: '#fff', bars: 0, e: 0, hx: 0, hy: 0, lines: 0, nextC: 0 };
 const heatN = 72, heatV = new Float32Array(heatN).fill(1);
 
 function fresh(demo, map) { // map: 이어하기에 저장된 맵. 없으면 고른 맵
@@ -282,12 +282,12 @@ function kill(c, cr) {
   G.rage = Math.min(100, G.rage + (c.boss ? 25 : 1.7) * (1 + P('rage') * .5) * Grow.rage());
   // 한 방의 두 박자: 찌그러지며 멈칫(긴장) → 터진다(이완). 보상과 판정은 바로 처리하고 보이는 것만 나눈다
   const big = c.boss || c.len > 45 || cr, [ax, ay] = away(p.x, p.y), wk = c.boss || cr || Math.random() < .6; Snd.at(p.x, p.y); Snd.crash(); Snd.thump(c.boss ? 1 : big ? .85 : .5); Snd.combo(G.combo); Snd.coin(); coins(p.x, p.y, c.boss ? 14 : 3);
-  if (big && !G.demo && !reduce) cam.pz = Math.max(-.03, cam.pz - .022); FX.crush.push({ c, x: p.x, y: p.y, h: p.h, a: p.a, t: 0, d: c.boss ? .14 : big ? .07 : .045, f: () => {
+  FX.crush.push({ c, x: p.x, y: p.y, h: p.h, a: p.a, t: 0, d: c.boss ? .14 : big ? .07 : .045, f: () => {
     explode(p.x, p.y, c.boss ? 2.6 : c.len > 45 ? 1.45 : 1.1); debris(p.x, p.y, c.col, c.boss ? 26 : big ? 14 : 10, ax, ay); Fx.burst(p.x, p.y, 16 + p.h, ax, ay, big ? 1.7 : 1.1, '#ffd27a'); if (big) Fx.shock(p.x, p.y, c.boss ? 210 : 125, '#ffe0a8');
-    if (!G.demo) { const k = big ? 38 : 16; if (!reduce) { cam.kx += ax * k; cam.ky += ay * k; cam.pz = Math.min(.085, Math.max(0, cam.pz) + (big ? .024 : .007)); } thud(p.x, p.y, c.boss ? 1.15 : big ? .6 : .28); trauma(c.boss ? .9 : big ? .5 : .32); if (!big && G.t - (G.bz || -9) > .12) { G.bz = G.t; buzz(12); } } else trauma(.3);
+    if (!G.demo) { trauma(cr ? .42 : .26); if (!big && G.t - (G.bz || -9) > .12) { G.bz = G.t; buzz(12); } } else trauma(.3);
   if (wk) FX.wreck.push({ st: big ? .6 : .42, sv: 0, c, x: p.x, y: p.y, a: p.a, vx: rnd(-130, 130), vy: rnd(-170, 40), z: 4 + p.h, vz: rnd(300, 470), rx: 0, rz: 0, wx: rnd(-9, 9), wy: rnd(-6, 6), wz: rnd(-9, 9), ...(() => { const o = overboard(p, c.off); return o.vx === undefined ? { vx: rnd(-70, 70) + ax * 150, vy: rnd(-70, 40) + ay * 150 } : o; })() }); } });
   driver(p.x, p.y, c.pm); if (!c.boss && (cr || Math.random() < .4)) text(p.x + rnd(-14, 14), p.y, pick(c.len > 45 ? ['콰광!', '와장창!', '콰콰쾅!'] : ['쾅!', '퍽!', '빠직!', '펑!']), c.len > 45 ? 32 : 26, cr ? '#ffe14d' : '#fff', 58, 'w');
-  if (!c.boss && !G.demo && G.t > cam.nextC && (c.len > 45 || G.combo % 10 === 9 || cr) && !busy()) { cam.nextC = G.t + 7; slow(.28, .4); focus({ x: p.x, y: p.y }, 1.38, .75); cam.lines = 1; trauma(.35); Snd.boom(1.7); } // 가끔 큰 한 방은 바짝 당겨 느리게 보여 준다
+  if (!c.boss && !G.demo && G.t > cam.nextC && (c.len > 45 || G.combo % 10 === 9 || cr) && !busy()) { cam.nextC = G.t + 7; cam.lines = 1; trauma(.35); Snd.boom(1.7); } // 가끔 큰 한 방. 줌은 보스에게만 쓴다
   if (!G.demo) { if (c.boss) Vault.stat('boss', 1); if (c.type === 'gold') { const q = Math.random() + Math.min(.25, G.wave * .008); G.chests.push(q > .95 ? 2 : q > .6 ? 1 : 0); text(p.x, p.y, '보물상자 획득!', 26, '#ffd21f', 90); coins(p.x, p.y, 14); Snd.clear(); buzz([20, 30, 60]); } }
   if (P('chain')) for (const o of near(p.x, p.y, 62)) if (o !== c) hurt(o, c.max * .16 * P('chain'), 1);
   // 뿌리를 뽑으면 갇혀 있던 차들이 한꺼번에 튀어 나간다
@@ -368,7 +368,7 @@ function missiles(dt) {
     m.v = Math.min(m.size > 2 ? 560 : 760, m.v + 900 * dt); const st = m.v * dt; m.x += m.dx * st; m.y += m.dy * st; m.z = Math.max(4, m.z + m.dz * st); if (REL) { const f = fz(m.x, m.y, m.z) + 5; if (m.z < f) m.z += Math.min(f - m.z, 700 * dt); } // 앞에 언덕이 있으면 타고 넘는다
     Fx.trail(m);
     if (h < 14 + st || m.t > 4) {
-      m.dead = 1; if (m.on) m.on(m); else if (m.my) { thud(m.x, m.y, .5); trauma(.25); halt(.03, .2); } if (m.tg && m.tg.bk && m.pct) Boss.tap(m.tg); if (m.tg && m.pct) hurt(m.tg, pk() * m.tg.max * (m.tg.boss ? m.pct * .13 : m.pct), 1);
+      m.dead = 1; if (m.on) m.on(m); else if (m.my) halt(.03, .2); if (m.tg && m.tg.bk && m.pct) Boss.tap(m.tg); if (m.tg && m.pct) hurt(m.tg, pk() * m.tg.max * (m.tg.boss ? m.pct * .13 : m.pct), 1);
       blast(m.x, m.y, m.sp, m.d, m.size > 2 ? 3 : .5 + m.size * .32); if (m.size > 2) { trauma(.75); flash('#ffd9a0', .4); Fx.shock(m.x, m.y, 230, '#ffb24a'); mushroom(m.x, m.y); } else trauma(.05);
     }
   }
@@ -429,7 +429,7 @@ const LMAX = 10, HAND = 10, formOf = lv => lv >= 10 ? 3 : lv >= 6 ? 2 : lv >= 3 
 function put(cell, id, o = {}) { // o: how 연출, holo, lv
   const p = cellXY(cell), t = U[id].t, lv = Math.max(o.lv || 1, !G.demo && Grow.of(id) ? Grow.of(id).lv : 1), D = G.demo || !o.how ? .3 : 1.55 + t * .22, u = G.units[cell] = { id, cell, ...p, aim: -Math.PI / 2, av: 0, ch: 0, k: 0, kv: 0, sq: 0, load: 1, drop: D, dropD: D, how: G.demo ? 0 : o.how, cd: .5 + rnd(.4), fire: 0, pop: 0, holo: +o.holo || 0, lv, f: formOf(lv), evo: 0 };
   const c = TIERS[t].col; if (!o.how || G.demo) { FX.ring.push({ x: p.x, y: p.y, r: 8, R: 42 + t * 22, t: 0, d: .4, w: 5 + t * 2, c }); return u; }
-  Snd.flip(); if (t > 1) { Snd.charge(); focus(p, 1.25 + t * .05, D + .3); }
+  Snd.flip(); if (t > 1) { Snd.charge(); }
   later(D * SLAM, () => { // 카드가 자리에 꽂히는 순간
     Snd.at(p.x, p.y); Snd.slap(); Snd.boom(.5 + t * .2); trauma(.2 + t * .08); buzz(20 + t * 10); cam.stop = Math.max(cam.stop, .05 + t * .012); Fx.shock(p.x, p.y, 80 + t * 20, c);
     for (let i = 0; i < 9; i++) { const q = i / 9 * TAU; part('dust', p.x + Math.cos(q) * 22, p.y + Math.sin(q) * 22, Math.cos(q) * 170, Math.sin(q) * 170, .55, 34, 0, 4, 22); } spark(p.x, p.y, 12 + t * 7, c); if (t > 2) flash(c, .25);
@@ -444,7 +444,7 @@ function landed(u) { // 소환이 끝나 무기가 땅에 선 순간
 function cut(id, f, title, c) { if (!G.demo) G.cut = { img: Models.snap(id, f), title, name: U[id].name, c, t: 0, d: 1.5 }; }
 function levelUp(u, free) { // 3·6·10레벨에서 겉모습이 바뀐다
   if (u.lv >= LMAX) return false; u.lv++; const nf = formOf(u.lv), c = TIERS[U[u.id].t].col; u.pop = .2; FX.ring.push({ x: u.x, y: u.y, r: 6, R: 46, t: 0, d: .4, w: 5, c: '#ffd21f' }); text(u.x, u.y, 'Lv.' + u.lv, 18, '#ffe14d', 58);
-  if (nf > formOf(u.lv - 1)) { u.evo = 1.15; u.nf = nf; Snd.evolve(nf); if (nf > 2) { cut(u.id, nf, FORM[nf], '#ffd21f'); slow(.35, .9); focus(u, 1.3, 1.2); } else { flash(c, .16); text(u.x, u.y, FORM[nf] + '!', 24, '#ffd21f', 84, 'w'); } } else { Snd.level(u.lv); buzz(14); for (let i = 0; i < 10; i++) spark(u.x, u.y, 1, '#ffd21f'); } return true;
+  if (nf > formOf(u.lv - 1)) { u.evo = 1.15; u.nf = nf; Snd.evolve(nf); if (nf > 2) { cut(u.id, nf, FORM[nf], '#ffd21f'); slow(.35, .9); } else { flash(c, .16); text(u.x, u.y, FORM[nf] + '!', 24, '#ffd21f', 84, 'w'); } } else { Snd.level(u.lv); buzz(14); for (let i = 0; i < 10; i++) spark(u.x, u.y, 1, '#ffd21f'); } return true;
 }
 function upgrade(i = G.sel) { const u = G.units[i]; if (G.mode !== 'play' || !u) return; if (u.lv >= LMAX) return toast('이미 최종 진화'); const c = upCost(u); if (G.gold < c) { Snd.deny(); return toast('코인 ' + c + ' 필요'); } G.gold -= c; G.sp = (G.sp || 0) + c; levelUp(u); ui(); }
 // 카드팩: 5장. 마지막 장은 희귀 이상 확정, 8팩 동안 레전드리가 없으면 확정, 4%는 홀로그램(피해 1.5배), 0.6%는 황금(2.2배)
@@ -475,7 +475,7 @@ const tossOf = c => { const q = Math.max(0, squadOf(c.id)), t = U[c.id].t, k = (
 function toss(c, x, y) {
   const T = tossOf(c), t = U[c.id].t, col = SQUAD[T.q].col, pt = { x, y }; Snd.flip(); if (t > 1) Snd.charge(); buzz(10); Grow.n('toss'); FX.ent.push({ k: 'toss', c, x, y, t: 0, r: T.r, col, rot: rnd(TAU) }); if (!load('threw')) store('threw', 1);
   later(TOSST, () => { // 꽂히는 순간
-    Snd.at(x, y); Snd.slap(); Snd.thump(1); thud(x, y, .7 + t * .1); trauma(.3); buzz(30 + t * 14); halt(.08 + t * .015); if (!reduce) cam.pz = Math.min(.085, cam.pz + .05); Fx.shock(x, y, T.r * 1.15, col); spark(x, y, 16 + t * 5, col); if (t > 2) flash(col, .3);
+    Snd.at(x, y); Snd.slap(); Snd.thump(1); trauma(.45 + t * .1); buzz(30 + t * 14); halt(.08 + t * .015); Fx.shock(x, y, T.r * 1.15, col); spark(x, y, 16 + t * 5, col); if (t > 2) flash(col, .3);
     HIT = pt; const L = near(x, y, T.r); let n = 0; for (const o of L) { const p = pos(o.s, o.off), big = o.boss || o.bk; n++;
       if (T.q === 1) { o.mark = Math.max(o.mark, T.sec + 1.5); if (!big) o.held = Math.max(o.held || 0, T.sec); Fx.bolt(x, y, 60 + lz(x, y), p.x, p.y, 10 + p.h, '#7fdcff', .3); }
       if (T.q === 2 && !big && !o.wide) { o.brk = .3; if (o.pm) { o.offT = 62; o.lc = 3; } else if (o.lane < 2) { o.from = o.lane; o.lane = 2; o.drift = 190; } o.v *= .6; }
@@ -520,13 +520,11 @@ const beam = (x, y, X, Y, w, c, d, z = 26, Z = 10) => { FX.beam.push({ x, y, z: 
 function text(x, y, s, z, c, h = 30, k) { h += lz(x, y); for (const o of FX.text) if (o.t < .3 && Math.abs(o.x - x) < 45 && Math.abs(o.y - y) < 30 && Math.abs(o.h - h) < 26) { if (k === 'n') return; if (k && k === o.k) { if (k === 'c') { o.s = s; o.t = .03; } return; } h += 32; } if (FX.text.length < 26) FX.text.push({ x, y, h, s, z, c, k, vx: k ? rnd(-34, 34) : 0, r: k ? rnd(-.2, .2) : 0, t: 0, d: k === 'n' ? .62 : z > 16 ? .95 : .7 }); }
 const busy = () => !!hold.c || drag.on || G.sel >= 0 || World.moved() || Mgr.open; // 손대는 중에는 연출 카메라를 멈춘다
 function banner(a, b, c, d) { if (G.banner && G.banner.d > d && G.banner.t < .8) return; G.banner = { a, b, c, d, t: 0 }; }
-const trauma = v => { if (v >= .45) buzz(Math.round(v * 45)); const q = v < .3 ? .15 : .42; if (cam.tr < q) cam.tr = Math.min(q, cam.tr + v * .42 * (1 - cam.tr / q * .6) * (reduce ? .12 : 1) * (G.demo ? .4 : 1)); };
+const trauma = v => { if (v >= .45) buzz(Math.round(v * 45)); cam.tr = Math.min(1, cam.tr + v * (reduce ? .12 : 1) * (G.demo ? .4 : 1)); }; // 첫 버전의 흔들림 그대로. 사용자가 고른 값이니 바꾸지 않는다
 const flash = (c, a) => { if (!reduce && !G.demo) { cam.flash = Math.max(cam.flash, a); cam.flashC = c; } };
 const slow = (v, t) => { if (!G.demo) { cam.slow = v; cam.slowT = t; } };
 const focus = (o, z, t) => { if (!reduce && !G.demo) { const p = o.s !== undefined ? pos(Math.max(120, o.s), o.off) : o; cam.f = { o, z, t, x: p.x, y: p.y }; } };
-/* 카메라 한 방: 덜덜 떨지 않고, 맞은 쪽으로 확 다가갔다가 용수철처럼 한 번 튕겨 돌아온다. v가 음수면 살짝 물러나 숨을 고른다(긴장). 잇달아 오면 약해져 어지럽지 않다 */
-function thud(x, y, v) { if (reduce || G.demo) return; const q = G.t - (cam.sT ?? -9), k = v < 0 ? 1 : clamp(q / .3, .3, 1); if (v > .3 || q > .3) cam.sT = G.t; if (v > 0 && (cam.st < .15 || v > .3)) { cam.sx = clamp((x / 10 - World.view.tx) * .11, -2.4, 2.4); cam.sz = clamp((y / 10 - World.view.tz) * .11, -3, 3); cam.sr = clamp((x / 10 - World.view.tx) / 30, -1, 1) * .016; } cam.sv = clamp(cam.sv + v * k * 38, -13, 42); }
-const punch = (x, y, k) => { if (!reduce) { cam.kx += clamp(x, -200, 200) * k * .4; cam.ky += clamp(y, -300, 300) * k * .4; cam.pz = Math.min(.03, cam.pz + k * .3); } };
+const punch = (x, y, k) => { if (!reduce) { cam.kx += clamp(x, -200, 200) * k; cam.ky += clamp(y, -300, 300) * k; } };
 function fxTick(dt, real) {
   const age = a => a.filter(e => (e.t += dt) < e.d);
   for (const p of FX.p) {
@@ -538,7 +536,7 @@ function fxTick(dt, real) {
   for (const e of FX.crush) if ((e.t += dt ? real : 0) >= e.d) { e.dead = 1; e.f(); } FX.crush = FX.crush.filter(e => !e.dead);
   for (const w of FX.wreck) { w.st ??= 0; w.sv ??= 0; w.sv += (-300 * w.st - 13 * w.sv) * dt; w.st += w.sv * dt; w.x += w.vx * dt; w.y += w.vy * dt; w.z += w.vz * dt; w.vz -= 720 * dt; w.rx += w.wx * dt; w.a += w.wy * dt; w.rz += w.wz * dt; if (Math.random() < dt * 45) { const zz = w.z - lz(w.x, w.y); part('smoke', w.x, w.y, 0, 0, .8, 30, 0, zz); part('fire', w.x, w.y, 0, 0, .3, 26, 1, zz); } const fl = REL ? fz(w.x, w.y, w.z) : lz(w.x, w.y); if (w.z < 2 + fl) { w.dead = 1; if (REL && w.z < lz(w.x, w.y) - 20) { if (wet(w.x, w.y)) splash(w.x, w.y, 1.6); } else if (REL && wet(w.x, w.y) && fl < (REL.wy + .5) * 10) splash(w.x, w.y, w.c.boss ? 3 : 1.7); else explode(w.x, w.y, w.c.boss ? 2.2 : .9); trauma(.12); } } FX.wreck = FX.wreck.filter(w => !w.dead);
   if (G.banner && (G.banner.t += real) > G.banner.d) G.banner = null; if (G.cut && (G.cut.t += real) > G.cut.d) G.cut = null; if (G.rep && (G.rep.t += real) > G.rep.d) G.rep = null;
-  cam.tr = Math.max(0, cam.tr - real * 1.5); const k = Math.pow(.0009, real); cam.kx *= k; cam.ky *= k; cam.pz *= k; { const q = Math.min(real, .034); cam.sv += (-270 * cam.st - 15 * cam.sv) * q; cam.st += cam.sv * q; } if (cam.f) { cam.f.t -= real; const o = cam.f.o; if (o && o.s !== undefined && !o.dead) { const p = pos(Math.max(120, o.s), o.off); cam.f.x = p.x; cam.f.y = p.y; } if (cam.f.t < 0) cam.f = null; }
+  cam.tr = Math.max(0, cam.tr - real * 1.5); const k = Math.pow(.0009, real); cam.kx *= k; cam.ky *= k; if (cam.f) { cam.f.t -= real; const o = cam.f.o; if (o && o.s !== undefined && !o.dead) { const p = pos(Math.max(120, o.s), o.off); cam.f.x = p.x; cam.f.y = p.y; } if (cam.f.t < 0) cam.f = null; }
   cam.flash = Math.max(0, cam.flash - real * 2.2); if (G.ult > 0) G.ult -= real; cam.bars += ((G.ult > 0 ? 1 : 0) - cam.bars) * Math.min(1, real * 9); camT += real; cam.lines = Math.max(0, cam.lines - real * 2.6); cam.e = Math.max(0, cam.e - real * .55);
   { const wz = G.worst, on = !reduce && !G.demo && G.mode === 'play' && !busy(); if (on && cam.e < .25 && wz && !wz.dead && wz.s > 80) { const p = pos(wz.s, wz.off); cam.hx += (p.x - cam.hx) * real * .8; cam.hy += (p.y - cam.hy) * real * .8; } cam.act = on ? Math.max(cam.e, wz ? .4 : .12) : 0; }
   World.aim(cam, real, camT);

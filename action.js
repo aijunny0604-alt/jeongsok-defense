@@ -17,7 +17,7 @@ const Act = (() => {
     if (q === 0) { const n = 8 + (u.f | 0) * 2; for (let i = 0; i < n; i++) later(.12 + i * .06, () => { const a = -Math.PI / 2 + rnd(-1.1, 1.1); SRC = u; missile(u.x, u.y, a, i < 3 && !c.dead ? c : anyBad(), d * 2.6, 40, 1.35, col, { pct: .03 }); if (i % 3 === 0) Snd.launch(1); SRC = null; }); }
     else later(.2, () => {
       const t = c.dead ? p : pos(c.s, c.off); SRC = u; if (q === 1) { let z = { x: u.x, y: u.y, h: cz(u.cell) }; const L = near(t.x, t.y, 165).slice(0, 14); L.forEach((o, i) => later(i * .035, () => { if (o.dead) return; const r = pos(o.s, o.off); Fx.bolt(z.x, z.y, (z.h || 0) + 14, r.x, r.y, 12 + r.h, '#7fdcff', .26); z = r; if (!(o.boss || o.bk)) o.held = Math.max(o.held || 0, 1.5); o.mark = Math.max(o.mark, 2.5); SRC = u; bite(o, d * 6); SRC = null; if (i % 2 === 0) Snd.zap(); })); }
-      else { FX.ring.push({ x: t.x, y: t.y, r: 20, R: 170, t: 0, d: .4, w: 12, c: col }); Fx.shock(t.x, t.y, 180, col); Snd.thump(1); Snd.boom(1.6); halt(.07); thud(t.x, t.y, .8); trauma(.3); for (const o of near(t.x, t.y, 160)) { if (!(o.boss || o.bk || o.wide || o.pm) && o.lane < 2) { o.brk = .3; o.from = o.lane; o.lane = 2; o.drift = 190; o.v *= .6; } bite(o, d * 3); } }
+      else { FX.ring.push({ x: t.x, y: t.y, r: 20, R: 170, t: 0, d: .4, w: 12, c: col }); Fx.shock(t.x, t.y, 180, col); Snd.thump(1); Snd.boom(1.6); halt(.07); trauma(.45); for (const o of near(t.x, t.y, 160)) { if (!(o.boss || o.bk || o.wide || o.pm) && o.lane < 2) { o.brk = .3; o.from = o.lane; o.lane = 2; o.drift = 190; o.v *= .6; } bite(o, d * 3); } }
       SRC = null; }); SRC = null; return true;
   }
   /* ---- 급소 ---- */
@@ -25,13 +25,13 @@ const Act = (() => {
   function press(x, y, R) {
     const w = G.weak; if (G.demo || G.mode !== 'play' || !w || w.done || w.c.dead) return false; const c = w.c; if (x !== undefined) { const q = pos(c.s, c.off), p = World.project(q.x, q.y, 10 + (q.h || 0)); if (Math.hypot(p.x - x, p.y - y) > R) return false; }
     const ok = Math.abs(w.t / w.d - HIT) < PW ? 2 : 1; w.ok = ok; w.done = .35; if (!load('weak')) store('weak', 1); Snd.latch(); buzz(ok > 1 ? [14, 20, 14] : 10); G.aim = { c, t: 0 };
-    missile(pick([-1, 1]) * 110, World.view.tz * 10 + 560, -Math.PI / 2, c, (30 + G.wave * 6) * power() * Grow.tap(), 42, ok > 1 ? 1.9 : 1.6, ok > 1 ? '#ffd21f' : '#ff2f2f', { v: 740, dive: 1, on: m => land(m.tg, ok) }); Snd.launch(1); thud(0, 0, -.28); return true;
+    missile(pick([-1, 1]) * 110, World.view.tz * 10 + 560, -Math.PI / 2, c, (30 + G.wave * 6) * power() * Grow.tap(), 42, ok > 1 ? 1.9 : 1.6, ok > 1 ? '#ffd21f' : '#ff2f2f', { v: 740, dive: 1, on: m => land(m.tg, ok) }); Snd.launch(1); return true;
   }
   function land(c, ok) { // 급소에 꽂혔다: 큰 피해, 1차로 밖으로 밀치기, 뒤가 뚫리면서 교통 흐름 회복
     if (!c || c.dead) return; const big = c.boss || c.bk, two = ok > 1, p = pos(c.s, c.off), m = big ? 1 : Math.max(.5, pk()), gain = two ? 4 : 2; G.life = Math.min(100, G.life + gain);
     if (!big && !c.wide && !c.pm && c.lane < 2) { c.brk = .3; c.from = c.lane; c.lane = 2; c.drift = 190; c.v *= .6; }
     if (two) { Grow.n('perf'); G.perf = (G.perf | 0) + 1; G.combo += 2; G.comboT = 2.8; G.rage = Math.min(100, G.rage + 4 * Grow.rage()); for (const u of G.units) if (can(u)) u.sp = Math.min(1, (u.sp || 0) + .1); Snd.combo(Math.min(16, 4 + G.perf * 2)); halt(.06); slow(.4, .16); buzz([20, 20, 40]); spark(p.x, p.y, 14, '#ffe14d'); } else { G.perf = 0; G.comboT = Math.max(G.comboT, 2.4); buzz(16); }
-    thud(p.x, p.y, two ? 1 : .65); trauma(two ? .7 : .4); if (!two) halt(.035); Snd.slap(); FX.ring.push({ x: p.x, y: p.y, r: 12, R: two ? 90 : 60, t: 0, d: .3, w: 6, c: two ? '#ffe14d' : '#fff' }); text(p.x, p.y, (two ? G.perf > 1 ? '퍼펙트 x' + G.perf : '퍼펙트!' : '급소 명중!'), two ? 27 + Math.min(12, G.perf * 2) : 21, two ? '#ffe14d' : '#fff', 70, 'w'); text(p.x, p.y + 26, '흐름 +' + gain, 16, '#7dffb0', 50); hurt(c, c.max * (big ? two ? .05 : .025 : two ? .45 : .25) * m, 1);
+    trauma(two ? .5 : .3); if (!two) halt(.035); Snd.slap(); FX.ring.push({ x: p.x, y: p.y, r: 12, R: two ? 90 : 60, t: 0, d: .3, w: 6, c: two ? '#ffe14d' : '#fff' }); text(p.x, p.y, (two ? G.perf > 1 ? '퍼펙트 x' + G.perf : '퍼펙트!' : '급소 명중!'), two ? 27 + Math.min(12, G.perf * 2) : 21, two ? '#ffe14d' : '#fff', 70, 'w'); text(p.x, p.y + 26, '흐름 +' + gain, 16, '#7dffb0', 50); hurt(c, c.max * (big ? two ? .05 : .025 : two ? .45 : .25) * m, 1);
   }
   /* 유도 미사일 자동 조준: 보스 > 뒤를 가장 많이 막은 차 */
   function aim() {

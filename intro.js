@@ -8,7 +8,7 @@ const Intro = (() => {
   const road = (s, off = 0) => pos(cl(s, 0, LEN), off), look = (p, d, pp, w, h = 1.2, r = 0) => { C = { x: p.x, y: p.y, d, p: pp, w, h: h + (p.h || 0) / 10, r }; };
   const worst = () => bads().filter(c => c.s > 200 && c.s < LEN - 250).sort((a, b) => (b.block || 0) - (a.block || 0))[0] || bads()[0], face0 = c => -road(c.s, c.off).a;
   function set(pre) { // 막힌 도로를 차린다
-    fresh(false, 'san'); G.mode = 'cine'; setStage(0, true); G.units.fill(null); G.hand = []; G.pile = []; G.wave = 0; G.waveT = 1e9; G.queue = []; G.chests = []; Object.assign(cam, { slowT: 0, stop: 0, tr: 0, flash: 0, pz: 0, kx: 0, ky: 0, f: null, nextC: 1e9 }); World.home(true);
+    fresh(false, 'san'); G.mode = 'cine'; setStage(0, true); G.units.fill(null); G.hand = []; G.pile = []; G.wave = 0; G.waveT = 1e9; G.queue = []; G.chests = []; Object.assign(cam, { slowT: 0, stop: 0, tr: 0, flash: 0, kx: 0, ky: 0, f: null, nextC: 1e9 }); World.home(true);
     for (const [k, s] of [['sedan', 760], ['truck', 520], ['compact', 300]]) { const c = addBad(k, { s, lane: 0 }); c.sayT = 1e9; c.hp = c.max = 1e9; } for (let n = 0; n < pre * 60; n++) { tick(1 / 60); if (n % 2) fxTick(1 / 30, 1 / 30); G.queue = []; } FX.text.length = 0; G.cars.forEach(c => { c.say = null; }); V = { c: worst() };
   }
   const cap = (s, a) => { const e = el.querySelector('p'); if (e.textContent !== s) e.textContent = s; e.style.opacity = a; };
