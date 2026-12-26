@@ -71,7 +71,7 @@ const Vault = (() => {
   // 한 판이 끝나면 금고로 들어오는 코인
   // 판이 끝나면 남은 전투 코인의 25%도 넘어온다(한 구간에 5까지). 안 쓰고 모으는 게 무기를 사는 것보다 이득이 되지 않게 한도를 둔다. g.rest는 이번에 넘어온 양
   const REST = .25, RESTMAX = 5;
-  function bank(g) { const c = Math.max(g.carried | 0, Math.min(Math.round((+g.gold || 0) * REST), g.wave * RESTMAX)), b = Math.max(0, Math.round(g.wave * 10 + g.kills * .6 + Math.max(0, g.wave - 10) * 8) - (g.banked | 0)); g.rest = c - (g.carried | 0); g.carried = c; g.banked = (g.banked | 0) + b; if (b + g.rest > 0) coin(b + g.rest); return b + g.rest; }
+  function bank(g) { const c = Math.max(g.carried | 0, Math.min(Math.round((+g.gold || 0) * REST), g.wave * RESTMAX)), b = Math.max(0, Math.round(g.wave * 10 + g.kills * .6 + Math.max(0, g.wave - 10) * 8) - (g.banked | 0)); g.rest = c - (g.carried | 0); g.carried = c; g.banked = (g.banked | 0) + b; const x = g.hot ? Math.round((b + g.rest) * .5) : 0; g.hotC = (g.hotC | 0) + x; const n = b + g.rest + x; if (n > 0) coin(n); return n; } // hot: 오늘의 보너스 맵이면 코인 +50%
   function buy(key, free) { const p = PACKS.find(q => q.key === key); if (!p) return null; roll(); if (free) { if (!v.free) return null; v.free = 0; } else { if (v.coin < p.price) return null; v.coin -= p.price; } const a = [0, 0, 0, 0, p.min].map(m => card(m)).sort((x, y) => U[x.id].t - U[y.id].t); for (const c of a) c.fresh = add(c); prog('packs', 1); return a; }
   // 한 통: 팩 10개. 한 팩씩 꺼내 뜯는다. 낱개로 살 때보다 싸고, 통 안에 레전드리 이상 1장이 꼭 들어 있다
   const BOX = { name: KE('참교육 카드팩 한 통', 'Justice 10-Pack Box'), price: 2700, n: 10 };

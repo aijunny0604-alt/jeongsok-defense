@@ -130,7 +130,7 @@ void main(){float k=vk.x,t=vk.y,sd=vk.z,al=vc.a,r=length(p),a=atan(p.y,p.x)/6.28
 
   /* ---------- 3) 유도탄 꼬리: 지나온 길을 잇는 띠 ---------- */
   const TN = 160, TP = 15, TB = 12, TL = .5; let trails = [], tv, ti, tvb, tib, tvn = 0, tin = 0;
-  const RV = `attribute vec4 b0,b1,b2;uniform vec3 SA[8],SB[8],SC[8];varying vec4 k;varying float up,al;varying vec3 cA,cB,cC;void main(){float q=floor(b2.z*.1+.001);int i=int(q);cA=SA[i];cB=SB[i];cC=SC[i];if(q>6.5){vec3 h=.62+.38*cos(6.2832*(b2.y*.0042+vec3(0.,.33,.67)));cA=h*.72;cB=h;}vec4 v=viewMatrix*vec4(b0.xyz,1.);vec3 A=(viewMatrix*vec4(b1.xyz,0.)).xyz,s=normalize(cross(A,v.xyz)+vec3(1e-5));v.xyz+=s*b0.w*b1.w;k=vec4(sign(b0.w),b2.x,b2.y,b2.z-q*10.);up=s.y*sign(b0.w);al=b2.w;gl_Position=projectionMatrix*v;}`;
+  const RV = `attribute vec4 b0,b1,b2;uniform vec3 SA[10],SB[10],SC[10];varying vec4 k;varying float up,al;varying vec3 cA,cB,cC;void main(){float q=floor(b2.z*.1+.001);int i=int(q);cA=SA[i];cB=SB[i];cC=SC[i];if(q>6.5&&q<7.5){vec3 h=.62+.38*cos(6.2832*(b2.y*.0042+vec3(0.,.33,.67)));cA=h*.72;cB=h;}vec4 v=viewMatrix*vec4(b0.xyz,1.);vec3 A=(viewMatrix*vec4(b1.xyz,0.)).xyz,s=normalize(cross(A,v.xyz)+vec3(1e-5));v.xyz+=s*b0.w*b1.w;k=vec4(sign(b0.w),b2.x,b2.y,b2.z-q*10.);up=s.y*sign(b0.w);al=b2.w;gl_Position=projectionMatrix*v;}`;
   const RF = `precision highp float;uniform sampler2D N;varying vec4 k;varying float up,al;varying vec3 cA,cB,cC;
 ${RAMPG}
 void main(){vec4 n=texture2D(N,vec2(k.z*.0055+k.w,k.x*.1+k.w*3.)),m=texture2D(N,vec2(k.z*.011+k.w*2.,k.x*.16));float e=1.-abs(k.x),a=smoothstep(0.,.13,e*1.1+(n.g-.5)*.85-mix(.0,1.05,k.y*k.y))*al,t=toon(.5+up*.28+(m.g-.5)*.7);
